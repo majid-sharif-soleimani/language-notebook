@@ -60,7 +60,20 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.steps-bar{display:flex;gap:4px}
+.steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--line)}
+.steps-bar button.done{background:var(--good)}
+.steps-bar button.cur{outline:2px solid var(--accent);outline-offset:2px}
+.step-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.step-title{font-size:21px;font-weight:800}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lesson{display:flex;flex-direction:column;gap:6px;background:var(--sunk);border-radius:8px;padding:12px;line-height:1.8}
+.lesson p{unicode-bidi:plaintext;text-align:start}
+.backbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.backbar a{color:var(--accent)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
@@ -132,7 +145,8 @@ pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radiu
 </div>
 
 <nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in">
-  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>امروز</a>
+  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>تکلیف</a>
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>خلاصه</a>
   <a href="#cards" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>واژه‌ها</a>
   <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین</a>
   <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
@@ -431,13 +445,14 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { home: renderHome, cards: renderCards, practice: renderPractice, talk: renderTalk, progress: renderProgress };
+const VIEWS = { plan: renderPlan, home: renderHome, cards: renderCards, practice: renderPractice, talk: renderTalk, progress: renderProgress };
 let current = "home";
-const transient = { cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
+const transient = { planIdx: null, fromPlan: false, lesson: null, cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
 
 function route() {
-  const h = (location.hash || "#home").slice(1);
-  current = VIEWS[h] ? h : "home";
+  const h = (location.hash || "#plan").slice(1);
+  current = VIEWS[h] ? h : "plan";
+  if (current === "plan") transient.fromPlan = false;
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === current ? "page" : "false"));
   render();
   window.scrollTo(0, 0);
@@ -450,12 +465,14 @@ function render() {
   if (!S.db) { v.replaceChildren(el("div", { class: "empty" }, S.dbChecked ? "برای ذخیره پیشرفت باید با حساب claude.ai وارد شده باشی و این صفحه را داخل claude.ai باز کنی." : "در حال اتصال به دیتابیس…")); return; }
   if (!S.uid) { v.replaceChildren(el("div", { class: "empty", text: "حساب کاربری شناسایی نشد. وارد claude.ai شو و صفحه را دوباره باز کن." })); return; }
   const open = new Set([...v.querySelectorAll("details[open][data-k]")].map(d => d.dataset.k));
-  v.replaceChildren(...[].concat(VIEWS[current]()).filter(Boolean));
+  const parts = [].concat(VIEWS[current]()).filter(Boolean);
+  if (transient.fromPlan && current !== "plan") parts.unshift(el("div", { class: "backbar" }, el("span", { text: "در حال انجام تکلیف امروز" }), el("a", { href: "#plan", text: "بازگشت به تکلیف" })));
+  v.replaceChildren(...parts);
   v.querySelectorAll("details[data-k]").forEach(d => { if (open.has(d.dataset.k)) d.open = true; });
 }
 let renderPending = false;
 function rerenderIfQuiet() {
-  const quietView = current === "home" || current === "progress" || (current === "cards" && !transient.cardSession);
+  const quietView = current === "plan" || current === "home" || current === "progress" || (current === "cards" && !transient.cardSession);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -509,6 +526,180 @@ function logTimeBlock() {
   btn.onclick = async () => { const m = Number(mins.value); if (!(m > 0)) return toast("مدت را وارد کن."); const done = busyButton(btn, "…"); try { await addSession({ kind: "log", minutes: m, topic: skill.selectedOptions[0].textContent }); toast("زمان ثبت شد"); } catch { toast("ثبت نشد."); } done(); };
   return el("section", { class: "block" }, el("h2", { text: "ثبت زمان مطالعه" }), el("p", { class: "small muted", text: "برای کارهایی که بیرون از این برنامه انجام دادی، مثل شنیدن 8 Sidor یا کتاب Rivstart." }),
     el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "logSkill" }, "مهارت", skill), el("label", { for: "logMin", style: "max-width:110px" }, "دقیقه", mins), btn));
+}
+
+/* ---------- Daily plan (guided routine) ---------- */
+function dayKey(t = Date.now()) { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+let unsubDay = null;
+function watchToday() {
+  if (!S.db || !S.uid) return;
+  if (unsubDay) unsubDay();
+  S.dayKey = dayKey(); S.day = null; transient.planIdx = null;
+  unsubDay = col("days").doc(S.dayKey).onSnapshot(snap => { S.day = snap.exists ? snap.data() : null; rerenderIfQuiet(); }, () => {});
+}
+const todaySessions = () => { const t0 = startOfToday(); return S.sessions.filter(x => x.date >= t0); };
+const didToday = (...kinds) => todaySessions().some(x => kinds.includes(x.kind));
+const manualDone = id => !!(S.day && S.day.done && S.day.done[id]);
+async function setStepDone(step, on) {
+  const done = { ...((S.day && S.day.done) || {}) };
+  if (on) done[step.id] = Date.now(); else delete done[step.id];
+  await col("days").doc(S.dayKey).set(clean({ date: S.dayKey, done, updated: Date.now() }));
+  if (on && step.logMinutes) await addSession({ kind: "log", minutes: step.minutes, topic: step.title });
+}
+function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
+function linkList(items) { return el("div", { class: "links" }, ...items.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: t }))); }
+const LINKS = {
+  hej: ["Hej svenska (Informationsverige)", "https://www.informationsverige.se/"],
+  lexin: ["Lexin، فرهنگ لغت", "https://lexin.se/"],
+  sidor: ["8 Sidor", "https://8sidor.se/"],
+  klartext: ["Klartext، رادیوی سوئد", "https://sverigesradio.se/klartext"],
+  svt: ["SVT Play", "https://www.svtplay.se/"]
+};
+
+function lessonPrompt(w, d) {
+  return `You teach ${C().english} to a Persian-speaking adult at CEFR ${level()}. Course week ${w.week}. This week's grammar: ${w.plan ? w.plan.g : "review"}.
+Split this week's grammar into 5 logical parts taught on days 1 to 5; day 6 is a mixed review of all parts. Today is day ${d}: teach ${d >= 6 ? "a compact review of the whole week" : "part " + d}.
+Write in Persian. ${C().english} words and sentences stay in ${C().english}. Plain text only: no Markdown tables, no headings with #, no bold markers.
+Use exactly these sections, each starting on its own line with the label:
+موضوع امروز: one line
+توضیح: at most 120 words
+الگو: the forms, one per line
+مثال‌ها: 5 lines, each "${C().english} sentence — Persian translation"
+اشتباه رایج: 2 typical mistakes Persian speakers make, each with the wrong and right ${C().english} version
+خودآزمایی: 3 short questions
+پاسخ‌ها: the answers`;
+}
+function lessonBlock() {
+  const w = weekInfo(); const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
+  const key = `${C().code}-${w.week}-${d}-${level()}`;
+  const L = transient.lesson && transient.lesson.key === key ? transient.lesson : (transient.lesson = { key, text: "", busy: false, error: "" });
+  const box = el("div", { class: "plain" });
+  const btn = el("button", { class: L.text ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : L.text ? "نوشتن دوباره درس" : "درس امروز را بنویس", disabled: L.busy || !S.sample });
+  btn.onclick = async () => {
+    const refresh = !!L.text; L.busy = true; L.error = ""; L.text = ""; render();
+    try {
+      const { text } = await ai(lessonPrompt(w, d), { cache: { gcTime: 864e5, refresh }, onText: ({ text }) => { L.text = text; const out = document.querySelector("#lessonOut"); if (out) fillLesson(out, text); } });
+      L.text = text;
+    } catch (e) { L.error = aiErrorText(e); if (e && e.text) L.text = e.text; }
+    L.busy = false; if (current === "plan") render();
+  };
+  box.append(el("div", { class: "row" }, btn));
+  if (L.error) box.append(el("p", { class: "note", text: L.error }));
+  const out = el("div", { class: "lesson", id: "lessonOut", hidden: !L.text && !L.busy });
+  if (L.text) fillLesson(out, L.text); else if (L.busy) out.append(el("p", { class: "muted", text: "در حال فکر کردن…" }));
+  box.append(out);
+  return box;
+}
+function fillLesson(out, text) {
+  out.hidden = false;
+  const lines = text.split("\n").map(x => x.replace(/\*\*/g, "").trim()).filter(Boolean);
+  let hideFrom = lines.findIndex(x => x.startsWith("پاسخ‌ها"));
+  const shown = hideFrom >= 0 ? lines.slice(0, hideFrom) : lines;
+  const nodes = shown.map(x => { const m = x.match(/^(موضوع امروز|توضیح|الگو|مثال‌ها|اشتباه رایج|خودآزمایی):\s*(.*)$/); return m ? el("p", null, el("b", { text: m[1] + ": " }), m[2]) : el("p", { text: x }); });
+  if (hideFrom >= 0) nodes.push(el("details", null, el("summary", { text: "پاسخ‌ها" }), ...lines.slice(hideFrom + 1).map(x => el("p", { text: x.replace(/^پاسخ‌ها:\s*/, "") }))));
+  out.replaceChildren(...nodes);
+}
+
+function buildSteps() {
+  const w = weekInfo();
+  const setup = !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
+  const steps = [];
+  if (setup) {
+    steps.push({ id: "setup-course", title: "تنظیم دوره", minutes: 2, auto: false,
+      why: "سطح و تاریخ شروع، دشواری همه تمرین‌ها و هفته‌ای را که در آن هستی تعیین می‌کند.",
+      body: () => { const c = S.course || {}; return [el("p", { class: "small" }, `تاریخ شروع فعلی: ${c.startDate || C().defaultStart} · سطح: ${level()}`), el("p", { class: "small muted", text: "اگر درست است، «انجام شد» را بزن. برای تغییر، به تنظیمات برو." })]; },
+      actions: () => [el("button", { text: "باز کردن تنظیمات", onclick: () => goTo("#progress") })] });
+    steps.push({ id: "setup-starter", title: "ساختن بسته واژه پایه", minutes: 3, auto: true, detect: () => S.cards.length > 0,
+      why: "مرور فاصله‌دار از همین بسته شروع می‌شود: ۴۷ واژه پرکاربرد هفته اول، هر کدام با جمله نمونه.",
+      actions: () => { const b = el("button", { class: "primary", text: "افزودن واژه‌های پایه" }); b.onclick = async () => { const done = busyButton(b, "در حال افزودن…"); try { for (const [f, bk, ex] of C().starter) await addCard(f, bk, ex, "starter"); toast("واژه‌ها اضافه شد"); } catch { done(); toast("افزوده نشد."); } }; return [b]; } });
+  }
+  steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didToday("cards") || (S.cards.length > 0 && dueCards().length === 0),
+    why: "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.",
+    body: () => [el("p", { text: `${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })],
+    actions: () => [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { const q = dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40); transient.cardSession = { queue: q, i: 0, shown: false, done: 0, t0: Date.now() }; }) })] });
+  if (!setup && !w.started) return steps;
+  const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
+  if (setup) {
+    steps.push({ id: "talk", title: "اولین مکالمه در ChatGPT", minutes: 20, auto: true, detect: () => didToday("chatgpt", "roleplay"),
+      why: "این مکالمه نقطه شروع پایش خطاهای توست. موضوع: معرفی خود، خانواده و محل زندگی.",
+      body: () => [el("p", { class: "small", text: "۱. دستورالعمل را کپی کن و در یک Project در ChatGPT بگذار. ۲. حدود ۱۵ دقیقه صحبت کن. ۳. بگو «گزارش» و متن گزارش را کپی کن. ۴. آن را در صفحه بعد بچسبان و ذخیره کن." })],
+      actions: () => [copyPromptButton(), el("button", { class: "primary", text: "وارد کردن گزارش", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] });
+    return steps;
+  }
+  if (d === 7) {
+    steps.push(
+      { id: "test-read", title: "آزمون خواندن", minutes: 20, auto: true, detect: () => didToday("reading"), why: "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] },
+      { id: "test-write", title: "آزمون نوشتن", minutes: 25, auto: true, detect: () => didToday("writing"), why: "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
+      { id: "test-speak", title: "آزمون صحبت", minutes: 15, auto: true, detect: () => didToday("chatgpt", "roleplay"), why: "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.", actions: () => [el("button", { class: "primary", text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: "گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
+      { id: "test-listen", title: "آزمون شنیدار", minutes: 15, auto: false, logMinutes: true, why: "یک خبر از 8 Sidor یا Klartext را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.", body: () => [linkList([LINKS.sidor, LINKS.klartext])] },
+      { id: "test-score", title: "ثبت نمره‌های هفته", minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: "به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند.", actions: () => [el("button", { class: "primary", text: "ثبت نمره", onclick: () => goTo("#progress") })] }
+    );
+    return steps;
+  }
+  steps.push(
+    { id: "grammar", title: "درس گرامر", minutes: 40, auto: false, logMinutes: true,
+      why: w.plan ? `گرامر این هفته: ${w.plan.g}. امروز بخش ${faNum(Math.min(d, 6))} از ۶ است.` : "مرور گرامر.",
+      body: () => [lessonBlock(), el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }), linkList([LINKS.hej, LINKS.lexin])] },
+    { id: "drill", title: "تمرین هدفمند", minutes: 25, auto: true, detect: () => didToday("practice"),
+      why: activeErrors().length ? "روی خطاهایی که بیشتر تکرار می‌کنی: " + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join("، ") + "." : "روی گرامر این هفته، چون هنوز خطایی ثبت نشده.",
+      actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#practice", () => { transient.practiceTab = "drill"; transient.drill = null; }) })] },
+    { id: "pron", title: "تلفظ و سایه‌خوانی", minutes: 20, auto: false, logMinutes: true,
+      why: w.plan ? `تمرکز این هفته: ${w.plan.p}.` : "سایه‌خوانی.",
+      body: () => [el("p", { class: "small", text: "یک خبر کوتاه صوتی از 8 Sidor انتخاب کن. هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ تکرار کن. دو دقیقه از صدای خودت ضبط کن و با صدای اصلی مقایسه کن." }), linkList([LINKS.sidor])] },
+    { id: "talk", title: "مکالمه", minutes: 50, auto: true, detect: () => didToday("chatgpt", "roleplay"),
+      why: w.plan ? `موضوع پیشنهادی امروز: ${w.plan.s}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.` : "مکالمه آزاد.",
+      body: () => [el("p", { class: "small muted", text: "مکالمه صوتی در ChatGPT، یا نقش‌آفرینی متنی همین‌جا با Claude." })],
+      actions: () => [el("button", { class: "primary", text: "وارد کردن گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), el("button", { text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), copyPromptButton()] },
+    d % 2 ? { id: "reading", title: "خواندن", minutes: 30, auto: true, detect: () => didToday("reading"), why: "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] }
+          : { id: "writing", title: "نوشتن", minutes: 30, auto: true, detect: () => didToday("writing"), why: "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
+    { id: "listen", title: "شنیدار", minutes: 40, auto: false, logMinutes: true,
+      why: "سوئدی واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.",
+      body: () => [el("p", { class: "small", text: w.week <= 2 ? "پیشنهاد: دو یا سه خبر از 8 Sidor با متن." : w.week <= 5 ? "پیشنهاد: Klartext رادیوی سوئد و خبرهای 8 Sidor." : "پیشنهاد: Klartext و یک برنامه کوتاه از SVT Play." }), linkList([LINKS.sidor, LINKS.klartext, LINKS.svt])] }
+  );
+  if (S.cards.filter(c => !c.reps).length < 10) steps.push({ id: "newwords", title: "واژه‌های تازه", minutes: 10, auto: true, detect: () => S.cards.some(c => (c.created || 0) >= startOfToday() && c.source !== "starter"),
+    why: "کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز.",
+    actions: () => [el("button", { class: "primary", text: "ساخت واژه", onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
+  return steps;
+}
+function copyPromptButton() {
+  return el("button", { text: "کپی دستورالعمل ChatGPT", onclick: async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
+}
+function stepDone(st) { return manualDone(st.id) || (st.auto && st.detect && st.detect()); }
+
+function renderPlan() {
+  const w = weekInfo();
+  const steps = buildSteps();
+  const doneFlags = steps.map(stepDone);
+  if (transient.planIdx == null || transient.planIdx >= steps.length) { const f = doneFlags.indexOf(false); transient.planIdx = f < 0 ? steps.length - 1 : f; }
+  const i = transient.planIdx, st = steps[i], isDone = doneFlags[i];
+  const totalMin = steps.reduce((a, x) => a + x.minutes, 0), doneMin = steps.reduce((a, x, k) => a + (doneFlags[k] ? x.minutes : 0), 0);
+  const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
+  const dayTitle = !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay") ? "روز راه‌اندازی" : !w.started ? "پیش از شروع دوره" : d === 7 ? `آزمون هفته ${faNum(w.week)}` : `هفته ${faNum(w.week)} · روز ${faNum(d)} از ۶`;
+  const head = el("section", { class: "block" },
+    el("div", { class: "step-meta" }, el("h2", { text: "تکلیف امروز" }), el("span", { class: "chip", text: dayTitle })),
+    el("div", { class: "steps-bar", role: "group", "aria-label": "مرحله‌ها" }, ...steps.map((x, k) => el("button", { class: (doneFlags[k] ? "done " : "") + (k === i ? "cur" : ""), "aria-label": `${faNum(k + 1)}. ${x.title}${doneFlags[k] ? " (انجام شد)" : ""}`, title: x.title, onclick: () => { transient.planIdx = k; render(); } }))),
+    el("p", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} مرحله · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` }));
+  const card = el("section", { class: "block" },
+    el("div", { class: "step-meta" }, el("span", { class: "small muted", text: `مرحله ${faNum(i + 1)} از ${faNum(steps.length)} · حدود ${faNum(st.minutes)} دقیقه` }), el("span", { class: "pill " + (isDone ? "resolved" : "improving"), text: isDone ? "انجام شد" : "مانده" })),
+    el("div", { class: "step-title", text: st.title }),
+    st.why ? el("p", { text: st.why }) : null,
+    ...(st.body ? st.body() : []));
+  const acts = st.actions ? st.actions() : [];
+  if (acts.length) card.append(el("div", { class: "row" }, ...acts));
+  if (!st.auto || !isDone) {
+    const mark = manualDone(st.id);
+    const mb = el("button", { class: st.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? "برگرداندن به «مانده»" : st.auto ? "این مرحله را انجام‌شده بزن" : "انجام شد" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(st, !mark); if (!mark) { const nxt = steps.findIndex((x, k) => k > i && !stepDone(x)); if (nxt >= 0) transient.planIdx = nxt; } } catch { toast("ذخیره نشد."); } done(); render(); };
+    card.append(el("div", { class: "row" }, mb));
+    if (st.auto && !isDone) card.append(el("p", { class: "small muted", text: "این مرحله با انجام کار در برنامه خودکار تیک می‌خورد." }));
+  }
+  const nav = el("div", { class: "navrow" },
+    el("button", { text: "قبلی", disabled: i === 0, onclick: () => { transient.planIdx = i - 1; render(); window.scrollTo(0, 0); } }),
+    el("button", { class: i < steps.length - 1 ? "primary" : "", text: i < steps.length - 1 ? "بعدی" : "پایان", disabled: i === steps.length - 1, onclick: () => { transient.planIdx = i + 1; render(); window.scrollTo(0, 0); } }));
+  const out = [head, card, nav];
+  if (doneFlags.every(Boolean)) out.push(el("p", { class: "note info", text: "همه تکلیف‌های امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید." }));
+  return out;
 }
 
 /* Cards */
@@ -890,6 +1081,8 @@ route();
   col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
+  watchToday();
+  setInterval(() => { if (S.dayKey !== dayKey()) watchToday(); }, 60e3);
   render();
 })();
 </script>

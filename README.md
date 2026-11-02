@@ -46,7 +46,17 @@ This app is that record. The AI is used for what it is good at (analysis, genera
 
 ## Features
 
-### Today (`#home`)
+### Today's assignment (`#plan`, the start page)
+The app decides what to do now; the learner just follows it, one step at a time, with **Previous** and **Next**.
+
+- **Setup day** (until there are cards and a first conversation): check course settings, add the starter deck, first review, first ChatGPT conversation and report import.
+- **Study days 1-6 of each week:** card review (20 min), grammar lesson (40), targeted drill (25), pronunciation and shadowing (20), conversation (50), reading on odd days or writing on even days (30), listening (40), plus new words when fewer than 10 unseen cards remain.
+- **Day 7:** weekly test in reading, writing, speaking and listening, then the weekly scores.
+- Steps done inside the app tick themselves (a review, drill, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
+- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers.
+- Completion is stored per day under `course-<lang>/days/<YYYY-MM-DD>`.
+
+### Summary (`#home`)
 - Current course week and day, with the week's grammar, conversation and pronunciation focus.
 - Cards due for review, study hours this week against a 24-hour target, and the number of active error types.
 - **Today's focus:** the three error types that matter most right now, each with a real example of the learner's mistake and its correction.
@@ -175,6 +185,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source` |
 | `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
+| `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
 
 Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
 
