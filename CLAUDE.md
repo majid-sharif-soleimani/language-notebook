@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+Context for Claude when working on this repository.
+
+## Owner
+
+Majid, a backend C#/.NET developer (20+ years) living in Sweden. He speaks Persian with Claude. He is taking an intensive 8-week Swedish course that started on 2026-11-03 (about 4 hours a day, A1 to end of A2) and uses this app every day.
+
+When replying in Persian: every line, including the first item of every list and every table row, must start with a Persian word, never with an English word, a name such as Claude, code, or a command.
+
+## What this is
+
+Language Notebook (دفتر زبان): a personal, AI-assisted language-learning notebook for Persian speakers. See README.md for features, data model, prompts and progress rules.
+
+- **v1 (live):** `index.html`, published as a claude.ai artifact at https://claude.ai/artifact/K6tMWajbY7WPgEMfQDLGeM with capabilities `db`, `user`, `sample`, `downloads`. Swedish only, Majid only.
+- **v2 (planned):** standalone cloud app, ASP.NET Core + PostgreSQL + PWA, Google sign-in, `Microsoft.Extensions.AI` with Claude as default, in-app voice conversation, profiles per learner (Majid: Swedish; his teenage son: English) with a read-only parent view, content filtering for teenagers, import of the v1 JSON export. Budget about 20 USD a month for AI and hosting.
+
+## Rules for changes to v1
+
+- Always republish to the **same artifact URL** so learner data is kept. Never publish a new artifact for the app.
+- Read the current `index.html` before editing.
+- Keep it a single file with no build step and no external libraries (Google Fonts only).
+- UI text is Persian, right-to-left. Target-language text uses `lang="sv"`, left-to-right, serif face.
+- Colours come from the theme tokens in `:root` (light and dark).
+- Database writes are awaited one at a time, never from render code or snapshot callbacks.
+- Don't change document paths or field names without a migration for existing data. The JSON export mirrors the data model.
+- Course content (week plan, error categories, scenarios, starter deck) lives in the `COURSES` object.
+- Keep v1 small and stable: the main risk of this project is that building the tool eats the time meant for learning Swedish.
+
+## Git
+
+- Work on `main`. Clear commit messages. Update README.md when behaviour or the data model changes.
