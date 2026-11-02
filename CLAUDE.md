@@ -15,6 +15,15 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 - **v1 (live):** `index.html`, published as a claude.ai artifact at https://claude.ai/artifact/K6tMWajbY7WPgEMfQDLGeM with capabilities `db`, `user`, `sample`, `downloads`. Swedish only, Majid only.
 - **v2 (planned):** standalone cloud app, ASP.NET Core + PostgreSQL + PWA, Google sign-in, `Microsoft.Extensions.AI` with Claude as default, in-app voice conversation, profiles per learner (Majid: Swedish; his teenage son: English) with a read-only parent view, content filtering for teenagers, import of the v1 JSON export. Budget about 20 USD a month for AI and hosting.
 
+## Files
+
+| File | Contents |
+|---|---|
+| `index.html` | The whole v1 app; course content is in the `COURSES` object |
+| `README.md` | Features, data model, progress rules, prompts, limitations, roadmap |
+| `docs/swedish-8-week-plan.md` | Majid's original 8-week Swedish plan (Persian) |
+| `docs/claude-project/project-instructions.md` | Instructions for the claude.ai Project (Persian) |
+
 ## Rules for changes to v1
 
 - Always republish to the **same artifact URL** so learner data is kept. Never publish a new artifact for the app.
