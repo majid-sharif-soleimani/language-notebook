@@ -1,23 +1,258 @@
-# Language Notebook (دفتر زبان)
+# Language Notebook · دفتر زبان
 
-Personal language-learning notebook. Version 1 runs as a claude.ai artifact for Swedish; version 2 will become a standalone app (ASP.NET Core + PostgreSQL) with separate profiles, including English for a second learner.
+A personal, AI-assisted language-learning notebook for Persian speakers. It tracks the mistakes a learner actually makes, turns them into targeted practice, schedules vocabulary with spaced repetition, and keeps a measurable record of progress over a structured course.
 
-## Version 1 (claude.ai artifact)
+Version 1 is a single-page app that runs as a **claude.ai artifact** and is used for an intensive 8-week Swedish course (A1 to A2). Version 2 will be a standalone app (ASP.NET Core + PostgreSQL) with separate learner profiles, including English for a teenage learner and a read-only parent view.
 
-- `index.html` is the whole app. It uses the artifact runtime capabilities `db`, `user`, `sample` and `downloads`.
-- Data is stored per viewer under `data/users/<id>/`.
+---
 
-### Data model (per user)
+## خلاصه فارسی
 
-| Path | Contents |
+«دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، بر اساس همان خطاها تمرین هدفمند می‌سازد، واژه‌ها را با مرور فاصله‌دار زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
+
+- **نسخه اول:** یک صفحه روی claude.ai با دیتابیس داخلی و دسترسی مستقیم به Claude، برای یادگیری سوئدی از A1 تا A2.
+- **مکالمه:** مکالمه صوتی در ChatGPT انجام می‌شود و گزارش پایان جلسه در این برنامه وارد و خودکار تحلیل می‌شود. نقش‌آفرینی متنی هم داخل خود برنامه با Claude انجام می‌شود.
+- **نسخه دوم:** اپلیکیشن مستقل با ASP.NET Core و PostgreSQL، پروفایل جدا برای هر زبان‌آموز (از جمله انگلیسی برای پسرم) و نمای ناظر برای والد.
+
+---
+
+## Contents
+
+- [Why](#why)
+- [Features](#features)
+- [Daily workflow](#daily-workflow)
+- [How progress is tracked](#how-progress-is-tracked)
+- [Architecture (v1)](#architecture-v1)
+- [Data model](#data-model)
+- [AI prompts](#ai-prompts)
+- [Using the app](#using-the-app)
+- [Export format](#export-format)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [Development](#development)
+
+---
+
+## Why
+
+General-purpose chatbots are good conversation partners but poor record keepers. Their memory holds loose summaries ("struggles with word order"), not counts, dates and examples. A course needs something sturdier:
+
+- **Which** mistakes keep coming back, how often, and when they were last seen.
+- **Whether** practice is fixing them.
+- **What** vocabulary is due for review today.
+- **How** each skill scores week by week.
+
+This app is that record. The AI is used for what it is good at (analysis, generating exercises, role-play), and the state lives in a database the learner owns and can export.
+
+## Features
+
+### Today (`#home`)
+- Current course week and day, with the week's grammar, conversation and pronunciation focus.
+- Cards due for review, study hours this week against a 24-hour target, and the number of active error types.
+- **Today's focus:** the three error types that matter most right now, each with a real example of the learner's mistake and its correction.
+- Quick time logging for study done outside the app (podcasts, textbook, SFI class).
+- Recent sessions.
+
+### Vocabulary (`#cards`)
+- Spaced-repetition review with four grades: again, hard, good, easy.
+- A starter deck of 47 high-frequency A1 Swedish words, each with a Persian meaning and an example sentence.
+- Manual card entry.
+- Topic-based card generation with Claude (12 words per topic, with en/ett and example sentences), with a checklist before anything is saved.
+- Searchable card list with due dates.
+
+### Practice (`#practice`)
+- **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy.
+- **Reading:** a 120-170 word levelled text that reuses words the learner is still learning, with a glossary (one tap to add to cards) and four comprehension questions.
+- **Writing:** a writing task for the week's grammar (or a free topic), then correction, a fully corrected version, and error analysis that is saved like any other session.
+
+### Conversation (`#talk`)
+- **ChatGPT report import:** the standing instruction for ChatGPT, with a copy button, and a box to paste the end-of-session report. Claude extracts the learner's errors and new words; the learner unticks anything wrong before saving.
+- **Role-play:** six ready scenarios (café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview for a backend developer role) or a custom one. Claude plays the other person in simple Swedish, never corrects mid-conversation, and the whole transcript is analysed at the end.
+
+### Progress (`#progress`)
+- Every error type with its status (active, improving, resolved), count, last seen date, practice accuracy and examples.
+- Weekly 1-5 scores per skill (listening, reading, writing, speaking, grammar, vocabulary), shown as a heat grid.
+- Session history.
+- Settings: current level (which sets the difficulty of everything Claude generates) and course start date.
+- JSON export of all data.
+
+## Daily workflow
+
+```
+ChatGPT voice conversation (50 min)
+        │  say «گزارش» at the end
+        ▼
+Paste report → Claude analysis → review → save
+        │
+        ├─► error types updated (count, examples, last seen)
+        ├─► new words become cards
+        └─► session logged (minutes, topic, level estimate)
+        ▼
+Next day: Today shows the top errors → targeted drill → accuracy updates status
+```
+
+The rest of the four-hour day (grammar study, listening, reading, writing, pronunciation, review) is logged either through the app's own activities or with the quick time log.
+
+## How progress is tracked
+
+### Error categories
+
+Errors are grouped by category rather than stored one by one, so the app can count recurrence. Swedish uses 13 categories:
+
+| Key | Category |
 |---|---|
-| `profile` | active course, native language |
-| `course-<lang>` | level, course start date |
-| `course-<lang>/errors/<category>` | count, first/last seen, examples, sessions since last seen, practice accuracy |
-| `course-<lang>/cards/<id>` | front, back, example, SM-2 style scheduling fields |
-| `course-<lang>/sessions/<id>` | kind, date, minutes, topic, summary, error count, score |
-| `course-<lang>/scores/w<n>` | weekly 1-5 scores per skill |
+| `v2` | Word order, verb-second |
+| `neg` | Placement of *inte* and sentence adverbs |
+| `verb` | Verb form and tense |
+| `def` | Definite and indefinite forms |
+| `gender` | *en* / *ett* |
+| `adj` | Adjective agreement |
+| `plural` | Noun plurals |
+| `pron` | Pronouns and possessives |
+| `prep` | Prepositions |
+| `vocab` | Word choice and interference |
+| `spell` | Spelling, å ä ö |
+| `pronun` | Pronunciation (only when visible in a transcript) |
+| `other` | Anything else |
 
-An error category counts as resolved after three analysed sessions without it, and as improving when recent practice accuracy is 80% or higher.
+English has its own set (tense, articles, word order, subject-verb agreement, and so on), ready for version 2.
 
-The JSON export in Progress > Settings mirrors this model, so it can be imported into the version 2 database.
+### Error status rules
+
+Each category is in one of three states:
+
+| Status | Rule |
+|---|---|
+| **Resolved** | Not seen in the last 3 analysed sessions (ChatGPT report, role-play or writing). |
+| **Improving** | At least 4 of the last practice answers recorded, and 80% or more of the last 6 correct. |
+| **Active** | Everything else. |
+
+A new occurrence resets the "sessions since seen" counter and adds a failed entry to the recent history, so a category that comes back drops out of *resolved* immediately.
+
+The focus list on the home page ranks active categories by `count × e^(−days since last seen / 10)`, so frequent and recent errors come first.
+
+### Spaced repetition
+
+Cards use a simplified SM-2 schedule:
+
+| Grade | Effect |
+|---|---|
+| Again | Back in 10 minutes, ease −0.20 (minimum 1.3), lapse counted |
+| Hard | Interval × 1.2, ease −0.15 |
+| Good | 1 day, then 3 days, then interval × ease |
+| Easy | 3 days, then interval × ease × 1.3, ease +0.15 |
+
+A card counts as *established* when its interval reaches 21 days.
+
+### Weekly scores
+
+At the end of each week, after the weekly test, the learner scores each skill from 1 to 5 in half steps. 3 means "at the target for this week".
+
+## Architecture (v1)
+
+The whole app is one file, `index.html`, with no build step and no external libraries. It relies on four claude.ai artifact runtime capabilities:
+
+| Capability | Used for |
+|---|---|
+| `db` | Persistent document store. All learner data lives under the viewer's private subtree `data/users/<id>/`, which nobody else (not even the artifact owner) can read. |
+| `user` | The viewer's opaque id, used to address that private subtree. |
+| `sample` | Calls to Claude on the viewer's own account: analysis, exercise generation, grading, reading texts, card generation, role-play. |
+| `downloads` | Saving the JSON export as a file. |
+
+Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Vocabulary, Progress) when data changes, while views with work in progress (drills, writing, role-play) keep their state until the learner acts. Open sections and focused inputs are preserved across re-renders.
+
+Course content (the 8-week plan, error categories, role-play scenarios, starter deck) is defined in the `COURSES` object at the top of the script. Adding a language means adding an entry there.
+
+## Data model
+
+All paths are relative to the viewer's private collection `data/users/<id>`.
+
+| Path | Type | Fields |
+|---|---|---|
+| `profile` | document | `activeCourse`, `nativeLang`, `created` |
+| `course-<lang>` | document | `lang`, `level`, `startDate`, `created`, `updated` |
+| `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
+| `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source` |
+| `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
+| `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
+
+Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
+
+## AI prompts
+
+All prompts are in the script, in functions named `*Prompt`. Each one tells Claude the learner's level and native language, the course week and topic where relevant, and the exact JSON shape to return.
+
+| Prompt | Model tier | Output |
+|---|---|---|
+| `analysisPrompt` | default | topic, Persian summary, level estimate, strengths, focus points, categorised errors, new words (plus a corrected text for writing) |
+| `practicePrompt` | default | 8 exercises targeting the top active categories |
+| `gradePrompt` | quick | correct/incorrect, Persian feedback and a corrected answer per item |
+| `readingPrompt` | default | levelled text, glossary, 4 multiple-choice questions |
+| `cardGenPrompt` | quick | 12 words with Persian meanings and examples |
+| `writingTaskPrompt` | default | task, target length, useful phrases |
+| `roleplayRules` | quick | standing instructions for the role-play partner |
+
+The analysis prompt only looks at the learner's own sentences and is told not to invent errors. Every analysis is shown for review before it is saved.
+
+### ChatGPT standing instruction
+
+The app includes this instruction (in Persian) for a ChatGPT project used for voice conversation. In short: speak simple Swedish, ask one question per turn, never correct mid-conversation, and when the learner says «گزارش», return a report with the date, topic, duration, the learner's sentences exactly as heard, an error table, unknown words, strengths and focus points, and a CEFR estimate.
+
+## Using the app
+
+1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit creates the profile and the Swedish course.
+2. **Vocabulary:** add the starter deck, then review daily.
+3. **Conversation:** copy the standing instruction into a ChatGPT project. After each conversation, paste the report and save the analysis.
+4. **Practice:** run a targeted drill on the errors shown on the Today page; add reading and writing during the week.
+5. **Progress:** enter weekly scores after each weekly test.
+6. Export a JSON backup now and then from Progress > Settings.
+
+The first AI action asks for permission to let the page use Claude. AI calls count against the viewer's own Claude usage.
+
+## Export format
+
+```json
+{
+  "exportedAt": "2026-11-02T19:00:00.000Z",
+  "version": 1,
+  "profile": { "activeCourse": "sv", "nativeLang": "fa" },
+  "course": { "lang": "sv", "level": "A1", "startDate": "2026-11-03" },
+  "errors": [ { "cat": "v2", "count": 5, "examples": [ { "mine": "...", "correct": "..." } ] } ],
+  "cards": [ { "front": "en lägenhet", "back": "آپارتمان", "due": 0 } ],
+  "sessions": [ { "kind": "chatgpt", "minutes": 50 } ],
+  "scores": [ { "week": 1, "speaking": 2.5 } ]
+}
+```
+
+## Limitations
+
+- **claude.ai accounts are for adults (18+).** Version 1 therefore serves the adult learner only; the teenage learner joins in version 2.
+- **Pronunciation is not really assessed.** Voice transcripts normalise speech, so most pronunciation errors never reach the analysis. Recording yourself and comparing with native audio is still needed.
+- **Conversation is text-only inside the app.** Voice conversation stays in ChatGPT until version 2.
+- **AI grading is not an exam.** For an external check of the level, use an official assessment such as the SFI national tests or Swedex.
+- **The database has limits** (about 25,000 documents per artifact). One learner's course is far below that.
+
+## Roadmap
+
+### Version 2: standalone app
+- ASP.NET Core Minimal API, PostgreSQL (EF Core), PWA front end installable on phones, hosted in the cloud.
+- Learner profiles with their own language (Swedish, English), and a read-only parent or teacher view.
+- Sign-in independent of claude.ai (for example Google).
+- Model-agnostic AI layer (`Microsoft.Extensions.AI`), with Claude as the default and a different model per task where it saves money.
+- In-app voice conversation (speech-to-text, LLM, text-to-speech), with transcripts analysed automatically.
+- Content filtering suited to teenage learners.
+- Import of the version 1 JSON export.
+
+### Later
+- An MCP server so Claude and ChatGPT can read and update progress directly.
+- Pronunciation assessment, if a service with good Swedish support fits the budget.
+- A product version for Persian speakers learning Swedish or English.
+
+## Development
+
+There is nothing to build. Edit `index.html` and republish it to the same artifact URL to keep the data. The page only works inside claude.ai, because it depends on the artifact runtime (`window.claude.use(...)`); opened elsewhere it shows a sign-in message.
+
+Conventions:
+- UI text is Persian and right-to-left; target-language text is wrapped with `lang="sv"` and set left-to-right in a serif face.
+- Colours are theme tokens with light and dark values.
+- Database writes are awaited one at a time and never happen during rendering.
