@@ -1,0 +1,895 @@
+<title>دفتر زبان</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* Layout: one narrow notebook column, sticky header, bottom tab bar on every width. */
+:root{
+  --bg:#EEF2EF; --surface:#FFFFFF; --sunk:#E3E9E5; --ink:#16211D; --muted:#5B6862; --line:#D3DBD6;
+  --accent:#1E5A48; --accent-ink:#FFFFFF; --accent-soft:#D6E7E0;
+  --lingon:#A3203A; --lingon-soft:#F6DDE2; --good:#2D7A4E; --good-soft:#DCEFE3; --warn:#9A6514; --warn-soft:#F6EAD3;
+  --f-ui:"Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+  --f-sv:"Literata", Georgia, "Times New Roman", serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1513; --surface:#17201C; --sunk:#111917; --ink:#E4EBE7; --muted:#97A59E; --line:#2A3631;
+  --accent:#62B79C; --accent-ink:#0B1411; --accent-soft:#1D3530;
+  --lingon:#E2738A; --lingon-soft:#3A1F26; --good:#63C48E; --good-soft:#18301F; --warn:#E2B158; --warn-soft:#352915;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1513; --surface:#17201C; --sunk:#111917; --ink:#E4EBE7; --muted:#97A59E; --line:#2A3631;
+  --accent:#62B79C; --accent-ink:#0B1411; --accent-soft:#1D3530;
+  --lingon:#E2738A; --lingon-soft:#3A1F26; --good:#63C48E; --good-soft:#18301F; --warn:#E2B158; --warn-soft:#352915;
+  color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.7;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:0 calc(84px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+*{box-sizing:border-box}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.2px}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.35}
+h2{font-size:17px;font-weight:800}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.sv{font-family:var(--f-sv);direction:ltr;unicode-bidi:isolate}
+section.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.plain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+button,.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
+textarea{min-height:140px;resize:vertical;line-height:1.6}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0;flex:1}
+.seg{display:flex;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;min-height:36px;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600}
+nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+nav.tabs a[aria-current="page"]{color:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.active{background:var(--lingon-soft);color:var(--lingon)}
+.pill.improving{background:var(--warn-soft);color:var(--warn)}
+.pill.resolved{background:var(--good-soft);color:var(--good)}
+.err{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.err:first-of-type{border-top:0;padding-top:0}
+.err .head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.count{font-variant-numeric:tabular-nums;font-weight:800;color:var(--lingon)}
+.pair{display:flex;flex-direction:column;gap:2px;background:var(--sunk);border-radius:8px;padding:8px 10px}
+.pair .mine{text-decoration:line-through;text-decoration-color:var(--lingon);color:var(--muted)}
+.pair .fix{color:var(--good);font-weight:600}
+.list{display:flex;flex-direction:column}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.li:first-child{border-top:0}
+.li > div{min-width:0}
+.card-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:220px;padding:24px 16px;background:var(--sunk);border-radius:var(--r);cursor:pointer}
+.card-stage .front{font-family:var(--f-sv);font-size:30px;font-weight:600;direction:ltr}
+.card-stage .back{font-size:19px;font-weight:600}
+.card-stage .ex{font-family:var(--f-sv);font-style:italic;color:var(--muted);direction:ltr}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grade button{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:6px}
+.grade button small{font-weight:400;font-size:11.5px;color:var(--muted)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:88%;padding:9px 12px;border-radius:12px;line-height:1.6;white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+.bubble.ai{align-self:flex-end;background:var(--sunk);font-family:var(--f-sv);direction:ltr;text-align:left}
+.bubble.me{align-self:flex-start;background:var(--accent-soft);direction:ltr;text-align:left;font-family:var(--f-sv)}
+.q{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q .instr{font-size:13px;color:var(--muted)}
+.q .res{font-size:13.5px}
+.ok{color:var(--good);font-weight:600}
+.no{color:var(--lingon);font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{text-align:start;font-weight:400}
+.opts button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opts button.right{border-color:var(--good);background:var(--good-soft)}
+.opts button.wrong{border-color:var(--lingon);background:var(--lingon-soft)}
+.readtext{font-family:var(--f-sv);font-size:17px;line-height:1.85;direction:ltr;text-align:left;max-width:65ch}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.check:first-child{border-top:0}
+.check input{width:18px;min-height:18px;height:18px;margin-top:5px;flex:none}
+.check > div{min-width:0;flex:1}
+.note{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
+.note.info{background:var(--accent-soft);color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;max-width:90vw}
+.grid-scores{overflow-x:auto}
+.grid-scores table{border-collapse:collapse;font-size:13px;min-width:100%}
+.grid-scores th,.grid-scores td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid-scores th:first-child,.grid-scores td:first-child{text-align:start}
+.heat{display:inline-block;min-width:34px;padding:2px 6px;border-radius:6px;font-weight:600}
+.bar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+details summary{cursor:pointer;font-weight:600}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radius:8px;font-family:var(--f-ui);font-size:13px;margin:0;max-height:220px;overflow:auto}
+@media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px}.stat b{font-size:20px}.grade{gap:5px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" dir="rtl" lang="fa">
+  <header class="top">
+    <div class="brand">دفتر زبان<small id="hdrSub">در حال بارگذاری…</small></div>
+    <span class="chip" id="hdrWeek">هفته –</span>
+  </header>
+  <main id="view" class="plain" aria-live="polite"></main>
+</div>
+
+<nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>امروز</a>
+  <a href="#cards" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>واژه‌ها</a>
+  <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین</a>
+  <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
+  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>پیشرفت</a>
+</div></nav>
+
+<script>
+"use strict";
+/* ---------- Course content ---------- */
+const COURSES = {
+  sv: {
+    code: "sv", name: "سوئدی", english: "Swedish", defaultStart: "2026-11-03", weeks: 8,
+    categories: [
+      ["v2", "ترتیب کلمات (V2)", "word order: verb-second, inverted subject after adverbials, question order"],
+      ["neg", "جای inte و قیدها", "placement of inte and sentence adverbs, incl. in subordinate clauses"],
+      ["verb", "صرف و زمان فعل", "verb form, tense (presens, preteritum, perfekt, supinum), infinitive with att"],
+      ["def", "معرفه و نکره", "definite/indefinite forms (bilen, huset, den stora bilen)"],
+      ["gender", "en و ett", "noun gender en/ett and agreement with it"],
+      ["adj", "تطابق صفت", "adjective agreement (stor/stort/stora)"],
+      ["plural", "جمع اسم", "plural forms of nouns"],
+      ["pron", "ضمیر و ملکی", "pronouns and possessives (min/mitt/mina, sin/hans)"],
+      ["prep", "حرف اضافه", "prepositions (i, på, till, om, för...)"],
+      ["vocab", "انتخاب واژه", "wrong word, false friend, or English/Persian interference"],
+      ["spell", "املا و å ä ö", "spelling, missing or wrong å/ä/ö"],
+      ["pronun", "تلفظ", "pronunciation (only when clearly visible from a transcript)"],
+      ["other", "سایر", "anything else"]
+    ],
+    weekPlan: [
+      { t: "پایه‌ها و معرفی خود", g: "ضمایر، vara و ha، زمان حال، en و ett، حالت معرفه، ترتیب V2 در جمله ساده", s: "معرفی خود، خانواده و محل زندگی", p: "واکه‌های کوتاه و بلند، å ä ö، صداهای sj و tj" },
+      { t: "زندگی روزمره", g: "V2 بعد از قید زمان، ساخت سؤال، جای inte، اعداد و ساعت", s: "خرید، کافه، پرسیدن مسیر", p: "تکیه آهنگین کلمه (anden)" },
+      { t: "خانه، خانواده و کار", g: "صفت‌ها، ملکی‌ها (min/mitt/mina)، جمع اسم، حروف اضافه مکان", s: "خانه، شغل، تحصیلات، محیط کار IT", p: "صداهای rs، rt و rn" },
+      { t: "گذشته و تجربه‌ها", g: "preteritum، perfekt (har + supinum)، تفاوت har bott و bodde", s: "دیروز، آخر هفته، تجربه‌های گذشته", p: "ریتم جمله و تکیه" },
+      { t: "موقعیت‌های واقعی در سوئد", g: "افعال کمکی ska، kan، måste، vill و بیان آینده", s: "پزشک، اداره، تماس تلفنی", p: "سایه‌خوانی مکالمه‌های واقعی" },
+      { t: "بیان نظر", g: "جمله وابسته با att، eftersom، när، om و جای inte در آن", s: "موافقت و مخالفت، نظر درباره کار و زندگی", p: "سایه‌خوانی خبر ساده" },
+      { t: "پیش‌درآمد B1", g: "پیونددهنده‌ها، قیدها، جمله‌های مرکب", s: "مصاحبه شغلی، جلسه کاری، اخبار ساده", p: "سرعت طبیعی گفتار" },
+      { t: "تثبیت و آزمون نهایی", g: "مرور خطاهای فعال", s: "مکالمه ۱۰ تا ۱۵ دقیقه‌ای مستقل", p: "ضبط و مقایسه با هفته اول" }
+    ],
+    scenarios: [
+      { id: "cafe", fa: "سفارش در کافه", role: "a friendly barista at a café in Stockholm", desc: "The learner orders fika and asks about prices and options." },
+      { id: "colleague", fa: "آشنایی با همکار جدید", role: "a new colleague at an IT company during fika", desc: "Small talk: name, where from, family, job, hobbies." },
+      { id: "pharmacy", fa: "داروخانه", role: "a pharmacist at Apoteket", desc: "The learner describes a cold and asks what to buy." },
+      { id: "directions", fa: "پرسیدن مسیر", role: "a helpful local at T-Centralen", desc: "The learner asks how to get somewhere by public transport." },
+      { id: "phone", fa: "تماس تلفنی با اداره", role: "a clerk at a municipal office answering the phone", desc: "The learner books an appointment and spells their name." },
+      { id: "interview", fa: "مصاحبه شغلی", role: "a hiring manager interviewing for a backend developer job", desc: "Simple interview questions about experience, skills and why Sweden." }
+    ],
+    starter: [
+      ["hej","سلام","Hej! Jag heter Majid."],["tack","ممنون","Tack så mycket!"],["ja","بله","Ja, det stämmer."],["nej","نه","Nej, tyvärr inte."],
+      ["jag heter","اسم من ... است","Jag heter Majid."],["jag bor i","من در ... زندگی می‌کنم","Jag bor i Stockholm."],["jag kommer från","من اهل ... هستم","Jag kommer från Iran."],
+      ["en familj","خانواده","Min familj bor här."],["ett barn","بچه","Vi har ett barn."],["en son","پسر (فرزند)","Min son lär sig engelska."],["en dotter","دختر (فرزند)","Hennes dotter är fem år."],
+      ["ett hus","خانه (ویلایی)","Huset är stort."],["en lägenhet","آپارتمان","Vi bor i en lägenhet."],["ett jobb","کار، شغل","Jag har ett nytt jobb."],
+      ["arbeta","کار کردن","Jag arbetar som utvecklare."],["prata","صحبت کردن","Jag pratar lite svenska."],["förstå","فهمیدن","Jag förstår inte."],
+      ["äta","خوردن","Vi äter middag klockan sex."],["dricka","نوشیدن","Jag dricker kaffe."],["gå","رفتن (پیاده)","Jag går till jobbet."],["komma","آمدن","Hon kommer i morgon."],
+      ["vara (är)","بودن (است)","Jag är trött idag."],["ha (har)","داشتن","Jag har en bil."],["idag","امروز","Idag arbetar jag hemma."],["igår","دیروز","Igår var jag sjuk."],
+      ["i morgon","فردا","I morgon ska jag plugga."],["nu","الان","Nu förstår jag."],["alltid","همیشه","Han är alltid glad."],["ofta","اغلب","Vi fikar ofta."],["ibland","گاهی","Ibland läser jag nyheter."],
+      ["en dag","روز","En dag i taget."],["en vecka","هفته","Jag pluggar varje vecka."],["ett år","سال","Jag har bott här i ett år."],
+      ["mycket","خیلی، زیاد","Tack så mycket."],["lite","کمی","Jag talar lite svenska."],["bra","خوب","Det låter bra."],["stor","بزرگ","En stor stad."],["liten","کوچک","Ett litet rum."],
+      ["ny","جدید","En ny dator."],["gammal","قدیمی، پیر","Ett gammalt hus."],["vad","چه، چی","Vad heter du?"],["var","کجا","Var bor du?"],["när","کی، چه وقت","När börjar kursen?"],
+      ["varför","چرا","Varför lär du dig svenska?"],["hur","چطور","Hur mår du?"],["vem","چه کسی","Vem är det?"]
+    ]
+  },
+  en: {
+    code: "en", name: "انگلیسی", english: "English", defaultStart: "2026-11-03", weeks: 8,
+    categories: [
+      ["tense","زمان فعل","verb tense and form"],["article","a / an / the","articles"],["order","ترتیب کلمات","word order, questions"],
+      ["agree","تطابق فاعل و فعل","subject-verb agreement (he goes)"],["prep","حرف اضافه","prepositions"],["plural","جمع","plurals and countable nouns"],
+      ["vocab","انتخاب واژه","wrong word or Persian interference"],["spell","املا","spelling"],["other","سایر","anything else"]
+    ],
+    weekPlan: [], scenarios: [], starter: []
+  }
+};
+const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
+const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", log:"ثبت زمان" };
+const CHATGPT_PROMPT = `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
+در طول مکالمه فقط سوئدی ساده صحبت کن، جمله‌هایت کوتاه باشد و در هر نوبت یک سؤال بپرس.
+وسط مکالمه مرا اصلاح نکن، مگر اینکه منظورم اصلاً قابل فهم نباشد.
+اگر کلمه‌ای را نفهمیدم و پرسیدم، با سوئدی ساده‌تر توضیح بده، نه با فارسی.
+وقتی گفتم «گزارش»، مکالمه را تمام کن و فقط گزارش زیر را بده:
+تاریخ، موضوع مکالمه، مدت تقریبی.
+فهرست تمام جمله‌هایی که من گفتم، دقیقاً همان‌طور که شنیدی، بدون اصلاح.
+جدول خطاها: جمله من، شکل درست، نوع خطا، توضیح کوتاه فارسی.
+واژه‌هایی که بلد نبودم یا اشتباه به کار بردم.
+سه نقطه قوت و سه مورد برای تمرین.
+تخمین سطح این جلسه بر اساس CEFR با یک جمله دلیل.`;
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return n;
+}
+const sv = (t, tag = "span") => el(tag, { class: "sv", lang: "sv", text: t });
+const faNum = n => Number(n || 0).toLocaleString("fa-IR");
+const DAY = 864e5;
+const fmtDate = ts => { try { return new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { day: "numeric", month: "long" }).format(new Date(ts)); } catch { return new Date(ts).toISOString().slice(0, 10); } };
+const clean = o => JSON.parse(JSON.stringify(o));
+const norm = s => String(s || "").toLowerCase().replace(/[.,!?;:"'«»()]/g, "").replace(/\s+/g, " ").trim();
+let toastT;
+function toast(msg) { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = el("div", { class: "toast", role: "status", text: msg }); document.body.append(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+function aiErrorText(e) {
+  const c = e && e.code;
+  if (c === "not_granted" || c === "sampling_disabled" || c === "not_declared" || c === "capability_disabled" || c === "capability_removed") return "دسترسی این صفحه به Claude داده نشده است.";
+  if (c === "rate_limited") return "محدودیت استفاده از Claude پر شده؛ کمی بعد دوباره امتحان کن.";
+  if (c === "invalid_json") return "پاسخ Claude قالب درستی نداشت؛ دوباره امتحان کن.";
+  if (c === "prompt_too_large") return "متن خیلی طولانی است؛ بخشی از آن را بفرست.";
+  if (c === "session_expired") return "دوباره وارد حساب claude.ai شو.";
+  if (c === "cancelled") return "متوقف شد.";
+  return "ارتباط با Claude برقرار نشد؛ دوباره امتحان کن.";
+}
+
+/* ---------- State ---------- */
+const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], loaded: {}, writeOk: true };
+const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"];
+const catLabel = k => (C().categories.find(c => c[0] === k) || [k, k])[1];
+const base = () => "data/users/" + S.uid;
+const courseRef = () => S.db.doc(base() + "/course-" + C().code);
+const col = name => courseRef().collection(name);
+
+function weekInfo() {
+  const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00");
+  const days = Math.floor((Date.now() - start.getTime()) / DAY);
+  const week = Math.min(C().weeks, Math.max(1, Math.floor(Math.max(days, 0) / 7) + 1));
+  return { day: Math.max(days + 1, 0), week, started: days >= 0, plan: C().weekPlan[week - 1] || null };
+}
+const level = () => (S.course && S.course.level) || "A1";
+
+function errStatus(e) {
+  if ((e.sinceSeen || 0) >= 3) return "resolved";
+  const r = (e.recent || []).slice(-6);
+  if (r.length >= 4 && r.filter(Boolean).length / r.length >= 0.8) return "improving";
+  return "active";
+}
+const STATUS_FA = { active: "فعال", improving: "در حال رفع", resolved: "رفع‌شده" };
+function errScore(e) { const age = (Date.now() - (e.lastSeen || 0)) / DAY; return (e.count || 0) * Math.exp(-age / 10); }
+function activeErrors() { return [...S.errors.values()].filter(e => errStatus(e) !== "resolved").sort((a, b) => errScore(b) - errScore(a)); }
+function dueCards() { const now = Date.now(); return S.cards.filter(c => (c.due || 0) <= now); }
+function weekMinutes() {
+  const w = weekInfo(); const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00").getTime() + (w.week - 1) * 7 * DAY;
+  return S.sessions.filter(s => s.date >= start && s.date < start + 7 * DAY).reduce((a, s) => a + (Number(s.minutes) || 0), 0);
+}
+
+/* ---------- Data layer ---------- */
+async function addSession(data) { await col("sessions").add(clean({ date: Date.now(), ...data })); }
+async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords) {
+  const now = Date.now();
+  const seen = new Set();
+  const groups = {};
+  for (const e of chosenErrors) { const k = C().categories.some(c => c[0] === e.category) ? e.category : "other"; (groups[k] = groups[k] || []).push(e); }
+  for (const [k, list] of Object.entries(groups)) {
+    seen.add(k);
+    const old = S.errors.get(k) || { cat: k, count: 0, firstSeen: now, examples: [], recent: [], pTotal: 0, pCorrect: 0 };
+    const examples = [...list.map(e => ({ mine: e.mine || "", correct: e.correct || "", note: e.note_fa || "", date: now, src: source })), ...(old.examples || [])].slice(0, 8);
+    await col("errors").doc(k).set(clean({ ...old, cat: k, count: (old.count || 0) + list.length, lastSeen: now, sinceSeen: 0, examples, recent: [...(old.recent || []), false].slice(-10) }));
+  }
+  for (const [k, e] of S.errors) { if (!seen.has(k)) await col("errors").doc(k).set(clean({ ...e, sinceSeen: (e.sinceSeen || 0) + 1 })); }
+  const have = new Set(S.cards.map(c => norm(c.front)));
+  let added = 0;
+  for (const w of chosenWords) { if (!w.sv || have.has(norm(w.sv))) continue; await addCard(w.sv, w.fa || "", w.example_sv || "", source); have.add(norm(w.sv)); added++; }
+  await addSession({ kind: source, minutes: Number(minutes) || 0, topic: result.topic || "", summary: result.summary_fa || "", level: result.level_estimate || "", errorCount: chosenErrors.length, words: added, strengths: result.strengths_fa || [], focus: result.focus_fa || [] });
+  return added;
+}
+async function addCard(front, back, example, source) {
+  await col("cards").add(clean({ front, back, example: example || "", due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual" }));
+}
+async function gradeCard(card, g) {
+  let { interval = 0, ease = 2.5, reps = 0, lapses = 0 } = card; let due;
+  if (g === 0) { reps = 0; lapses++; ease = Math.max(1.3, ease - 0.2); interval = 0; due = Date.now() + 10 * 60e3; }
+  else {
+    if (g === 1) { interval = Math.max(1, Math.round(Math.max(interval, 1) * 1.2)); ease = Math.max(1.3, ease - 0.15); }
+    if (g === 2) interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.round(interval * ease);
+    if (g === 3) { interval = reps === 0 ? 3 : Math.round(Math.max(interval, 1) * ease * 1.3); ease += 0.15; }
+    reps++; due = Date.now() + interval * DAY;
+  }
+  await col("cards").doc(card.id).update({ interval, ease, reps, lapses, due, last: Date.now() });
+}
+async function recordPractice(results) {
+  const by = {};
+  for (const r of results) (by[r.cat] = by[r.cat] || []).push(r.ok);
+  for (const [k, oks] of Object.entries(by)) {
+    const old = S.errors.get(k); if (!old) continue;
+    await col("errors").doc(k).update({ pTotal: (old.pTotal || 0) + oks.length, pCorrect: (old.pCorrect || 0) + oks.filter(Boolean).length, recent: [...(old.recent || []), ...oks].slice(-10) });
+  }
+}
+
+/* ---------- AI prompts ---------- */
+function catSpec() { return C().categories.map(c => `- ${c[0]}: ${c[2]}`).join("\n"); }
+function analysisPrompt(material, source) {
+  const extra = source === "writing" ? '\n  "corrected_text": string (the learner\'s whole text, corrected, keeping their meaning),' : "";
+  return `You are an experienced ${C().english} teacher assessing a Persian-speaking adult learner at CEFR level ${level()}.
+Analyse ONLY the sentences the learner produced in the material below (ignore the tutor's or AI's lines; if a report lists the learner's sentences and an error table, use both).
+Classify each real error into exactly one category key:
+${catSpec()}
+Reply with only one JSON object:
+{
+  "topic": string (Persian, few words),
+  "summary_fa": string (2 sentences in Persian),
+  "level_estimate": string (e.g. "A1+"),${extra}
+  "strengths_fa": [up to 3 short Persian strings],
+  "focus_fa": [up to 3 short Persian strings],
+  "errors": [{"category": key, "mine": learner's original sentence or phrase, "correct": corrected version, "note_fa": one short Persian explanation}] (max 15, most instructive first, no duplicates),
+  "words": [{"sv": word or short phrase in ${C().english} (nouns with en/ett for Swedish), "fa": Persian meaning, "example_sv": short example sentence at the learner's level}] (max 10 words the learner did not know, misused, or needs next)
+}
+Do not invent errors; if a sentence is correct, skip it.
+
+MATERIAL (${KIND_FA[source] || source}):
+"""
+${material.slice(0, 40000)}
+"""`;
+}
+function practicePrompt(focus) {
+  const w = weekInfo();
+  const errs = focus.map(e => `- ${e.cat} (${catLabel(e.cat)}): ${(e.examples || []).slice(0, 2).map(x => `"${x.mine}" -> "${x.correct}"`).join("; ")}`).join("\n");
+  return `Create 8 short ${C().english} exercises for a Persian-speaking learner at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}.
+Target the learner's real recurring errors (spread the 8 items across them, more for the first ones):
+${errs || "- v2: verb-second word order"}
+Mix kinds: "fill" (one gap marked ___ in the prompt), "transform" (rewrite the sentence following the instruction), "translate" (Persian sentence to ${C().english}).
+Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous.
+Reply with only JSON: {"items":[{"cat": category key from the list above, "kind": "fill"|"transform"|"translate", "instruction_fa": short Persian instruction, "prompt": the sentence or gap text, "answer": the best answer (for fill: only the missing word(s)), "alt": [other fully correct answers], "hint_fa": short Persian hint}]}`;
+}
+function gradePrompt(items) {
+  return `Grade a Persian-speaking ${C().english} learner's answers (CEFR ${level()}). Accept any answer that is fully correct ${C().english}, even if it differs from the reference. Ignore capitalisation and final punctuation.
+Reply with only JSON: {"results":[{"i": number, "ok": boolean, "feedback_fa": one short Persian sentence (why wrong, or empty if ok), "correct": the corrected version of the learner's answer}]}
+${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt: ${x.prompt} | reference: ${x.answer} | learner: ${x.given}`).join("\n")}`;
+}
+function readingPrompt(words) {
+  const w = weekInfo();
+  return `Write a short ${C().english} reading text for a Persian-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 120-170 words, natural and about everyday life in Sweden. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
+Reply with only JSON: {"title": string, "text": string, "glossary":[{"sv": word as it appears (base form, nouns with en/ett), "fa": Persian}] (6-10 harder words), "questions":[{"q": question in Persian, "options":[4 Persian options], "correct": index 0-3, "explain_fa": short Persian explanation}] (4 questions)}`;
+}
+function cardGenPrompt(topic) {
+  return `Give 12 useful ${C().english} words or short phrases for a Persian-speaking adult at CEFR ${level()} on the topic: ${topic}. For Swedish nouns include en/ett. Reply with only JSON: {"words":[{"sv": string, "fa": Persian meaning, "example_sv": short simple example sentence}]}`;
+}
+function writingTaskPrompt() {
+  const w = weekInfo();
+  return `Give one short writing task for a Persian-speaking adult learning ${C().english} at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}. The task should practise this week's grammar. Reply with only JSON: {"task_fa": the task in Persian (2 sentences), "length": target number of words (60-150), "useful": [4 useful ${C().english} phrases]}`;
+}
+function roleplayRules(sc) {
+  return `Role-play in ${C().english} with a Persian-speaking adult learner at CEFR ${level()}.
+Your role: ${sc.role}. Situation: ${sc.desc}
+Rules: speak only simple ${C().english} suited to the level; 1 to 3 short sentences per turn; end each turn with a question or prompt that keeps the conversation going; never correct the learner's mistakes during the conversation (only if the meaning is unclear, ask a short clarifying question in ${C().english}); if the learner writes in Persian or asks for help, give a very short hint in Persian in brackets and continue in ${C().english}. Do not add translations or explanations otherwise. Start the conversation now with your first line.`;
+}
+async function ai(prompt, opts = {}) { if (!S.sample) throw { code: "not_granted" }; return S.sample(prompt, opts); }
+async function aiJson(prompt, opts = {}) { if (!S.sample) throw { code: "not_granted" }; return S.sample.json(prompt, opts); }
+
+/* ---------- Shared UI pieces ---------- */
+function busyButton(btn, label) { const old = btn.textContent; btn.disabled = true; btn.textContent = label; return () => { btn.disabled = false; btn.textContent = old; }; }
+function aiMissingNote() { return S.sample ? null : el("p", { class: "note", text: "دسترسی به Claude در این نما فعال نیست؛ بخش‌های هوش مصنوعی غیرفعال‌اند." }); }
+function errPair(ex) {
+  return el("div", { class: "pair" }, el("span", { class: "sv mine", lang: "sv", text: ex.mine }), el("span", { class: "sv fix", lang: "sv", text: ex.correct }), ex.note ? el("span", { class: "small muted", text: ex.note }) : null);
+}
+
+/* Review panel for an analysis result: lets the learner untick items before saving */
+function analysisReview(result, source, minutesInput, onSaved) {
+  const box = el("section", { class: "block" });
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "نتیجه تحلیل" }), result.level_estimate ? el("span", { class: "chip", text: "سطح تقریبی " + result.level_estimate }) : null));
+  if (result.summary_fa) box.append(el("p", { text: result.summary_fa }));
+  if (result.corrected_text) box.append(el("details", null, el("summary", { text: "متن اصلاح‌شده" }), el("p", { class: "readtext", lang: "sv", text: result.corrected_text })));
+  const strengths = (result.strengths_fa || []).filter(Boolean), focus = (result.focus_fa || []).filter(Boolean);
+  if (strengths.length || focus.length) box.append(el("div", { class: "small" },
+    strengths.length ? el("p", null, el("b", { text: "نقاط قوت: " }), strengths.join("، ")) : null,
+    focus.length ? el("p", null, el("b", { text: "برای تمرین: " }), focus.join("، ")) : null));
+  const errs = (result.errors || []).filter(e => e && e.mine), words = (result.words || []).filter(w => w && w.sv);
+  const eChecks = [], wChecks = [];
+  if (errs.length) {
+    box.append(el("h3", { text: `خطاها (${faNum(errs.length)})` }));
+    const list = el("div");
+    errs.forEach(e => { const cb = el("input", { type: "checkbox", checked: true }); eChecks.push([cb, e]);
+      list.append(el("label", { class: "check" }, cb, el("div", null, el("span", { class: "pill active", text: catLabel(e.category) }), errPair({ mine: e.mine, correct: e.correct, note: e.note_fa })))); });
+    box.append(list);
+  } else box.append(el("p", { class: "muted", text: "خطای مشخصی پیدا نشد." }));
+  if (words.length) {
+    box.append(el("h3", { text: `واژه‌های پیشنهادی برای کارت (${faNum(words.length)})` }));
+    const list = el("div");
+    words.forEach(w => { const cb = el("input", { type: "checkbox", checked: true }); wChecks.push([cb, w]);
+      list.append(el("label", { class: "check" }, cb, el("div", null, sv(w.sv, "b"), " · ", el("span", { text: w.fa || "" }), w.example_sv ? el("div", { class: "sv small muted", lang: "sv", text: w.example_sv }) : null))); });
+    box.append(list);
+  }
+  const save = el("button", { class: "primary", text: "ذخیره در پیشرفت" });
+  save.onclick = async () => {
+    const done = busyButton(save, "در حال ذخیره…");
+    try {
+      const n = await applyAnalysis(result, source, minutesInput ? minutesInput.value : 0, eChecks.filter(x => x[0].checked).map(x => x[1]), wChecks.filter(x => x[0].checked).map(x => x[1]));
+      toast(`ذخیره شد · ${faNum(n)} کارت جدید`); save.textContent = "ذخیره شد"; onSaved && onSaved();
+    } catch (e) { done(); toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "ذخیره نشد؛ دوباره امتحان کن."); }
+  };
+  box.append(el("div", { class: "row" }, save));
+  return box;
+}
+
+/* ---------- Views ---------- */
+const VIEWS = { home: renderHome, cards: renderCards, practice: renderPractice, talk: renderTalk, progress: renderProgress };
+let current = "home";
+const transient = { cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
+
+function route() {
+  const h = (location.hash || "#home").slice(1);
+  current = VIEWS[h] ? h : "home";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === current ? "page" : "false"));
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  const v = $("#view");
+  const w = weekInfo();
+  $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی";
+  $("#hdrSub").textContent = `${C().name} · سطح ${level()}`;
+  if (!S.db) { v.replaceChildren(el("div", { class: "empty" }, S.dbChecked ? "برای ذخیره پیشرفت باید با حساب claude.ai وارد شده باشی و این صفحه را داخل claude.ai باز کنی." : "در حال اتصال به دیتابیس…")); return; }
+  if (!S.uid) { v.replaceChildren(el("div", { class: "empty", text: "حساب کاربری شناسایی نشد. وارد claude.ai شو و صفحه را دوباره باز کن." })); return; }
+  const open = new Set([...v.querySelectorAll("details[open][data-k]")].map(d => d.dataset.k));
+  v.replaceChildren(...[].concat(VIEWS[current]()).filter(Boolean));
+  v.querySelectorAll("details[data-k]").forEach(d => { if (open.has(d.dataset.k)) d.open = true; });
+}
+let renderPending = false;
+function rerenderIfQuiet() {
+  const quietView = current === "home" || current === "progress" || (current === "cards" && !transient.cardSession);
+  if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
+  const a = document.activeElement;
+  if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
+  render();
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (renderPending && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) { renderPending = false; rerenderIfQuiet(); } }, 0));
+
+function renderHome() {
+  const w = weekInfo(), due = dueCards(), act = activeErrors(), mins = weekMinutes();
+  const out = [];
+  const plan = el("section", { class: "block" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: w.plan ? w.plan.t : "برنامه این هفته" }), el("span", { class: "small muted", text: w.started ? `روز ${faNum(w.day)} از ${faNum(C().weeks * 7)}` : "" })));
+  if (w.plan) plan.append(
+    el("p", { class: "small" }, el("b", { text: "گرامر: " }), w.plan.g),
+    el("p", { class: "small" }, el("b", { text: "مکالمه: " }), w.plan.s),
+    el("p", { class: "small" }, el("b", { text: "تلفظ: " }), w.plan.p));
+  out.push(plan);
+  const target = 6 * 240;
+  out.push(el("div", { class: "stats" },
+    el("a", { class: "stat", href: "#cards", style: "text-decoration:none;color:inherit" }, el("b", { text: faNum(due.length) }), el("span", { text: "کارت برای مرور" })),
+    el("div", { class: "stat" }, el("b", { text: faNum(Math.round(mins / 60 * 10) / 10) }), el("span", { text: "ساعت این هفته" }), el("div", { class: "bar", title: "هدف ۲۴ ساعت" }, el("i", { style: `width:${Math.min(100, mins / target * 100)}%` }))),
+    el("a", { class: "stat", href: "#progress", style: "text-decoration:none;color:inherit" }, el("b", { text: faNum(act.length) }), el("span", { text: "نوع خطای فعال" }))));
+  const focus = el("section", { class: "block" }, el("h2", { text: "تمرکز امروز" }));
+  if (!act.length) focus.append(el("p", { class: "muted", text: "هنوز خطایی ثبت نشده. بعد از اولین مکالمه، گزارش ChatGPT را در بخش «گفت‌وگو» وارد کن تا خطاهای تکراری‌ات اینجا بیاید." }), el("div", { class: "row" }, el("a", { class: "btn primary", href: "#talk", style: "text-decoration:none;background:var(--accent);color:var(--accent-ink)" }, "وارد کردن گزارش")));
+  else {
+    act.slice(0, 3).forEach(e => focus.append(el("div", { class: "err" },
+      el("div", { class: "head" }, el("h3", { text: catLabel(e.cat) }), el("span", { class: "small muted" }, el("span", { class: "count", text: faNum(e.count) }), " بار · آخرین بار " + fmtDate(e.lastSeen))),
+      e.examples && e.examples[0] ? errPair(e.examples[0]) : null)));
+    const go = el("button", { class: "primary", text: "تمرین روی همین خطاها" });
+    go.onclick = () => { transient.practiceTab = "drill"; location.hash = "#practice"; };
+    focus.append(el("div", { class: "row" }, go));
+  }
+  out.push(focus);
+  out.push(logTimeBlock());
+  const recent = S.sessions.slice(0, 5);
+  const rs = el("section", { class: "block" }, el("h2", { text: "آخرین فعالیت‌ها" }));
+  if (!recent.length) rs.append(el("p", { class: "muted", text: "هر جلسه‌ای که ذخیره کنی اینجا می‌آید." }));
+  else { const l = el("div", { class: "list" }); recent.forEach(s => l.append(sessionRow(s))); rs.append(l); }
+  out.push(rs);
+  return out;
+}
+function sessionRow(s) {
+  return el("div", { class: "li" }, el("div", null, el("b", { text: KIND_FA[s.kind] || s.kind }), s.topic ? el("span", { class: "muted", text: " · " + s.topic }) : null,
+    el("div", { class: "small muted", text: [fmtDate(s.date), s.minutes ? faNum(s.minutes) + " دقیقه" : "", s.errorCount ? faNum(s.errorCount) + " خطا" : "", s.score != null ? "امتیاز " + faNum(s.score) + "٪" : ""].filter(Boolean).join(" · ") })),
+    s.level ? el("span", { class: "chip", text: s.level }) : null);
+}
+function logTimeBlock() {
+  const skill = el("select", { id: "logSkill" }, ...SKILLS.map(s => el("option", { value: s[0], text: s[1] })), el("option", { value: "pron", text: "تلفظ" }));
+  const mins = el("input", { id: "logMin", type: "number", min: "5", max: "300", step: "5", value: "30", inputmode: "numeric" });
+  const btn = el("button", { text: "ثبت" });
+  btn.onclick = async () => { const m = Number(mins.value); if (!(m > 0)) return toast("مدت را وارد کن."); const done = busyButton(btn, "…"); try { await addSession({ kind: "log", minutes: m, topic: skill.selectedOptions[0].textContent }); toast("زمان ثبت شد"); } catch { toast("ثبت نشد."); } done(); };
+  return el("section", { class: "block" }, el("h2", { text: "ثبت زمان مطالعه" }), el("p", { class: "small muted", text: "برای کارهایی که بیرون از این برنامه انجام دادی، مثل شنیدن 8 Sidor یا کتاب Rivstart." }),
+    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "logSkill" }, "مهارت", skill), el("label", { for: "logMin", style: "max-width:110px" }, "دقیقه", mins), btn));
+}
+
+/* Cards */
+function renderCards() {
+  const out = [];
+  const sess = transient.cardSession;
+  if (sess) {
+    const card = sess.queue[sess.i];
+    if (!card) { transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + " کارت" }).catch(() => {}); toast("مرور تمام شد"); return renderCards(); }
+    const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": "نمایش معنی" }, el("div", { class: "front", lang: "sv", text: card.front }));
+    if (sess.shown) { stage.append(el("div", { class: "back", text: card.back }), card.example ? el("div", { class: "ex", lang: "sv", text: card.example }) : null); }
+    else stage.append(el("div", { class: "small muted", text: "برای دیدن معنی بزن" }));
+    const reveal = () => { if (!sess.shown) { sess.shown = true; render(); } };
+    stage.onclick = reveal; stage.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } };
+    out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "مرور" }), el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })), stage));
+    if (sess.shown) {
+      const labels = [["دوباره", "۱۰ دقیقه"], ["سخت", ""], ["خوب", ""], ["آسان", ""]];
+      out.push(el("div", { class: "grade" }, ...labels.map((l, g) => el("button", { class: g === 2 ? "primary" : "", onclick: async () => {
+        try { await gradeCard(card, g); } catch { toast("ذخیره نشد."); }
+        if (g === 0) sess.queue.push(card);
+        sess.done++; sess.i++; sess.shown = false; render();
+      } }, l[0], l[1] ? el("small", { text: l[1] }) : null))));
+    }
+    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان مرور", onclick: () => { sess.i = sess.queue.length; render(); } })));
+    return out;
+  }
+  const due = dueCards();
+  const fresh = S.cards.filter(c => !c.reps).length, mature = S.cards.filter(c => (c.interval || 0) >= 21).length;
+  const head = el("section", { class: "block" },
+    el("h2", { text: "مرور فاصله‌دار" }),
+    el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: "آماده مرور" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: "همه کارت‌ها" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: "تثبیت‌شده" }))));
+  const start = el("button", { class: "primary", text: due.length ? `شروع مرور ${faNum(Math.min(due.length, 40))} کارت` : "کارتی برای مرور نیست", disabled: !due.length });
+  start.onclick = () => { const q = due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40); transient.cardSession = { queue: q, i: 0, shown: false, done: 0, t0: Date.now() }; render(); };
+  head.append(el("div", { class: "row" }, start), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` }));
+  out.push(head);
+  if (!S.cards.length && C().starter.length) {
+    const b = el("button", { text: `افزودن ${faNum(C().starter.length)} واژه پایه A1` });
+    b.onclick = async () => { const done = busyButton(b, "در حال افزودن…"); try { for (const [f, bk, ex] of C().starter) await addCard(f, bk, ex, "starter"); toast("واژه‌های پایه اضافه شد"); } catch { done(); toast("افزوده نشد."); } };
+    out.push(el("section", { class: "block" }, el("h2", { text: "شروع سریع" }), el("p", { class: "small muted", text: "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه." }), el("div", { class: "row" }, b)));
+  }
+  out.push(addCardBlock(), genCardsBlock());
+  if (S.cards.length) {
+    const q = el("input", { id: "cardSearch", type: "search", placeholder: "جست‌وجو…" });
+    const list = el("div", { class: "list" });
+    const draw = () => { const t = norm(q.value); list.replaceChildren(...S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60).map(c =>
+      el("div", { class: "li" }, el("div", null, sv(c.front, "b"), el("div", { class: "small muted", text: c.back })), el("span", { class: "small muted", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) })))); };
+    q.oninput = draw; draw();
+    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList" }, el("summary", { text: "فهرست کارت‌ها" }), el("div", { class: "plain", style: "margin-top:10px" }, q, list))));
+  }
+  return out;
+}
+function addCardBlock() {
+  const f = el("input", { id: "cFront", lang: "sv", dir: "ltr", placeholder: "en lägenhet" }), b = el("input", { id: "cBack", placeholder: "آپارتمان" }), ex = el("input", { id: "cEx", lang: "sv", dir: "ltr", placeholder: "Vi bor i en lägenhet." });
+  const btn = el("button", { text: "افزودن کارت" });
+  btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast("واژه و معنی را بنویس."); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual"); f.value = b.value = ex.value = ""; toast("کارت اضافه شد"); } catch { toast("افزوده نشد."); } done(); };
+  return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: "افزودن کارت دستی" }), el("div", { class: "plain", style: "margin-top:10px" },
+    el("label", { for: "cFront" }, "واژه یا عبارت", f), el("label", { for: "cBack" }, "معنی فارسی", b), el("label", { for: "cEx" }, "جمله نمونه (اختیاری)", ex), el("div", { class: "row" }, btn))));
+}
+function genCardsBlock() {
+  const w = weekInfo();
+  const g = transient.cardGen || (transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" });
+  const topic = el("input", { id: "genTopic", value: g.topic, placeholder: "مثلاً: خرید از سوپرمارکت", oninput: e => { g.topic = e.target.value; } });
+  const btn = el("button", { text: "ساخت ۱۲ کارت با Claude", disabled: !S.sample });
+  const res = el("div", { class: "plain" });
+  btn.onclick = async () => {
+    const done = busyButton(btn, "Claude در حال فکر کردن…");
+    try {
+      const r = await aiJson(cardGenPrompt(g.topic || "everyday life"), { modelTier: "quick", cache: false });
+      const have = new Set(S.cards.map(c => norm(c.front)));
+      g.words = (r.words || []).filter(x => x && x.sv && !have.has(norm(x.sv))); g.picks = g.words.map(() => true); g.error = "";
+    } catch (e) { g.error = aiErrorText(e); }
+    render();
+  };
+  if (g.error) res.append(el("p", { class: "note", text: g.error }));
+  if (g.words && g.words.length) {
+    const add = el("button", { class: "primary", text: "افزودن انتخاب‌شده‌ها" });
+    add.onclick = async () => { const list = g.words.filter((x, i) => g.picks[i]); const d2 = busyButton(add, "…"); g.words = null; try { for (const x of list) await addCard(x.sv, x.fa || "", x.example_sv || "", "generated"); toast(`${faNum(list.length)} کارت اضافه شد`); } catch { toast("افزوده نشد."); } d2(); render(); };
+    res.append(el("div", null, ...g.words.map((x, i) => { const cb = el("input", { type: "checkbox", checked: g.picks[i], onchange: e => { g.picks[i] = e.target.checked; } }); return el("label", { class: "check" }, cb, el("div", null, sv(x.sv, "b"), " · ", x.fa || "", x.example_sv ? el("div", { class: "sv small muted", lang: "sv", text: x.example_sv }) : null)); })), el("div", { class: "row" }, add));
+  } else if (g.words) res.append(el("p", { class: "muted", text: "واژه تازه‌ای پیدا نشد؛ موضوع دیگری امتحان کن." }));
+  return el("section", { class: "block" }, el("details", { "data-k": "genCards" }, el("summary", { text: "ساخت کارت برای یک موضوع" }), el("div", { class: "plain", style: "margin-top:10px" },
+    aiMissingNote(), el("label", { for: "genTopic" }, "موضوع", topic), el("div", { class: "row" }, btn), res)));
+}
+
+/* Practice */
+function seg(options, value, onPick) {
+  return el("div", { class: "seg", role: "group" }, ...options.map(([k, l]) => el("button", { "aria-pressed": String(k === value), onclick: () => onPick(k) }, l)));
+}
+function renderPractice() {
+  const out = [seg([["drill", "تمرین هدفمند"], ["reading", "خواندن"], ["writing", "نوشتن"]], transient.practiceTab, k => { transient.practiceTab = k; render(); })];
+  const miss = aiMissingNote(); if (miss) out.push(miss);
+  if (transient.practiceTab === "drill") out.push(drillView());
+  if (transient.practiceTab === "reading") out.push(readingView());
+  if (transient.practiceTab === "writing") out.push(writingView());
+  return out;
+}
+function drillView() {
+  const d = transient.drill;
+  const box = el("section", { class: "block" });
+  const act = activeErrors();
+  if (!d) {
+    box.append(el("h2", { text: "تمرین روی خطاهای خودت" }),
+      el("p", { class: "small muted", text: act.length ? "هشت تمرین کوتاه بر اساس این خطاها ساخته می‌شود: " + act.slice(0, 4).map(e => catLabel(e.cat)).join("، ") : "هنوز خطایی ثبت نشده؛ تمرین بر اساس گرامر این هفته ساخته می‌شود." }));
+    const btn = el("button", { class: "primary", text: "ساخت تمرین", disabled: !S.sample });
+    const msg = el("div");
+    btn.onclick = async () => {
+      const done = busyButton(btn, "Claude در حال ساخت تمرین…");
+      try { const r = await aiJson(practicePrompt(act.slice(0, 4)), { cache: false }); const items = (r.items || []).filter(x => x && x.prompt && x.answer).slice(0, 10);
+        if (!items.length) throw { code: "invalid_json" };
+        transient.drill = { items, answers: items.map(() => ""), results: null, t0: Date.now() }; render();
+      } catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
+    };
+    box.append(el("div", { class: "row" }, btn), msg);
+    return box;
+  }
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "تمرین هدفمند" }), el("button", { class: "ghost", text: "تمرین جدید", onclick: () => { transient.drill = null; render(); } })));
+  const list = el("div");
+  d.items.forEach((it, i) => {
+    const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; } });
+    const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr", text: `${faNum(i + 1)}. ${it.instruction_fa || ""}` }), el("span", { class: "pill active", text: catLabel(it.cat) })),
+      el("div", { class: it.kind === "translate" ? "" : "sv", lang: it.kind === "translate" ? "fa" : "sv", text: it.prompt }), input);
+    if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: "راهنما" }), it.hint_fa));
+    if (d.results) { const r = d.results[i]; q.append(el("div", { class: "res" }, el("span", { class: r.ok ? "ok" : "no", text: r.ok ? "درست" : "نادرست" }), r.ok ? null : el("span", null, " · ", sv(r.correct || it.answer)), r.feedback_fa ? el("div", { class: "small muted", text: r.feedback_fa }) : null)); }
+    list.append(q);
+  });
+  box.append(list);
+  if (!d.results) {
+    const check = el("button", { class: "primary", text: "بررسی پاسخ‌ها" }); const msg = el("div");
+    check.onclick = async () => {
+      if (d.answers.every(a => !a.trim())) return toast("حداقل به یک سؤال جواب بده.");
+      const done = busyButton(check, "در حال بررسی…");
+      const results = d.items.map((it, i) => { const g = norm(d.answers[i]); const ok = !!g && [it.answer, ...(it.alt || [])].some(a => norm(a) === g); return { ok, sure: ok || !g, correct: it.answer, feedback_fa: "", cat: it.cat }; });
+      const unsure = d.items.map((it, i) => ({ ...it, i, given: d.answers[i] })).filter(x => !results[x.i].sure);
+      if (unsure.length && S.sample) {
+        try { const g = await aiJson(gradePrompt(unsure), { modelTier: "quick" }); for (const r of (g.results || [])) { const k = Number(r.i); if (results[k]) { results[k].ok = !!r.ok; results[k].feedback_fa = r.feedback_fa || ""; if (r.correct) results[k].correct = r.correct; } } }
+        catch (e) { msg.replaceChildren(el("p", { class: "note", text: "بررسی دقیق انجام نشد؛ فقط با پاسخ مرجع مقایسه شد." })); }
+      }
+      d.results = results;
+      const score = Math.round(results.filter(r => r.ok).length / results.length * 100);
+      try { await recordPractice(results.filter((r, i) => d.answers[i].trim())); await addSession({ kind: "practice", minutes: Math.max(1, Math.round((Date.now() - d.t0) / 60e3)), score, topic: [...new Set(d.items.map(x => catLabel(x.cat)))].slice(0, 3).join("، ") }); } catch { toast("نتیجه ذخیره نشد."); }
+      done(); render(); toast(`امتیاز ${faNum(score)}٪`);
+    };
+    box.append(el("div", { class: "row" }, check), msg);
+  } else {
+    const score = Math.round(d.results.filter(r => r.ok).length / d.results.length * 100);
+    box.append(el("p", { class: "note info", text: `امتیاز این تمرین ${faNum(score)}٪. نتیجه هر سؤال روی وضعیت همان نوع خطا اثر گذاشت.` }));
+  }
+  return box;
+}
+function readingView() {
+  const r = transient.reading;
+  const box = el("section", { class: "block" });
+  if (!r) {
+    box.append(el("h2", { text: "متن کوتاه سطح‌بندی‌شده" }), el("p", { class: "small muted", text: "یک متن ۱۲۰ تا ۱۷۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و چهار سؤال درک مطلب." }));
+    const btn = el("button", { class: "primary", text: "ساخت متن", disabled: !S.sample }); const msg = el("div");
+    btn.onclick = async () => {
+      const done = busyButton(btn, "Claude در حال نوشتن…");
+      const words = S.cards.filter(c => (c.interval || 0) < 21).sort(() => Math.random() - .5).slice(0, 10).map(c => c.front);
+      try { const x = await aiJson(readingPrompt(words), { cache: false }); if (!x.text) throw { code: "invalid_json" }; transient.reading = { ...x, picks: (x.questions || []).map(() => null), t0: Date.now(), saved: false }; render(); }
+      catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
+    };
+    box.append(el("div", { class: "row" }, btn), msg);
+    return box;
+  }
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "متن جدید", onclick: () => { transient.reading = null; render(); } })),
+    el("p", { class: "readtext", lang: "sv", text: r.text }));
+  if ((r.glossary || []).length) {
+    const add = el("button", { text: "افزودن واژه‌ها به کارت‌ها" });
+    add.onclick = async () => { const done = busyButton(add, "…"); const have = new Set(S.cards.map(c => norm(c.front))); let n = 0; try { for (const g of r.glossary) if (g.sv && !have.has(norm(g.sv))) { await addCard(g.sv, g.fa || "", "", "reading"); n++; } toast(`${faNum(n)} کارت اضافه شد`); add.textContent = "اضافه شد"; } catch { done(); toast("افزوده نشد."); } };
+    box.append(el("details", { "data-k": "gloss" }, el("summary", { text: "واژه‌نامه" }), el("div", { class: "list", style: "margin-top:8px" }, ...r.glossary.map(g => el("div", { class: "li" }, sv(g.sv, "b"), el("span", { text: g.fa || "" })))), el("div", { class: "row", style: "margin-top:8px" }, add)));
+  }
+  const qs = el("div");
+  const finished = r.picks.every(p => p != null);
+  (r.questions || []).forEach((q, i) => {
+    const picked = r.picks[i];
+    qs.append(el("div", { class: "q" }, el("b", { text: `${faNum(i + 1)}. ${q.q}` }),
+      el("div", { class: "opts" }, ...(q.options || []).map((o, k) => el("button", { class: picked == null ? "" : k === q.correct ? "right" : k === picked ? "wrong" : "", disabled: picked != null, onclick: () => { r.picks[i] = k; render(); } }, o))),
+      picked != null && q.explain_fa ? el("p", { class: "small muted", text: q.explain_fa }) : null));
+  });
+  box.append(el("h3", { text: "درک مطلب" }), qs);
+  if (finished && !r.saved) {
+    r.saved = true;
+    const score = Math.round(r.picks.filter((p, i) => p === r.questions[i].correct).length / r.questions.length * 100);
+    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "" }).then(() => toast(`امتیاز خواندن ${faNum(score)}٪`)).catch(() => toast("نتیجه ذخیره نشد."));
+  }
+  return box;
+}
+function writingView() {
+  const wv = transient.writing || (transient.writing = { task: null, text: "", result: null, t0: Date.now() });
+  const box = el("section", { class: "block" }, el("h2", { text: "نوشتن" }));
+  const w = weekInfo();
+  const taskBox = el("div", { class: "plain" });
+  if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: `حدود ${faNum(wv.task.length || 80)} کلمه` }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: "عبارت‌های مفید: " }), sv((wv.task.useful || []).join(" · "))) : null);
+  else taskBox.append(el("p", { class: "muted", text: w.plan ? `پیشنهاد این هفته: درباره «${w.plan.s}» بنویس. یا از Claude یک موضوع دقیق بخواه.` : "موضوع دلخواهت را بنویس." }));
+  const tBtn = el("button", { text: wv.task ? "موضوع دیگر" : "گرفتن موضوع از Claude", disabled: !S.sample });
+  tBtn.onclick = async () => { const done = busyButton(tBtn, "…"); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); render(); } catch (e) { done(); toast(aiErrorText(e)); } };
+  box.append(taskBox, el("div", { class: "row" }, tBtn));
+  const ta = el("textarea", { id: "wText", lang: "sv", dir: "ltr", placeholder: "Skriv här…", oninput: e => { wv.text = e.target.value; cnt.textContent = faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + " کلمه"; } });
+  ta.value = wv.text;
+  const cnt = el("span", { class: "small muted", text: faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + " کلمه" });
+  const send = el("button", { class: "primary", text: "اصلاح و تحلیل", disabled: !S.sample }); const msg = el("div");
+  const mins = el("input", { type: "hidden", value: "20" });
+  send.onclick = async () => {
+    if (wv.text.trim().split(/\s+/).length < 5) return toast("حداقل چند جمله بنویس.");
+    const done = busyButton(send, "Claude در حال اصلاح…");
+    try { mins.value = String(Math.max(1, Math.round((Date.now() - wv.t0) / 60e3))); wv.result = await aiJson(analysisPrompt((wv.task ? "Task: " + wv.task.task_fa + "\n\n" : "") + "Learner's text:\n" + wv.text, "writing"), { cache: false }); render(); }
+    catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
+  };
+  box.append(el("label", { for: "wText" }, "متن تو", ta), el("div", { class: "row", style: "justify-content:space-between" }, send, cnt), msg);
+  const out = [box];
+  if (wv.result) out.push(analysisReview(wv.result, "writing", mins, () => { transient.writing = null; }));
+  return out;
+}
+
+/* Talk */
+function renderTalk() {
+  const out = [seg([["import", "گزارش ChatGPT"], ["roleplay", "نقش‌آفرینی"]], transient.talkTab, k => { transient.talkTab = k; render(); })];
+  const miss = aiMissingNote(); if (miss) out.push(miss);
+  if (transient.talkTab === "import") out.push(...importView()); else out.push(...roleplayView());
+  return out;
+}
+function importView() {
+  const out = [];
+  const copy = el("button", { text: "کپی دستورالعمل" });
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } };
+  const pre = el("pre", { class: "prompt", text: CHATGPT_PROMPT });
+  out.push(el("section", { class: "block" }, el("details", { "data-k": "prompt" }, el("summary", { text: "دستورالعمل ثابت برای ChatGPT" }),
+    el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: "این را یک بار در دستورالعمل Project سوئدی در ChatGPT بگذار. در پایان هر مکالمه بگو «گزارش»." }), pre, el("div", { class: "row" }, copy)))));
+  const a = transient.analysis || (transient.analysis = { text: "", minutes: "50", result: null });
+  const ta = el("textarea", { id: "repText", placeholder: "گزارش پایان جلسه ChatGPT را اینجا بچسبان…", oninput: e => { a.text = e.target.value; } }); ta.value = a.text;
+  const mins = el("input", { id: "repMin", type: "number", min: "1", max: "300", value: a.minutes, inputmode: "numeric", oninput: e => { a.minutes = e.target.value; } });
+  const btn = el("button", { class: "primary", text: "تحلیل گزارش", disabled: !S.sample }); const msg = el("div");
+  btn.onclick = async () => {
+    if (a.text.trim().length < 40) return toast("متن گزارش کوتاه است.");
+    const done = busyButton(btn, "Claude در حال تحلیل…");
+    try { a.result = await aiJson(analysisPrompt(a.text, "chatgpt")); render(); }
+    catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
+  };
+  out.push(el("section", { class: "block" }, el("h2", { text: "وارد کردن گزارش مکالمه" }), el("label", { for: "repText" }, "گزارش", ta),
+    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "repMin", style: "max-width:140px" }, "مدت مکالمه (دقیقه)", mins), btn), msg));
+  if (a.result) out.push(analysisReview(a.result, "chatgpt", mins, () => { transient.analysis = null; }));
+  return out;
+}
+function roleplayView() {
+  const out = [];
+  const rp = transient.roleplay;
+  if (!rp) {
+    const box = el("section", { class: "block" }, el("h2", { text: "یک موقعیت را انتخاب کن" }), el("p", { class: "small muted", text: "Claude نقش مقابل را بازی می‌کند و وسط گفت‌وگو اصلاح نمی‌کند. در پایان، خطاها تحلیل و ثبت می‌شوند." }));
+    const list = el("div", { class: "opts" });
+    C().scenarios.forEach(sc => list.append(el("button", { disabled: !S.sample, onclick: () => startRoleplay(sc) }, el("b", { text: sc.fa }))));
+    const custom = el("input", { id: "rpCustom", placeholder: "یا موقعیت دلخواه: مثلاً اجاره آپارتمان" });
+    const cb = el("button", { text: "شروع", disabled: !S.sample, onclick: () => { if (!custom.value.trim()) return toast("موقعیت را بنویس."); startRoleplay({ id: "custom", fa: custom.value.trim(), role: "the other person in this situation", desc: "Situation described by the learner in Persian: " + custom.value.trim() }); } });
+    box.append(list, el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "rpCustom" }, "موقعیت دلخواه", custom), cb));
+    return [box];
+  }
+  const box = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rp.sc.fa }), el("button", { class: "ghost", text: "رها کردن", onclick: () => { rp.ctl && rp.ctl.abort(); transient.roleplay = null; render(); } })));
+  const chat = el("div", { class: "chat" });
+  rp.turns.slice(1).forEach(t => chat.append(el("div", { class: "bubble " + (t.role === "assistant" ? "ai" : "me"), lang: "sv", text: t.content })));
+  if (rp.pending != null) chat.append(el("div", { class: "bubble ai", lang: "sv", text: rp.pending || "…" }));
+  box.append(chat);
+  if (!rp.result) {
+    const inp = el("textarea", { id: "rpInput", lang: "sv", dir: "ltr", style: "min-height:70px", placeholder: "Skriv ditt svar…", disabled: rp.pending != null });
+    inp.value = rp.draft || ""; inp.oninput = e => { rp.draft = e.target.value; };
+    const send = el("button", { class: "primary", text: "ارسال", disabled: rp.pending != null });
+    const sendIt = () => { const t = (rp.draft || "").trim(); if (!t) return; rp.draft = ""; rp.turns.push({ role: "user", content: t }); rpReply(); };
+    send.onclick = sendIt; inp.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendIt(); } };
+    const end = el("button", { text: "پایان و تحلیل", disabled: rp.pending != null || rp.turns.filter(t => t.role === "user").length < 2 });
+    end.onclick = async () => {
+      const done = busyButton(end, "Claude در حال تحلیل…");
+      const transcript = rp.turns.slice(1).map(t => (t.role === "user" ? "LEARNER: " : "PARTNER: ") + t.content).join("\n");
+      try { rp.result = await aiJson(analysisPrompt(transcript, "roleplay")); rp.minutes = Math.max(1, Math.round((Date.now() - rp.t0) / 60e3)); render(); } catch (e) { done(); toast(aiErrorText(e)); }
+    };
+    box.append(el("label", { for: "rpInput" }, "پاسخ تو", inp), el("div", { class: "row" }, send, end));
+    out.push(box);
+    setTimeout(() => { const i = $("#rpInput"); if (i && !i.disabled && document.activeElement !== i && rp.focus) i.focus(); rp.focus = false; }, 0);
+  } else {
+    out.push(box, analysisReview(rp.result, "roleplay", el("input", { type: "hidden", value: String(rp.minutes || 10) }), () => { transient.roleplay = null; }));
+  }
+  return out;
+}
+function startRoleplay(sc) { transient.roleplay = { sc, turns: [{ role: "user", content: roleplayRules(sc) }], pending: null, draft: "", t0: Date.now() }; rpReply(); }
+async function rpReply() {
+  const rp = transient.roleplay; if (!rp) return;
+  rp.pending = ""; rp.ctl = new AbortController(); render();
+  const turns = rp.turns.length > 31 ? [rp.turns[0], ...rp.turns.slice(-30)] : rp.turns;
+  try {
+    const { text } = await ai(turns, { modelTier: "quick", cache: false, signal: rp.ctl.signal, onText: ({ text }) => { if (transient.roleplay !== rp) return; rp.pending = text; const b = document.querySelector(".chat .bubble:last-child"); if (b && current === "talk") b.textContent = text; } });
+    if (transient.roleplay !== rp) return;
+    rp.turns.push({ role: "assistant", content: text });
+  } catch (e) { if (transient.roleplay !== rp) return; if (e.code !== "cancelled") toast(aiErrorText(e)); if (rp.turns.length === 1) { transient.roleplay = null; render(); return; } }
+  rp.pending = null; rp.focus = true; if (current === "talk") render();
+}
+
+/* Progress */
+function renderProgress() {
+  const out = [];
+  const all = [...S.errors.values()].sort((a, b) => errScore(b) - errScore(a));
+  const eb = el("section", { class: "block" }, el("h2", { text: "فهرست خطاها" }), el("p", { class: "small muted", text: "یک خطا وقتی «رفع‌شده» است که در سه جلسه تحلیل‌شده پشت سر هم دیده نشود. «در حال رفع» یعنی در تمرین‌های اخیر بیشتر از ۸۰٪ درست بوده." }));
+  if (!all.length) eb.append(el("div", { class: "empty", text: "هنوز خطایی ثبت نشده." }));
+  all.forEach(e => {
+    const st = errStatus(e);
+    const acc = e.pTotal ? Math.round(e.pCorrect / e.pTotal * 100) : null;
+    eb.append(el("div", { class: "err" },
+      el("div", { class: "head" }, el("h3", { text: catLabel(e.cat) }), el("span", { class: "row", style: "gap:8px" }, el("span", { class: "pill " + st, text: STATUS_FA[st] }), el("span", { class: "small muted" }, el("span", { class: "count", text: faNum(e.count) }), " بار"))),
+      el("div", { class: "small muted", text: ["آخرین بار " + fmtDate(e.lastSeen), acc != null ? `دقت تمرین ${faNum(acc)}٪ در ${faNum(e.pTotal)} سؤال` : "هنوز تمرین نشده", e.sinceSeen ? `${faNum(e.sinceSeen)} جلسه بدون این خطا` : ""].filter(Boolean).join(" · ") }),
+      (e.examples || []).length ? el("details", { "data-k": "ex-" + e.cat }, el("summary", { class: "small", text: "نمونه‌ها" }), el("div", { class: "plain", style: "margin-top:8px;gap:6px" }, ...(e.examples || []).map(errPair))) : null));
+  });
+  out.push(eb, scoresBlock());
+  const hs = el("section", { class: "block" }, el("h2", { text: "تاریخچه جلسه‌ها" }));
+  if (!S.sessions.length) hs.append(el("p", { class: "muted", text: "هنوز جلسه‌ای ثبت نشده." }));
+  else hs.append(el("details", { "data-k": "hist" }, el("summary", { text: `${faNum(S.sessions.length)} جلسه` }), el("div", { class: "list", style: "margin-top:8px" }, ...S.sessions.slice(0, 100).map(sessionRow))));
+  out.push(hs, settingsBlock());
+  return out;
+}
+function heatStyle(v) { if (v == null) return ""; const p = Math.max(0, Math.min(1, (v - 1) / 4)); return `background:color-mix(in srgb, var(--accent) ${Math.round(12 + p * 55)}%, transparent)`; }
+function scoresBlock() {
+  const w = weekInfo();
+  const box = el("section", { class: "block" }, el("h2", { text: "نمره‌های هفتگی" }), el("p", { class: "small muted", text: "در پایان هر هفته بعد از آزمون، به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف همان هفته." }));
+  const wk = el("select", { id: "scWeek" }, ...Array.from({ length: C().weeks }, (_, i) => el("option", { value: String(i + 1), text: "هفته " + faNum(i + 1), selected: i + 1 === w.week })));
+  const fields = SKILLS.map(([k, l]) => { const s = el("select", { id: "sc_" + k }, el("option", { value: "", text: "–" }), ...["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"].map(v => el("option", { value: v, text: faNum(v) }))); return [k, l, s]; });
+  const fill = () => { const d = S.scores.find(x => x.week === Number(wk.value)) || {}; fields.forEach(([k, , s]) => { s.value = d[k] != null ? String(d[k]) : ""; }); };
+  wk.onchange = fill; fill();
+  const btn = el("button", { class: "primary", text: "ذخیره نمره‌ها" });
+  btn.onclick = async () => { const data = { week: Number(wk.value), updated: Date.now() }; fields.forEach(([k, , s]) => { if (s.value) data[k] = Number(s.value); }); const done = busyButton(btn, "…"); try { await col("scores").doc("w" + wk.value).set(data); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); } done(); };
+  box.append(el("details", { "data-k": "scoreForm" }, el("summary", { text: "ثبت نمره" }), el("div", { class: "plain", style: "margin-top:10px" }, el("label", { for: "scWeek", style: "max-width:160px" }, "هفته", wk),
+    el("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px" }, ...fields.map(([k, l, s]) => el("label", { for: "sc_" + k }, l, s))), el("div", { class: "row" }, btn))));
+  const weeks = [...S.scores].sort((a, b) => a.week - b.week);
+  if (weeks.length) {
+    const t = el("table", null, el("thead", null, el("tr", null, el("th", { text: "مهارت" }), ...weeks.map(x => el("th", { text: "هفته " + faNum(x.week) })))),
+      el("tbody", null, ...SKILLS.map(([k, l]) => el("tr", null, el("td", { text: l }), ...weeks.map(x => el("td", null, x[k] != null ? el("span", { class: "heat", style: heatStyle(x[k]), text: faNum(x[k]) }) : "–"))))));
+    box.append(el("div", { class: "grid-scores" }, t));
+  }
+  return box;
+}
+function settingsBlock() {
+  const c = S.course || {};
+  const lv = el("select", { id: "setLevel" }, ...["A1", "A1+", "A2", "A2+", "B1"].map(v => el("option", { value: v, text: v, selected: v === level() })));
+  const sd = el("input", { id: "setStart", type: "date", value: c.startDate || C().defaultStart });
+  const btn = el("button", { text: "ذخیره تنظیمات" });
+  btn.onclick = async () => { const done = busyButton(btn, "…"); try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, startDate: sd.value || C().defaultStart, updated: Date.now() })); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); } done(); };
+  const exp = el("button", { text: "خروجی JSON" }); const expMsg = el("div");
+  exp.onclick = async () => {
+    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores };
+    const json = JSON.stringify(data, null, 2);
+    const dl = await claude.use("downloads").catch(() => null);
+    if (dl) { try { await dl.save({ filename: `language-notebook-${C().code}-${new Date().toISOString().slice(0, 10)}.json`, data: json }); toast("فایل آماده شد"); return; } catch (e) { if (e && e.code === "declined") return; } }
+    const ta = el("textarea", { readonly: true, dir: "ltr" }); ta.value = json;
+    expMsg.replaceChildren(el("p", { class: "small muted", text: "دانلود ممکن نشد؛ متن زیر را کپی کن." }), ta);
+  };
+  return el("section", { class: "block" }, el("h2", { text: "تنظیمات و پشتیبان" }),
+    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "setLevel", style: "max-width:140px" }, "سطح فعلی", lv), el("label", { for: "setStart", style: "max-width:200px" }, "تاریخ شروع دوره", sd), btn),
+    el("p", { class: "small muted", text: "سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد. خروجی JSON برای پشتیبان و انتقال به نسخه اپلیکیشن است." }),
+    el("div", { class: "row" }, exp), expMsg);
+}
+
+/* ---------- Boot ---------- */
+window.addEventListener("hashchange", route);
+document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => { if (a.dataset.tab === current) { transient.cardSession = null; render(); } }));
+route();
+(async () => {
+  if (!window.claude || !claude.use) { S.dbChecked = true; render(); return; }
+  const [db, user, sample] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("sample")]);
+  S.db = db; S.sample = sample; S.dbChecked = true;
+  if (!db || !user) { S.db = null; render(); return; }
+  S.uid = await user.id();
+  if (!S.uid) { render(); return; }
+  const slow = setTimeout(() => { if (!S.loaded.course) toast("اتصال به دیتابیس کند است…"); }, 10000);
+  S.db.doc(base() + "/profile").onSnapshot(async snap => {
+    if (!snap.exists && !snap.metadata.fromCache) { try { await S.db.doc(base() + "/profile").set({ activeCourse: "sv", nativeLang: "fa", created: Date.now() }); } catch {} return; }
+    S.profile = snap.data() || null; rerenderIfQuiet();
+  }, () => {});
+  courseRef().onSnapshot(async snap => {
+    clearTimeout(slow); S.loaded.course = true;
+    if (!snap.exists && !snap.metadata.fromCache) { try { await courseRef().set({ lang: "sv", level: "A1", startDate: C().defaultStart, created: Date.now() }); } catch {} return; }
+    S.course = snap.data() || null; rerenderIfQuiet();
+  }, () => {});
+  col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
+  col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
+  col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
+  col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
+  render();
+})();
+</script>
