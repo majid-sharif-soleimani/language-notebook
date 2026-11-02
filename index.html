@@ -68,6 +68,29 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .step-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .step-title{font-size:21px;font-weight:800}
 .navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Course calendar: one row per week, one chip per day. */
+.cal{display:flex;flex-direction:column;gap:6px}
+.cal .wk{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px;align-items:center}
+.cal .wk > span{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.cal .wk.curwk > span{color:var(--accent)}
+.dchip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 0;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.dchip small{font-size:10px;font-weight:400;color:var(--muted)}
+.dchip.past{background:var(--sunk);color:var(--muted)}
+.dchip.future{border-style:dashed;color:var(--muted);background:transparent}
+.dchip.test{font-style:italic}
+.dchip.today{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dchip.today small{color:var(--accent-ink);opacity:.85}
+.dchip.sel{outline:2.5px solid var(--warn);outline-offset:1px}
+.dchip .mk{position:absolute;top:-6px;inset-inline-start:-5px;width:17px;height:17px;border-radius:999px;font-size:11px;line-height:17px;text-align:center;font-weight:800}
+.dchip .mk.done{background:var(--good);color:#fff}
+.dchip .mk.part{background:var(--warn);color:#fff}
+.dchip .mk.miss{background:var(--lingon);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-inline-end:4px}
+.dayhead{display:flex;flex-direction:column;gap:6px}
+.dayhead .when{font-size:13px;color:var(--muted)}
+.dayhead .nav{display:flex;gap:8px;justify-content:space-between}
+.dayhead .nav button{min-height:36px;padding:4px 12px;font-size:13px}
 .lesson{display:flex;flex-direction:column;gap:6px;background:var(--sunk);border-radius:8px;padding:12px;line-height:1.8}
 .lesson p{unicode-bidi:plaintext;text-align:start}
 .backbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600}
@@ -520,7 +543,7 @@ function sayBtn(text, opts = {}) {
 }
 
 /* ---------- State ---------- */
-const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], loaded: {}, writeOk: true };
+const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
 const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"];
 const catLabel = k => (C().categories.find(c => c[0] === k) || [k, k])[1];
 const base = () => "data/users/" + S.uid;
@@ -580,6 +603,35 @@ async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords)
 async function addCard(front, back, example, source, pron) {
   const p = pron && pron.ipa ? { ipa: String(pron.ipa), pronFa: String(pron.pron_fa || pron.pronFa || "") } : {};
   await col("cards").add(clean({ front, back, example: example || "", ...p, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual" }));
+}
+/* Starter pack: a one-time set of first-week words. Words already in the cards are skipped, so pressing the
+   button again never makes duplicates. Progress lives in starterBusy, so it survives the re-renders that each
+   saved card triggers. */
+let starterBusy = null;
+function starterMissing() {
+  const have = new Set(S.cards.map(c => cardKey(c.front)));
+  return C().starter.filter(([f]) => !have.has(cardKey(f)));
+}
+async function addStarter() {
+  if (starterBusy) return;
+  const list = starterMissing();
+  if (!list.length) { toast("همه واژه‌های پایه از قبل در کارت‌هایت هست."); render(); return; }
+  starterBusy = { done: 0, total: list.length }; render();
+  let n = 0;
+  try {
+    for (const [f, bk, ex] of list) {
+      await addCard(f, bk, ex, "starter"); n++; starterBusy.done = n;
+      const b = document.getElementById("starterBtn"); if (b) b.textContent = `در حال افزودن… ${faNum(n)} از ${faNum(list.length)}`;
+    }
+    toast(`${faNum(n)} واژه پایه به کارت‌ها اضافه شد`);
+  } catch (e) { toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : n ? `${faNum(n)} واژه اضافه شد؛ برای بقیه دوباره بزن.` : "افزوده نشد؛ دوباره امتحان کن."); }
+  starterBusy = null; render();
+}
+/* The button disappears once every starter word is in the cards. */
+function starterButton(label) {
+  const missing = starterMissing().length;
+  if (!starterBusy && !missing) return null;
+  return el("button", { id: "starterBtn", class: "primary", disabled: !!starterBusy, text: starterBusy ? `در حال افزودن… ${faNum(starterBusy.done)} از ${faNum(starterBusy.total)}` : label(missing), onclick: addStarter });
 }
 /* Fill missing phonetics (IPA + Persian-letter approximation) for cards, in batches, and store them on the card. */
 const pronBusy = new Set();
@@ -916,7 +968,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, home: renderHome, cards: renderCards, practice: renderPractice, talk: renderTalk, progress: renderProgress };
 let current = "home";
-const transient = { planIdx: null, fromPlan: false, lesson: null, cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
+const transient = { planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
 
 function route() {
   const h = (location.hash || "#plan").slice(1);
@@ -959,6 +1011,7 @@ function renderHome() {
     el("p", { class: "small" }, el("b", { text: "گرامر: " }), w.plan.g),
     el("p", { class: "small" }, el("b", { text: "مکالمه: " }), w.plan.s),
     el("p", { class: "small" }, el("b", { text: "تلفظ: " }), w.plan.p));
+  plan.append(el("div", { class: "row" }, el("a", { class: "btn", href: "#plan", style: "text-decoration:none" }, "درس‌ها و برنامه روزبه‌روز")));
   out.push(plan);
   const target = 6 * 240;
   out.push(el("div", { class: "stats" },
@@ -998,24 +1051,33 @@ function logTimeBlock() {
     el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "logSkill" }, "مهارت", skill), el("label", { for: "logMin", style: "max-width:110px" }, "دقیقه", mins), btn));
 }
 
-/* ---------- Daily plan (guided routine) ---------- */
+/* ---------- Daily plan (guided routine) and course calendar ---------- */
+/* Every course day (1 to weeks*7) can be opened: past days to look back and catch up, future days to read ahead.
+   Manual ticks live in days/<YYYY-MM-DD>; grammar lessons are kept in lessons/w<week>-d<part> so they can be reread. */
 function dayKey(t = Date.now()) { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
-let unsubDay = null;
-function watchToday() {
-  if (!S.db || !S.uid) return;
-  if (unsubDay) unsubDay();
-  S.dayKey = dayKey(); S.day = null; transient.planIdx = null;
-  unsubDay = col("days").doc(S.dayKey).onSnapshot(snap => { S.day = snap.exists ? snap.data() : null; rerenderIfQuiet(); }, () => {});
+const totalDays = () => C().weeks * 7;
+function courseStartDate() { return new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00"); }
+/* Course day n (1-based): its date, week, part of the week and where it sits relative to today. */
+function dayInfo(n) {
+  const date = courseStartDate(); date.setDate(date.getDate() + n - 1);
+  const t0 = date.getTime(); const end = new Date(date); end.setDate(end.getDate() + 1);
+  const key = dayKey(t0), week = Math.ceil(n / 7), d = ((n - 1) % 7) + 1;
+  const rel = key === dayKey() ? "today" : t0 < Date.now() ? "past" : "future";
+  return { n, week, d, t0, t1: end.getTime(), key, rel, test: d === 7, plan: C().weekPlan[week - 1] || null };
 }
-const todaySessions = () => { const t0 = startOfToday(); return S.sessions.filter(x => x.date >= t0); };
-const didToday = (...kinds) => todaySessions().some(x => kinds.includes(x.kind));
-const manualDone = id => !!(S.day && S.day.done && S.day.done[id]);
-async function setStepDone(step, on) {
-  const done = { ...((S.day && S.day.done) || {}) };
-  if (on) done[step.id] = Date.now(); else delete done[step.id];
-  await col("days").doc(S.dayKey).set(clean({ date: S.dayKey, done, updated: Date.now() }));
-  if (on && step.logMinutes) await addSession({ kind: "log", minutes: step.minutes, topic: step.title });
+/* Today's course day: 0 before the course starts, more than totalDays() after it ends. */
+function todayN() { const w = weekInfo(); return w.started ? w.day : 0; }
+const fmtLongDate = ts => { try { return new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { weekday: "long", day: "numeric", month: "long" }).format(new Date(ts)); } catch { return dayKey(ts); } };
+const sessionsOn = di => S.sessions.filter(x => x.date >= di.t0 && x.date < di.t1);
+const didOn = (di, ...kinds) => sessionsOn(di).some(x => kinds.includes(x.kind));
+const manualOn = (di, id) => !!(S.days[di.key] && S.days[di.key].done && S.days[di.key].done[id]);
+const isSetup = () => !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
+async function setStepDone(st, on, di) {
+  const done = { ...((S.days[di.key] && S.days[di.key].done) || {}) };
+  if (on) done[st.id] = Date.now(); else delete done[st.id];
+  await col("days").doc(di.key).set(clean({ date: di.key, done, updated: Date.now() }));
+  if (on && st.logMinutes) await addSession({ kind: "log", minutes: st.minutes, topic: st.title, ...(di.rel === "today" ? {} : { date: di.t0 + 12 * 3600e3 }) });
 }
 function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
 function linkList(items) { return el("div", { class: "links" }, ...items.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: t }))); }
@@ -1027,6 +1089,8 @@ const LINKS = {
   svt: ["SVT Play", "https://www.svtplay.se/"]
 };
 
+/* ----- Grammar lessons, stored per week and part ----- */
+const lessonId = di => `w${di.week}-d${Math.min(di.d, 6)}`;
 function lessonPrompt(w, d) {
   return `You teach ${C().english} to a Persian-speaking adult at CEFR ${level()}. Course week ${w.week}. This week's grammar: ${w.plan ? w.plan.g : "review"}.
 Split this week's grammar into 5 logical parts taught on days 1 to 5; day 6 is a mixed review of all parts. Today is day ${d}: teach ${d >= 6 ? "a compact review of the whole week" : "part " + d}.
@@ -1040,24 +1104,32 @@ Use exactly these sections, each starting on its own line with the label:
 خودآزمایی: 3 short questions
 پاسخ‌ها: the answers`;
 }
-function lessonBlock() {
-  const w = weekInfo(); const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
-  const key = `${C().code}-${w.week}-${d}-${level()}`;
-  const L = transient.lesson && transient.lesson.key === key ? transient.lesson : (transient.lesson = { key, text: "", busy: false, error: "" });
+function lessonTopic(di) {
+  const L = S.lessons[lessonId(di)]; if (!L || !L.text) return "";
+  const m = L.text.split("\n").map(x => x.replace(/\*\*/g, "").trim()).find(x => x.startsWith("موضوع امروز"));
+  return m ? m.replace(/^موضوع امروز:\s*/, "") : "";
+}
+function lessonBlock(di) {
+  const id = lessonId(di), saved = S.lessons[id];
+  const L = transient.lessons[id] || (transient.lessons[id] = { text: "", busy: false, error: "" });
+  const text = L.busy ? L.text : (saved && saved.text) || L.text;
   const box = el("div", { class: "plain" });
-  const btn = el("button", { class: L.text ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : L.text ? "نوشتن دوباره درس" : "درس امروز را بنویس", disabled: L.busy || !S.sample });
+  const btn = el("button", { class: text ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : text ? "نوشتن دوباره درس" : "نوشتن درس این روز", disabled: L.busy || !S.sample });
   btn.onclick = async () => {
-    const refresh = !!L.text; L.busy = true; L.error = ""; L.text = ""; render();
+    if (text && !confirm("درس فعلی با درس تازه جایگزین شود؟")) return;
+    const refresh = !!text; L.busy = true; L.error = ""; L.text = ""; render();
     try {
-      const { text } = await ai(lessonPrompt(w, d), { cache: { gcTime: 864e5, refresh }, onText: ({ text }) => { L.text = text; const out = document.querySelector("#lessonOut"); if (out) fillLesson(out, text); } });
-      L.text = text;
+      const r = await ai(lessonPrompt(di, Math.min(di.d, 6)), { cache: { gcTime: 864e5, refresh }, onText: ({ text }) => { L.text = text; const out = document.querySelector("#lessonOut"); if (out) fillLesson(out, text); } });
+      L.text = r.text;
+      try { await col("lessons").doc(id).set({ week: di.week, part: Math.min(di.d, 6), level: level(), text: r.text, created: Date.now() }); S.lessons[id] = { text: r.text }; }
+      catch (e) { toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است؛ درس ذخیره نشد." : "درس ذخیره نشد."); }
     } catch (e) { L.error = aiErrorText(e); if (e && e.text) L.text = e.text; }
     L.busy = false; if (current === "plan") render();
   };
-  box.append(el("div", { class: "row" }, btn));
+  box.append(el("div", { class: "row" }, btn, saved && saved.created && !L.busy ? el("span", { class: "small muted", text: "نوشته‌شده در " + fmtDate(saved.created) + (saved.level ? " · سطح " + saved.level : "") }) : null));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
-  const out = el("div", { class: "lesson", id: "lessonOut", hidden: !L.text && !L.busy });
-  if (L.text) fillLesson(out, L.text); else if (L.busy) out.append(el("p", { class: "muted", text: "در حال فکر کردن…" }));
+  const out = el("div", { class: "lesson", id: "lessonOut", hidden: !text && !L.busy });
+  if (text) fillLesson(out, text); else if (L.busy) out.append(el("p", { class: "muted", text: "در حال فکر کردن…" }));
   box.append(out);
   return box;
 }
@@ -1071,37 +1143,29 @@ function fillLesson(out, text) {
   out.replaceChildren(...nodes);
 }
 
-function buildSteps() {
-  const w = weekInfo();
-  const setup = !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
+/* ----- Steps of one course day. withSetup adds the one-time setup steps in front. ----- */
+function buildSteps(di, withSetup) {
+  const w = di, d = di.d, first = !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
   const steps = [];
-  if (setup) {
-    steps.push({ id: "setup-course", title: "تنظیم دوره", minutes: 2, auto: false,
+  if (withSetup) {
+    steps.push({ id: "setup-course", title: "تنظیم دوره", minutes: 2, setup: true, auto: false, doneFn: () => Object.values(S.days).some(x => x && x.done && x.done["setup-course"]),
       why: "سطح و تاریخ شروع، دشواری همه تمرین‌ها و هفته‌ای را که در آن هستی تعیین می‌کند.",
       body: () => { const c = S.course || {}; return [el("p", { class: "small" }, `تاریخ شروع فعلی: ${c.startDate || C().defaultStart} · سطح: ${level()}`), el("p", { class: "small muted", text: "اگر درست است، «انجام شد» را بزن. برای تغییر، به تنظیمات برو." })]; },
       actions: () => [el("button", { text: "باز کردن تنظیمات", onclick: () => goTo("#progress") })] });
-    steps.push({ id: "setup-starter", title: "ساختن بسته واژه پایه", minutes: 3, auto: true, detect: () => S.cards.length > 0,
-      why: "مرور فاصله‌دار از همین بسته شروع می‌شود: ۴۷ واژه پرکاربرد هفته اول، هر کدام با جمله نمونه.",
-      actions: () => { const b = el("button", { class: "primary", text: "افزودن واژه‌های پایه" }); b.onclick = async () => { const done = busyButton(b, "در حال افزودن…"); try { for (const [f, bk, ex] of C().starter) await addCard(f, bk, ex, "starter"); toast("واژه‌ها اضافه شد"); } catch { done(); toast("افزوده نشد."); } }; return [b]; } });
+    steps.push({ id: "setup-starter", title: "ساختن بسته واژه پایه", minutes: 3, setup: true, auto: true, detect: () => !starterBusy && (S.cards.some(c => c.source === "starter") || !starterMissing().length),
+      why: `مرور فاصله‌دار از همین بسته شروع می‌شود: ${faNum(C().starter.length)} واژه پرکاربرد هفته اول، هر کدام با جمله نمونه. این کار فقط یک بار لازم است.`,
+      body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: "بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو." })]; },
+      actions: () => [starterButton(m => m === C().starter.length ? "افزودن واژه‌های پایه" : `افزودن ${faNum(m)} واژه پایه باقی‌مانده`)].filter(Boolean) });
   }
-  steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didToday("cards") || (S.cards.length > 0 && dueCards().length === 0),
+  steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didOn(di, "cards") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.",
-    body: () => [el("p", { text: `${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })],
-    actions: () => [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { startCardSession(dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); }) })] });
-  if (!setup && !w.started) return steps;
-  const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
-  if (setup) {
-    steps.push({ id: "talk", title: "اولین مکالمه در ChatGPT", minutes: 20, auto: true, detect: () => didToday("chatgpt", "roleplay"),
-      why: "این مکالمه نقطه شروع پایش خطاهای توست. موضوع: معرفی خود، خانواده و محل زندگی.",
-      body: () => [el("p", { class: "small", text: "۱. دستورالعمل را کپی کن و در یک Project در ChatGPT بگذار. ۲. حدود ۱۵ دقیقه صحبت کن. ۳. بگو «گزارش» و متن گزارش را کپی کن. ۴. آن را در صفحه بعد بچسبان و ذخیره کن." })],
-      actions: () => [copyPromptButton(), el("button", { class: "primary", text: "وارد کردن گزارش", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] });
-    return steps;
-  }
+    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: "کارت‌های آن روز همان روز معلوم می‌شوند." })] : [el("p", { text: `الان ${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })],
+    actions: () => di.rel === "future" ? [] : [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { startCardSession(dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); }) })] });
   if (d === 7) {
     steps.push(
-      { id: "test-read", title: "آزمون خواندن", minutes: 20, auto: true, detect: () => didToday("reading"), why: "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] },
-      { id: "test-write", title: "آزمون نوشتن", minutes: 25, auto: true, detect: () => didToday("writing"), why: "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
-      { id: "test-speak", title: "آزمون صحبت", minutes: 15, auto: true, detect: () => didToday("chatgpt", "roleplay"), why: "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.", actions: () => [el("button", { class: "primary", text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: "گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
+      { id: "test-read", title: "آزمون خواندن", minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] },
+      { id: "test-write", title: "آزمون نوشتن", minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
+      { id: "test-speak", title: "آزمون صحبت", minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.", actions: () => [el("button", { class: "primary", text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: "گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
       { id: "test-listen", title: "آزمون شنیدار", minutes: 15, auto: false, logMinutes: true, why: "یک خبر از 8 Sidor یا Klartext را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.", body: () => [linkList([LINKS.sidor, LINKS.klartext])] },
       { id: "test-score", title: "ثبت نمره‌های هفته", minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: "به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند.", actions: () => [el("button", { class: "primary", text: "ثبت نمره", onclick: () => goTo("#progress") })] }
     );
@@ -1109,66 +1173,151 @@ function buildSteps() {
   }
   steps.push(
     { id: "grammar", title: "درس گرامر", minutes: 40, auto: false, logMinutes: true,
-      why: w.plan ? `گرامر این هفته: ${w.plan.g}. امروز بخش ${faNum(Math.min(d, 6))} از ۶ است.` : "مرور گرامر.",
-      body: () => [lessonBlock(), el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }), linkList([LINKS.hej, LINKS.lexin])] },
-    { id: "drill", title: "تمرین هدفمند", minutes: 25, auto: true, detect: () => didToday("practice"),
+      why: w.plan ? `گرامر این هفته: ${w.plan.g}. ${d >= 6 ? "امروز مرور کل گرامر هفته است." : `این روز بخش ${faNum(d)} از ۵ است.`}` : "مرور گرامر.",
+      body: () => [lessonBlock(di), el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }), linkList([LINKS.hej, LINKS.lexin])] },
+    { id: "drill", title: "تمرین هدفمند", minutes: 25, auto: true, detect: () => didOn(di, "practice"),
       why: activeErrors().length ? "روی خطاهایی که بیشتر تکرار می‌کنی: " + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join("، ") + "." : "روی گرامر این هفته، چون هنوز خطایی ثبت نشده.",
       actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#practice", () => { transient.practiceTab = "drill"; transient.drill = null; }) })] },
     { id: "pron", title: "تلفظ و سایه‌خوانی", minutes: 20, auto: false, logMinutes: true,
       why: w.plan ? `تمرکز این هفته: ${w.plan.p}.` : "سایه‌خوانی.",
       body: () => [el("p", { class: "small", text: "یک خبر کوتاه صوتی از 8 Sidor انتخاب کن. هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ تکرار کن. دو دقیقه از صدای خودت ضبط کن و با صدای اصلی مقایسه کن." }), linkList([LINKS.sidor])] },
-    { id: "talk", title: "مکالمه", minutes: 50, auto: true, detect: () => didToday("chatgpt", "roleplay"),
-      why: w.plan ? `موضوع پیشنهادی امروز: ${w.plan.s}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.` : "مکالمه آزاد.",
-      body: () => [el("p", { class: "small muted", text: "مکالمه صوتی در ChatGPT، یا نقش‌آفرینی متنی همین‌جا با Claude." })],
+    { id: "talk", title: first ? "اولین مکالمه در ChatGPT" : "مکالمه", minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
+      why: w.plan ? `موضوع پیشنهادی: ${w.plan.s}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.` : "مکالمه آزاد.",
+      body: () => [el("p", { class: "small", text: first ? "۱. دستورالعمل را کپی کن و در یک Project در ChatGPT بگذار. ۲. حدود ۱۵ دقیقه صحبت کن. ۳. بگو «گزارش» و متن گزارش را کپی کن. ۴. آن را در بخش گفت‌وگو بچسبان و ذخیره کن. این اولین مکالمه، نقطه شروع پایش خطاهای توست." : "مکالمه صوتی در ChatGPT، یا نقش‌آفرینی متنی همین‌جا با Claude." })],
       actions: () => [el("button", { class: "primary", text: "وارد کردن گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), el("button", { text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), copyPromptButton()] },
-    d % 2 ? { id: "reading", title: "خواندن", minutes: 30, auto: true, detect: () => didToday("reading"), why: "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] }
-          : { id: "writing", title: "نوشتن", minutes: 30, auto: true, detect: () => didToday("writing"), why: "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
+    d % 2 ? { id: "reading", title: "خواندن", minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] }
+          : { id: "writing", title: "نوشتن", minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
     { id: "listen", title: "شنیدار", minutes: 40, auto: false, logMinutes: true,
       why: "سوئدی واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.",
       body: () => [el("p", { class: "small", text: w.week <= 2 ? "پیشنهاد: دو یا سه خبر از 8 Sidor با متن." : w.week <= 5 ? "پیشنهاد: Klartext رادیوی سوئد و خبرهای 8 Sidor." : "پیشنهاد: Klartext و یک برنامه کوتاه از SVT Play." }), linkList([LINKS.sidor, LINKS.klartext, LINKS.svt])] }
   );
-  if (S.cards.filter(c => !c.reps).length < 10) steps.push({ id: "newwords", title: "واژه‌های تازه", minutes: 10, auto: true, detect: () => S.cards.some(c => (c.created || 0) >= startOfToday() && c.source !== "starter"),
-    why: "کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز.",
-    actions: () => [el("button", { class: "primary", text: "ساخت واژه", onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
+  // Fresh words: only offered on today when unseen cards run low; on other days it shows if it was ticked or done then.
+  const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
+  if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < 10) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
+    steps.push({ id: "newwords", title: "واژه‌های تازه", minutes: 10, auto: true, optional: true, detect: madeWords,
+      why: "کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز.",
+      actions: () => [el("button", { class: "primary", text: "ساخت واژه", onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
   return steps;
 }
 function copyPromptButton() {
   return el("button", { text: "کپی دستورالعمل ChatGPT", onclick: async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
 }
-function stepDone(st) { return manualDone(st.id) || (st.auto && st.detect && st.detect()); }
+function stepDone(st, di) { return (st.doneFn && st.doneFn()) || manualOn(di, st.id) || (st.auto && st.detect && st.detect()); }
+/* Completion of a day counts only its own steps, not the one-time setup or the optional fresh-words step. */
+function dayStatus(di) {
+  const steps = buildSteps(di, false).filter(s => !s.optional);
+  const done = steps.filter(s => stepDone(s, di)).length;
+  return { done, total: steps.length, complete: steps.length > 0 && done === steps.length };
+}
+const REL_FA = { today: "امروز", past: "گذشته", future: "آینده" };
+
+function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); }
+function calendarBlock(di, tn) {
+  const rows = [];
+  for (let wk = 1; wk <= C().weeks; wk++) {
+    const chips = [];
+    for (let d = 1; d <= 7; d++) {
+      const x = dayInfo((wk - 1) * 7 + d), st = x.rel === "future" ? null : dayStatus(x);
+      const date = new Date(x.t0), dom = date.getDate();
+      const mk = st && st.complete ? el("span", { class: "mk done", text: "✓" }) : x.rel === "past" && st ? el("span", { class: "mk " + (st.done ? "part" : "miss"), text: "!" }) : null;
+      const desc = `${x.test ? "آزمون هفته " + faNum(wk) : "هفته " + faNum(wk) + " روز " + faNum(d)}، ${fmtLongDate(x.t0)}، ${REL_FA[x.rel]}${st ? (st.complete ? "، کامل شد" : `، ${faNum(st.done)} از ${faNum(st.total)} مرحله`) : ""}`;
+      chips.push(el("button", { class: `dchip ${x.rel}${x.test ? " test" : ""}${x.n === di.n ? " sel" : ""}`, "aria-pressed": String(x.n === di.n), "aria-label": desc, title: desc, onclick: () => selectDay(x.n) },
+        mk, faNum(dom), el("small", { text: x.test ? "آزمون" : dom === 1 || x.n === 1 ? new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { month: "short" }).format(date) : " " })));
+    }
+    const cur = tn >= (wk - 1) * 7 + 1 && tn <= wk * 7;
+    rows.push(el("div", { class: "wk" + (cur ? " curwk" : "") }, el("span", { text: "هفته " + faNum(wk) }), ...chips));
+  }
+  const open = transient.calOpen != null ? transient.calOpen : true;
+  const det = el("details", { open, ontoggle: e => { transient.calOpen = e.target.open; } },
+    el("summary", { text: "همه روزهای دوره" }),
+    el("div", { class: "plain", style: "margin-top:10px;gap:10px" },
+      el("div", { class: "cal", role: "group", "aria-label": "روزهای دوره" }, ...rows),
+      el("div", { class: "legend" },
+        el("span", null, el("i", { style: "background:var(--accent);border-color:var(--accent)" }), "امروز"),
+        el("span", null, el("i", { style: "outline:2px solid var(--warn)" }), "روز انتخاب‌شده"),
+        el("span", null, el("i", { style: "background:var(--good);border-color:var(--good)" }), "کامل شد"),
+        el("span", null, el("i", { style: "background:var(--sunk)" }), "گذشته"),
+        el("span", null, el("i", { style: "background:var(--lingon);border-color:var(--lingon)" }), "گذشته و ناتمام"),
+        el("span", null, el("i", { style: "border-style:dashed" }), "آینده"))));
+  return el("section", { class: "block" }, det);
+}
+function dayHeader(di, tn, st) {
+  const status = st && st.complete ? ["resolved", "کامل شد ✓"] : di.rel === "today" ? ["improving", "امروز"] : di.rel === "future" ? ["", di.n === tn + 1 ? "فردا" : "آینده"] : ["active", st && st.done ? "گذشته، ناتمام" : "گذشته، انجام نشده"];
+  const title = di.test ? `آزمون هفته ${faNum(di.week)}` : `هفته ${faNum(di.week)} · روز ${faNum(di.d)}`;
+  const topic = di.test ? "" : lessonTopic(di);
+  const nav = el("div", { class: "nav" },
+    el("button", { text: "→ روز قبل", disabled: di.n <= 1, onclick: () => selectDay(di.n - 1) }),
+    tn >= 1 && tn <= totalDays() && di.n !== tn ? el("button", { class: "primary", text: "برو به امروز", onclick: () => selectDay(tn) }) : null,
+    el("button", { text: "روز بعد ←", disabled: di.n >= totalDays(), onclick: () => selectDay(di.n + 1) }));
+  return el("section", { class: "block dayhead" },
+    el("div", { class: "step-meta" }, el("h2", { text: title }), el("span", { class: "pill " + status[0], style: status[0] ? "" : "border:1px dashed var(--line);color:var(--muted)", text: status[1] })),
+    el("div", { class: "when", text: `${fmtLongDate(di.t0)} · روز ${faNum(di.n)} از ${faNum(totalDays())}` }),
+    di.plan ? el("p", { class: "small" }, el("b", { text: di.plan.t }), di.test ? " · آزمون پایان هفته" : di.d >= 6 ? " · مرور گرامر هفته" : "") : null,
+    topic ? el("p", { class: "small" }, el("b", { text: "درس: " }), topic) : null,
+    di.rel === "future" ? el("p", { class: "note info", text: "این روز هنوز نرسیده. درس و برنامه‌اش را می‌توانی از قبل ببینی؛ تیک زدن مرحله‌ها از خود همان روز ممکن است." }) : null,
+    di.rel === "past" && !(st && st.complete) ? el("p", { class: "small muted", text: "این روز گذشته است. می‌توانی درس را دوباره بخوانی، کارهای مانده را انجام دهی و تیک بزنی." }) : null,
+    nav);
+}
+/* What was actually done on a past day (or today): sessions and the cards added that day. */
+function dayRecord(di) {
+  if (di.rel === "future") return null;
+  const ss = sessionsOn(di), cs = S.cards.filter(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1);
+  const box = el("section", { class: "block" }, el("h2", { text: di.rel === "today" ? "کارهای امروز" : "کارهای این روز" }));
+  if (!ss.length && !cs.length) { box.append(el("p", { class: "muted small", text: "در این روز چیزی ثبت نشده." })); return box; }
+  const mins = ss.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
+  if (ss.length) box.append(el("p", { class: "small muted", text: `${faNum(ss.length)} فعالیت · ${faNum(mins)} دقیقه` }), el("div", { class: "list" }, ...ss.map(sessionRow)));
+  if (cs.length) {
+    const list = el("div", { class: "list", style: "margin-top:8px" }, ...cs.map((c, k) => el("div", { class: "li open", role: "button", tabindex: "0", onclick: () => goTo("#cards", () => { TTS.stop(); transient.cardSession = { queue: cs.slice(), i: k, shown: false, done: 0, t0: Date.now(), spoken: "", browse: true }; }) },
+      el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), el("div", { class: "small muted", text: c.back }))))));
+    box.append(el("details", { "data-k": "dayWords" }, el("summary", { text: `واژه‌هایی که این روز اضافه شد (${faNum(cs.length)})` }), list));
+  }
+  return box;
+}
 
 function renderPlan() {
-  const w = weekInfo();
-  const steps = buildSteps();
-  const doneFlags = steps.map(stepDone);
-  if (transient.planIdx == null || transient.planIdx >= steps.length) { const f = doneFlags.indexOf(false); transient.planIdx = f < 0 ? steps.length - 1 : f; }
-  const i = transient.planIdx, st = steps[i], isDone = doneFlags[i];
+  const tn = todayN(), total = totalDays();
+  // selDay stays null while following today, so the view moves on by itself at midnight or when the start date changes.
+  const di = dayInfo(transient.selDay != null ? transient.selDay : Math.max(1, Math.min(tn || 1, total)));
+  // Setup steps belong to today, or to day 1 while the course has not started yet.
+  const withSetup = isSetup() && (di.rel === "today" || (tn < 1 && di.n === 1));
+  const steps = buildSteps(di, withSetup);
+  const doneFlags = steps.map(s => stepDone(s, di));
+  const st = di.rel === "future" ? null : dayStatus(di);
+  if (transient.planIdx == null || transient.planIdx >= steps.length) {
+    // Another day opens on its lesson; today opens on the first step still to do.
+    const g = steps.findIndex(x => x.id === "grammar"), f = doneFlags.indexOf(false);
+    transient.planIdx = di.rel !== "today" && g >= 0 ? g : f < 0 ? 0 : f;
+  }
+  const i = transient.planIdx, step = steps[i], isDone = doneFlags[i];
   const totalMin = steps.reduce((a, x) => a + x.minutes, 0), doneMin = steps.reduce((a, x, k) => a + (doneFlags[k] ? x.minutes : 0), 0);
-  const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
-  const dayTitle = !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay") ? "روز راه‌اندازی" : !w.started ? "پیش از شروع دوره" : d === 7 ? `آزمون هفته ${faNum(w.week)}` : `هفته ${faNum(w.week)} · روز ${faNum(d)} از ۶`;
-  const head = el("section", { class: "block" },
-    el("div", { class: "step-meta" }, el("h2", { text: "تکلیف امروز" }), el("span", { class: "chip", text: dayTitle })),
-    el("div", { class: "steps-bar", role: "group", "aria-label": "مرحله‌ها" }, ...steps.map((x, k) => el("button", { class: (doneFlags[k] ? "done " : "") + (k === i ? "cur" : ""), "aria-label": `${faNum(k + 1)}. ${x.title}${doneFlags[k] ? " (انجام شد)" : ""}`, title: x.title, onclick: () => { transient.planIdx = k; render(); } }))),
-    el("p", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} مرحله · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` }));
+  const prog = el("section", { class: "block" },
+    el("div", { class: "step-meta" }, el("h3", { text: "مرحله‌های این روز" }), el("span", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` })),
+    el("div", { class: "steps-bar", role: "group", "aria-label": "مرحله‌ها" }, ...steps.map((x, k) => el("button", { class: (doneFlags[k] ? "done " : "") + (k === i ? "cur" : ""), "aria-label": `${faNum(k + 1)}. ${x.title}${doneFlags[k] ? " (انجام شد)" : ""}`, title: x.title, onclick: () => { transient.planIdx = k; render(); } }))));
   const card = el("section", { class: "block" },
-    el("div", { class: "step-meta" }, el("span", { class: "small muted", text: `مرحله ${faNum(i + 1)} از ${faNum(steps.length)} · حدود ${faNum(st.minutes)} دقیقه` }), el("span", { class: "pill " + (isDone ? "resolved" : "improving"), text: isDone ? "انجام شد" : "مانده" })),
-    el("div", { class: "step-title", text: st.title }),
-    st.why ? el("p", { text: st.why }) : null,
-    ...(st.body ? st.body() : []));
-  const acts = st.actions ? st.actions() : [];
+    el("div", { class: "step-meta" }, el("span", { class: "small muted", text: `مرحله ${faNum(i + 1)} از ${faNum(steps.length)} · حدود ${faNum(step.minutes)} دقیقه` }), el("span", { class: "pill " + (isDone ? "resolved" : "improving"), text: isDone ? "انجام شد" : "مانده" })),
+    el("div", { class: "step-title", text: step.title }),
+    step.why ? el("p", { text: step.why }) : null,
+    ...(step.body ? step.body() : []));
+  const acts = step.actions ? step.actions() : [];
   if (acts.length) card.append(el("div", { class: "row" }, ...acts));
-  if (!st.auto || !isDone) {
-    const mark = manualDone(st.id);
-    const mb = el("button", { class: st.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? "برگرداندن به «مانده»" : st.auto ? "این مرحله را انجام‌شده بزن" : "انجام شد" });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(st, !mark); if (!mark) { const nxt = steps.findIndex((x, k) => k > i && !stepDone(x)); if (nxt >= 0) transient.planIdx = nxt; } } catch { toast("ذخیره نشد."); } done(); render(); };
+  const canMark = di.rel !== "future" || step.setup;
+  if (canMark && !step.doneFn && (!step.auto || !isDone)) {
+    const mark = manualOn(di, step.id);
+    const mb = el("button", { class: step.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? "برگرداندن به «مانده»" : step.auto ? "این مرحله را انجام‌شده بزن" : "انجام شد" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); if (!mark) { const nxt = steps.findIndex((x, k) => k > i && !stepDone(x, di)); if (nxt >= 0) transient.planIdx = nxt; } } catch { toast("ذخیره نشد."); } done(); render(); };
     card.append(el("div", { class: "row" }, mb));
-    if (st.auto && !isDone) card.append(el("p", { class: "small muted", text: "این مرحله با انجام کار در برنامه خودکار تیک می‌خورد." }));
+    if (step.auto && !isDone) card.append(el("p", { class: "small muted", text: di.rel === "today" ? "این مرحله با انجام کار در برنامه خودکار تیک می‌خورد." : "تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند." }));
+  } else if (step.doneFn && !isDone && canMark) {
+    const mb = el("button", { class: "primary", text: "انجام شد" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, true, di); } catch { toast("ذخیره نشد."); } done(); render(); };
+    card.append(el("div", { class: "row" }, mb));
   }
   const nav = el("div", { class: "navrow" },
-    el("button", { text: "قبلی", disabled: i === 0, onclick: () => { transient.planIdx = i - 1; render(); window.scrollTo(0, 0); } }),
-    el("button", { class: i < steps.length - 1 ? "primary" : "", text: i < steps.length - 1 ? "بعدی" : "پایان", disabled: i === steps.length - 1, onclick: () => { transient.planIdx = i + 1; render(); window.scrollTo(0, 0); } }));
-  const out = [head, card, nav];
-  if (doneFlags.every(Boolean)) out.push(el("p", { class: "note info", text: "همه تکلیف‌های امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید." }));
+    el("button", { text: "مرحله قبلی", disabled: i === 0, onclick: () => { transient.planIdx = i - 1; render(); } }),
+    el("button", { class: i < steps.length - 1 ? "primary" : "", text: i < steps.length - 1 ? "مرحله بعدی" : "پایان", disabled: i === steps.length - 1, onclick: () => { transient.planIdx = i + 1; render(); } }));
+  const out = [dayHeader(di, tn, st), calendarBlock(di, tn), prog, card, nav];
+  if (st && st.complete) out.push(el("p", { class: "note info", text: di.rel === "today" ? "همه تکلیف‌های امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید." : "همه مرحله‌های این روز انجام شده بود." }));
+  out.push(dayRecord(di));
   return out;
 }
 
@@ -1249,10 +1398,9 @@ function renderCards() {
   start.onclick = () => { startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); render(); };
   head.append(el("div", { class: "row" }, start), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` }));
   out.push(head);
-  if (!S.cards.length && C().starter.length) {
-    const b = el("button", { text: `افزودن ${faNum(C().starter.length)} واژه پایه A1` });
-    b.onclick = async () => { const done = busyButton(b, "در حال افزودن…"); try { for (const [f, bk, ex] of C().starter) await addCard(f, bk, ex, "starter"); toast("واژه‌های پایه اضافه شد"); } catch { done(); toast("افزوده نشد."); } };
-    out.push(el("section", { class: "block" }, el("h2", { text: "شروع سریع" }), el("p", { class: "small muted", text: "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه." }), el("div", { class: "row" }, b)));
+  if ((!S.cards.length || starterBusy) && C().starter.length) {
+    const b = starterButton(m => `افزودن ${faNum(m)} واژه پایه A1`);
+    if (b) out.push(el("section", { class: "block" }, el("h2", { text: "شروع سریع" }), el("p", { class: "small muted", text: "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه." }), el("div", { class: "row" }, b)));
   }
   out.push(addCardBlock(), genCardsBlock());
   if (S.cards.length) {
@@ -1743,8 +1891,12 @@ route();
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
-  watchToday();
-  setInterval(() => { if (S.dayKey !== dayKey()) watchToday(); }, 60e3);
+  col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {});
+  col("lessons").onSnapshot(q => { S.lessons = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {});
+  /* At midnight the plan moves to the new day, unless another day was picked on purpose. */
+  let lastKey = dayKey();
+  setInterval(() => { if (lastKey !== dayKey()) { lastKey = dayKey(); if (transient.selDay == null) transient.planIdx = null; rerenderIfQuiet(); } }, 60e3);
   render();
 })();
 </script>
+

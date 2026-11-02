@@ -65,7 +65,7 @@ The app decides what to do now; the learner just follows it, one step at a time,
 
 ### Vocabulary (`#cards`)
 - Spaced-repetition review with four grades: again, hard, good, easy.
-- A starter deck of 47 high-frequency A1 Swedish words, each with a Persian meaning and an example sentence.
+- A starter deck of 46 high-frequency A1 Swedish words, each with a Persian meaning and an example sentence. It is added once: words already in the cards are skipped, so the button never creates duplicates, it shows progress while adding, and it disappears once every starter word is in the cards.
 - Manual card entry.
 - Topic-based card generation with Claude (12 words per topic, with en/ett and example sentences), with a checklist before anything is saved.
 - Searchable card list with due dates.
