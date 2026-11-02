@@ -72,7 +72,8 @@ The app decides what to do now; the learner just follows it, one step at a time,
 
 ### Practice (`#practice`)
 - **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy.
-- **Reading:** a 120-170 word levelled text that reuses words the learner is still learning, with a glossary (one tap to add to cards) and four comprehension questions.
+- **Reading:** a 120-170 word levelled text that reuses words the learner is still learning, with a glossary (one tap to add to cards) and four comprehension questions. Every generated text is saved to a list of earlier texts (newest first, with date, level, times read and last score) so it can be opened and read again; answering its questions again logs a new reading session.
+- **Listening to the text:** the text is read aloud sentence by sentence, with the current sentence highlighted: play/pause, stop, previous, repeat and next sentence, four speeds, and a sentence-by-sentence mode that pauses after each sentence for shadowing. Audio is made only when you press play (Swedish cloud voice through Speko when connected, otherwise the device's Swedish voice). Nothing is generated in advance and reading audio is never stored; cloud audio is kept in memory only for the current visit.
 - **Writing:** a writing task for the week's grammar (or a free topic), then correction, a fully corrected version, and error analysis that is saved like any other session.
 
 ### Conversation (`#talk`)
@@ -184,6 +185,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source` |
 | `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
+| `course-<lang>/readings/<id>` | collection | `date`, `title`, `text`, `text_fa`, `glossary[]` (`sv`, `fa`), `questions[]` (`q`, `options[]`, `correct`, `explain_fa`), `level`, `week`, `reads`, `lastScore`, `lastRead` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
 | `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
 
@@ -231,7 +233,8 @@ The first AI action asks for permission to let the page use Claude. AI calls cou
   "errors": [ { "cat": "v2", "count": 5, "examples": [ { "mine": "...", "correct": "..." } ] } ],
   "cards": [ { "front": "en lägenhet", "back": "آپارتمان", "due": 0 } ],
   "sessions": [ { "kind": "chatgpt", "minutes": 50 } ],
-  "scores": [ { "week": 1, "speaking": 2.5 } ]
+  "scores": [ { "week": 1, "speaking": 2.5 } ],
+  "readings": [ { "title": "En dag i Kista", "text": "...", "reads": 1, "lastScore": 75 } ]
 }
 ```
 

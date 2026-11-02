@@ -92,10 +92,22 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
 .li:first-child{border-top:0}
 .li > div{min-width:0}
+.li.open{cursor:pointer;border-radius:6px;padding-inline:6px;margin-inline:-6px}
+.li.open:hover{background:var(--sunk)}
 .card-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:220px;padding:24px 16px;background:var(--sunk);border-radius:var(--r);cursor:pointer}
 .card-stage .front{font-family:var(--f-sv);font-size:30px;font-weight:600;direction:ltr}
 .card-stage .back{font-size:19px;font-weight:600}
 .card-stage .ex{font-family:var(--f-sv);font-style:italic;color:var(--muted);direction:ltr}
+.card-stage .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Segoe UI","Lucida Sans Unicode",var(--f-sv);font-size:17px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.card-stage .pfa{font-size:14px;color:var(--muted)}
+.say{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:36px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);color:var(--accent);border:1px solid var(--line)}
+.say svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.say.sm{min-height:32px;min-width:32px;padding:2px 6px}
+.say.playing{background:var(--accent-soft);border-color:var(--accent)}
+.sayrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;direction:ltr}
+.toggles{display:flex;gap:14px;flex-wrap:wrap}
+.toggles label{flex-direction:row;align-items:center;gap:6px;flex:none;cursor:pointer;font-size:13px}
+.toggles input{width:18px;min-height:18px;height:18px}
 .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grade button{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:6px}
 .grade button small{font-weight:400;font-size:11.5px;color:var(--muted)}
@@ -114,7 +126,17 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .opts button.sel{border-color:var(--accent);background:var(--accent-soft)}
 .opts button.right{border-color:var(--good);background:var(--good-soft)}
 .opts button.wrong{border-color:var(--lingon);background:var(--lingon-soft)}
-.readtext{font-family:var(--f-sv);font-size:17px;line-height:1.85;direction:ltr;text-align:left;max-width:65ch}
+.readtext{font-family:var(--f-sv);font-size:17px;line-height:1.85;direction:ltr;text-align:left;max-width:65ch;white-space:pre-line}
+.readtext .sent{border-radius:4px;transition:background-color .15s}
+.readtext .sent.speaking{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.player{display:flex;flex-direction:column;gap:8px;background:var(--sunk);border-radius:8px;padding:10px}
+.player .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.player .ctl button{min-height:38px;padding:6px 12px}
+.player select{width:auto;min-height:38px;padding:4px 8px;background:var(--surface)}
+.player .toggles label{font-size:13px}
+.rlist button.li{width:100%;text-align:start;font-weight:400;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:0}
+.rlist button.li:first-child{border-top:0}
+.rlist button.li:hover{background:var(--sunk)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
 .check:first-child{border-top:0}
 .check input{width:18px;min-height:18px;height:18px;margin-top:5px;flex:none}
@@ -132,6 +154,17 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 details summary{cursor:pointer;font-weight:600}
 .empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
 pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radius:8px;font-family:var(--f-ui);font-size:13px;margin:0;max-height:220px;overflow:auto}
+.tw .w{cursor:pointer;border-radius:3px;transition:background-color .12s}
+.tw .w:hover,.tw .w.on{background:var(--accent-soft)}
+.tw .w.on{box-shadow:inset 0 -2px 0 var(--accent)}
+.wpop{position:fixed;z-index:20;left:0;top:0;width:max-content;max-width:min(320px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-family:var(--f-ui);font-size:14px;line-height:1.6;text-align:start;font-style:normal}
+.wpop .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wpop .wh b{font-size:19px}
+.wpop .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Segoe UI","Lucida Sans Unicode",var(--f-sv);font-size:15px;color:var(--muted);direction:ltr;unicode-bidi:isolate;text-align:right}
+.wpop .wfa{font-weight:600;font-size:15.5px}
+.wpop button.primary{width:100%}
+.tiny{font-size:11.5px;line-height:1.5}
+.exfa{text-align:center}
 @media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px}.stat b{font-size:20px}.grade{gap:5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -265,8 +298,229 @@ function aiErrorText(e) {
   return "ارتباط با Claude برقرار نشد؛ دوباره امتحان کن.";
 }
 
+/* ---------- Text to speech (browser speechSynthesis, no network) ---------- */
+const ttsText = text => String(text || "").replace(/\s*\(([^)]*)\)/g, ", $1").replace(/\.\.\.|…/g, " ").replace(/\s+/g, " ").trim();
+/* Strict rule: text is spoken ONLY with a voice of the course language. If the device has no such voice,
+   nothing is played (a wrong-language voice teaches wrong pronunciation) and the page explains how to add one. */
+const TTS = {
+  ok: typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined",
+  voicesKnown: false, current: null,
+  langTag: () => C().code === "en" ? "en" : "sv",
+  isLang(v, tag) { const l = String(v.lang || "").toLowerCase().replace(/_/g, "-"); return tag === "sv" ? (l === "sv" || l.startsWith("sv-") || l.startsWith("swe")) : (l === "en" || l.startsWith("en-")); },
+  rank(v) {
+    const n = (v.name || "").toLowerCase(); let s = 0;
+    if (/natural|neural|online|premium|enhanced|wavenet/.test(n)) s += 4;
+    if (/google|microsoft|siri/.test(n)) s += 1;
+    if (/alva|klara|oskar|sofie|hillevi|mattias/.test(n)) s += 1;
+    if (String(v.lang).toLowerCase().replace(/_/g, "-") === (this.langTag() === "sv" ? "sv-se" : "en-gb")) s += 1;
+    return s;
+  },
+  voices() {
+    if (!this.ok) return [];
+    let vs = []; try { vs = speechSynthesis.getVoices() || []; } catch {}
+    if (vs.length) this.voicesKnown = true;
+    const tag = this.langTag();
+    return vs.filter(v => this.isLang(v, tag)).sort((a, b) => this.rank(b) - this.rank(a));
+  },
+  pick() { const list = this.voices(); const want = ttsPrefs().voice; return list.find(v => v.name === want) || list[0] || null; },
+  hasVoice() { return !!this.pick(); },
+  waitVoices(ms = 2000) {
+    if (!this.ok) return Promise.resolve([]);
+    const now = this.voices(); if (this.voicesKnown) return Promise.resolve(now);
+    return new Promise(res => { const t0 = Date.now(); const tick = () => { const l = this.voices(); if (this.voicesKnown || Date.now() - t0 > ms) { this.voicesKnown = true; res(l); } else setTimeout(tick, 100); }; tick(); });
+  },
+  seq: 0, audio: null,
+  async speak(text, btn) {
+    if (!text) return;
+    const my = ++this.seq;
+    this.stop();
+    if (RA.state !== "idle") RA.stop();
+    document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
+    const t = ttsText(text);
+    if (!t) return;
+    // 1) Cloud voice (Azure Swedish through the viewer's Speko connector), cached per text.
+    if (Cloud.usable()) {
+      if (btn) btn.classList.add("playing");
+      try {
+        const src = await Cloud.get(t);
+        if (my !== this.seq) return;
+        await this.playSrc(src, btn, t);
+        return;
+      } catch (e) { if (btn) btn.classList.remove("playing"); if (my !== this.seq) return; Cloud.fail(e); }
+    }
+    // 2) The device's own Swedish voice. Never a voice of another language.
+    if (!this.ok) { toast("پخش صدا ممکن نشد."); return; }
+    await this.waitVoices();
+    if (my !== this.seq) return;
+    const v = this.pick();
+    if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین."); if (current === "cards") render(); return; }
+    const u = new SpeechSynthesisUtterance(t);
+    u.voice = v; u.lang = v.lang;
+    u.rate = ttsPrefs().slow ? 0.7 : 0.92;
+    if (btn) { btn.classList.add("playing"); const off = () => btn.classList.remove("playing"); u.onend = off; u.onerror = off; }
+    this.current = u;
+    try { speechSynthesis.speak(u); } catch {}
+  },
+  playSrc(src, btn, t) {
+    return new Promise((resolve, reject) => {
+      const a = new Audio(src);
+      a.preservesPitch = true;
+      a.playbackRate = ttsPrefs().slow ? 0.75 : 1;
+      const off = () => { if (btn) btn.classList.remove("playing"); };
+      let started = false;
+      a.onended = off;
+      a.onplaying = () => { started = true; resolve(); };
+      a.onerror = () => { off(); Cloud.forget(t); if (!started) reject({ code: "play_failed" }); };
+      this.audio = a;
+      if (btn) btn.classList.add("playing");
+      a.play().then(() => { started = true; resolve(); }, e => { off(); if (!started) reject({ code: e && e.name === "NotAllowedError" ? "autoplay_blocked" : "play_failed" }); });
+    });
+  },
+  stop() {
+    if (this.ok) try { speechSynthesis.cancel(); } catch {}
+    if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
+  }
+};
+
+/* ---------- Cloud voice: Azure "sv-SE-SofieNeural" (a Swedish-only voice) via the Speko connector, stored per text in the db.
+   The voice is pinned on purpose: Azure's default multilingual HD voice guesses the language from the text and reads
+   short words like "hej" or "en dag" with an English accent. ---------- */
+const Cloud = {
+  mcp: null, ready: false, disabled: "", mem: new Map(), pending: new Map(), skipDb: new Set(),
+  PROVIDER: "azure", VOICE: "sv-SE-SofieNeural",
+  async init() { try { this.mcp = await claude.use("mcp"); } catch { this.mcp = null; } this.ready = true; if (current === "cards") render(); },
+  usable() { return !!this.mcp && !this.disabled && C().code === "sv"; },
+  key(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return "azs-" + h.toString(36) + "-" + t.length; },
+  forget(t) { const k = this.key(t); this.mem.delete(k); this.skipDb.add(k); },
+  fail(e) {
+    const c = e && e.code;
+    const perm = { server_not_connected: "کانکتور Speko در claude.ai وصل نیست. آن را در Settings ← Connectors اضافه کن.", needs_reauth: "اتصال Speko منقضی شده. آن را در Settings ← Connectors دوباره وصل کن.", not_in_manifest: "اجازه استفاده از Speko به این صفحه داده نشده.", approval_required: "استفاده از Speko نیاز به تأیید تو دارد؛ دوباره روی بلندگو بزن و «Allow» را انتخاب کن.", blocked_by_policy: "استفاده از Speko برای این حساب مسدود است.", selection_required: "چند کانکتور Speko داری؛ یکی را در claude.ai انتخاب کن.", capability_disabled: "", not_granted: "" };
+    if (c in perm) { if (c !== "approval_required") this.disabled = perm[c] || "صدای ابری در این نما در دسترس نیست."; toast(perm[c] || "صدای ابری در دسترس نیست؛ از صدای دستگاه استفاده می‌شود."); }
+    else if (c === "autoplay_blocked") toast("مرورگر پخش خودکار را اجازه نداد؛ روی بلندگو بزن.");
+    else if (c === "play_failed") { /* stored copy unplayable here: next tap fetches a fresh one */ }
+    else if (c === "tool_error") toast("Speko صدا نساخت (شاید اعتبار تمام شده)؛ از صدای دستگاه استفاده می‌شود.");
+    else toast("صدای ابری فعلاً در دسترس نیست؛ از صدای دستگاه استفاده می‌شود.");
+    if (current === "cards") render();
+  },
+  async get(t, opts = {}) {
+    const store = opts.store !== false;
+    const k = this.key(t);
+    if (this.mem.has(k)) return this.mem.get(k);
+    if (this.pending.has(k)) return this.pending.get(k);
+    const p = (async () => {
+      if (store && !this.skipDb.has(k)) try {
+        const snap = await col("audio").doc(k).get();
+        if (snap.exists) { const d = snap.data(); if (d && d.b64 && d.text === t) { const src = `data:${d.mime};base64,${d.b64}`; this.mem.set(k, src); return src; } }
+      } catch {}
+      const r = await this.mcp.callTool("Speko", "audio.synthesize", { body: { text: t, intent: { language: "sv-SE" }, voice: this.VOICE, constraints: { allowedProviders: { tts: [this.PROVIDER] } } } });
+      const pay = r && r.payload;
+      if (!pay || !pay.audio_base64) throw { code: "no_audio" };
+      const mime = pay.content_type || "audio/wav";
+      const src = `data:${mime};base64,${pay.audio_base64}`;
+      this.mem.set(k, src);
+      if (store) this.store(k, t, pay.audio_base64, mime).catch(() => {});
+      return src;
+    })();
+    this.pending.set(k, p);
+    try { return await p; } finally { this.pending.delete(k); }
+  },
+  // Compress to Opus/AAC (about 4 KB per second) before saving, so each text is paid for once.
+  // Compression runs in real time, so files are encoded one after another in the background.
+  storeChain: Promise.resolve(),
+  store(k, t, b64, mime) {
+    const job = this.storeChain.then(() => this.storeNow(k, t, b64, mime)).catch(() => {});
+    this.storeChain = job;
+    return job;
+  },
+  // Fetch the audio for a whole review session ahead of time, in review order, three at a time.
+  pf: null, pfRun: 0,
+  async prefetch(cards) {
+    if (!this.usable()) return;
+    const seen = new Set(), texts = [];
+    for (const c of cards) for (const x of [c.front, c.example]) { const t = ttsText(x); if (t && !seen.has(t)) { seen.add(t); texts.push(t); } }
+    if (!texts.length) return;
+    const run = ++this.pfRun;
+    const pf = this.pf = { done: 0, total: texts.length, failed: false };
+    let i = 0;
+    const worker = async () => {
+      while (i < texts.length && run === this.pfRun && this.usable() && !pf.failed) {
+        const t = texts[i++];
+        try { await this.get(t); pf.done++; } catch { pf.failed = true; }
+        prefetchProgress();
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    prefetchProgress();
+  },
+  stopPrefetch() { this.pfRun++; this.pf = null; },
+  async storeNow(k, t, b64, mime) {
+    const small = await compressAudio(b64, mime);
+    if (!small) return;
+    await col("audio").doc(k).set({ text: t, mime: small.mime, b64: small.b64, provider: this.PROVIDER, created: Date.now() });
+  }
+};
+function prefetchText() {
+  const pf = Cloud.pf; if (!pf || !Cloud.usable()) return "";
+  if (pf.failed && pf.done < pf.total) return `صدا: ${faNum(pf.done)} از ${faNum(pf.total)} آماده شد`;
+  return pf.done >= pf.total ? "صدای همه کارت‌ها آماده است" : `آماده‌سازی صدا: ${faNum(pf.done)} از ${faNum(pf.total)}`;
+}
+function prefetchProgress() { const s = document.getElementById("pfStatus"); if (s) s.textContent = prefetchText(); }
+async function compressAudio(b64, mime) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!window.MediaRecorder || !AC) return null;
+  const type = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } });
+  if (!type) return null;
+  let ctx;
+  try {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    ctx = new AC();
+    if (ctx.state !== "running") { try { await ctx.resume(); } catch {} }
+    if (ctx.state !== "running") return null;
+    const buf = await ctx.decodeAudioData(bytes.buffer);
+    const dest = ctx.createMediaStreamDestination();
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(dest);
+    const rec = new MediaRecorder(dest.stream, { mimeType: type, audioBitsPerSecond: 32000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    rec.start(); src.start();
+    src.onended = () => setTimeout(() => { try { rec.stop(); } catch {} }, 200);
+    setTimeout(() => { try { if (rec.state !== "inactive") rec.stop(); } catch {} }, (buf.duration + 3) * 1000);
+    await stopped;
+    const blob = new Blob(chunks, { type: type.split(";")[0] });
+    if (blob.size < 500 || blob.size > 150000) return null;
+    const out = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+    return { mime: type.split(";")[0], b64: out };
+  } catch { return null; } finally { try { ctx && ctx.close(); } catch {} }
+}
+function voiceHelp() {
+  const ua = navigator.userAgent || "";
+  const tip = /iPhone|iPad|iPod/.test(ua) ? "آیفون: Settings ← Accessibility ← Spoken Content ← Voices ← Swedish، یک صدا مثل Alva را دانلود کن و صفحه را دوباره باز کن."
+    : /Android/.test(ua) ? "اندروید: Settings ← Text-to-speech output ← Speech Services by Google ← Install voice data ← Svenska را نصب کن و صفحه را دوباره باز کن."
+    : /Mac OS X/.test(ua) ? "مک: System Settings ← Accessibility ← Spoken Content ← System voice ← Manage Voices ← Swedish را اضافه کن و صفحه را دوباره باز کن."
+    : /Windows/.test(ua) ? "ویندوز: ساده‌ترین راه، باز کردن همین صفحه در مرورگر Edge است که صداهای طبیعی سوئدی (Sofie، Mattias، Hillevi) را بدون نصب دارد. یا: Settings ← Time & language ← Language & region ← Add a language ← Svenska با گزینه Text-to-speech، بعد مرورگر یا برنامه را دوباره باز کن."
+    : "در تنظیمات زبان و گفتار دستگاه، صدای سوئدی (Svenska) را نصب کن و صفحه را دوباره باز کن.";
+  return el("div", { class: "note" }, el("p", { text: "روی این دستگاه صدای سوئدی پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای انگلیسی عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)" }), el("p", { text: tip }));
+}
+const ttsPrefs = () => ({ auto: false, slow: false, ...((S.profile && S.profile.tts) || {}) });
+async function setTtsPref(k, v) {
+  const tts = { ...ttsPrefs(), [k]: v };
+  S.profile = { ...(S.profile || {}), tts };
+  try { await S.db.doc(base() + "/profile").update({ tts }); } catch { toast("تنظیم ذخیره نشد."); }
+}
+const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+function sayBtn(text, opts = {}) {
+  if (!text) return null;
+  const b = el("button", { type: "button", class: "say" + (opts.small ? " sm" : ""), "aria-label": "شنیدن تلفظ " + text, title: "شنیدن تلفظ" });
+  b.innerHTML = SPEAKER_SVG;
+  if (opts.label) b.append(el("span", { text: opts.label }));
+  b.onclick = e => { e.stopPropagation(); e.preventDefault(); TTS.speak(text, b); };
+  b.onkeydown = e => e.stopPropagation();
+  return b;
+}
+
 /* ---------- State ---------- */
-const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], loaded: {}, writeOk: true };
+const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], loaded: {}, writeOk: true };
 const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"];
 const catLabel = k => (C().categories.find(c => c[0] === k) || [k, k])[1];
 const base = () => "data/users/" + S.uid;
@@ -298,6 +552,13 @@ function weekMinutes() {
 
 /* ---------- Data layer ---------- */
 async function addSession(data) { await col("sessions").add(clean({ date: Date.now(), ...data })); }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* Every generated reading text is kept, so it can be opened and read again later. */
+async function saveReading(r) {
+  const id = r.id || newId();
+  await col("readings").doc(id).set(clean({ date: r.date || Date.now(), title: r.title || "", text: r.text || "", text_fa: r.text_fa || "", glossary: r.glossary || [], questions: r.questions || [], level: r.level || level(), week: r.week || weekInfo().week, reads: r.reads || 0, lastScore: r.lastScore == null ? null : r.lastScore, lastRead: r.lastRead || null }));
+  return id;
+}
 async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords) {
   const now = Date.now();
   const seen = new Set();
@@ -316,8 +577,67 @@ async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords)
   await addSession({ kind: source, minutes: Number(minutes) || 0, topic: result.topic || "", summary: result.summary_fa || "", level: result.level_estimate || "", errorCount: chosenErrors.length, words: added, strengths: result.strengths_fa || [], focus: result.focus_fa || [] });
   return added;
 }
-async function addCard(front, back, example, source) {
-  await col("cards").add(clean({ front, back, example: example || "", due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual" }));
+async function addCard(front, back, example, source, pron) {
+  const p = pron && pron.ipa ? { ipa: String(pron.ipa), pronFa: String(pron.pron_fa || pron.pronFa || "") } : {};
+  await col("cards").add(clean({ front, back, example: example || "", ...p, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual" }));
+}
+/* Fill missing phonetics (IPA + Persian-letter approximation) for cards, in batches, and store them on the card. */
+const pronBusy = new Set();
+async function ensurePron(cards, onDone) {
+  if (!S.sample) return 0;
+  const need = cards.filter(c => c && c.id && !c.ipa && !pronBusy.has(c.id)).slice(0, 60);
+  if (!need.length) return 0;
+  need.forEach(c => pronBusy.add(c.id));
+  let n = 0;
+  try {
+    for (let i = 0; i < need.length; i += 30) {
+      const part = need.slice(i, i + 30);
+      const r = await aiJson(pronPrompt(part.map(c => c.front)), { modelTier: "quick", cache: false });
+      const list = (r && r.items) || [];
+      for (let k = 0; k < part.length; k++) {
+        const it = list.find(x => x && Number(x.i) === k) || list[k];
+        if (!it || !it.ipa) continue;
+        const ipa = String(it.ipa).trim(), pronFa = String(it.pron_fa || "").trim();
+        part[k].ipa = ipa; part[k].pronFa = pronFa;
+        try { await col("cards").doc(part[k].id).update({ ipa, pronFa }); n++; } catch {}
+      }
+    }
+  } catch {} finally { need.forEach(c => pronBusy.delete(c.id)); }
+  if (onDone) onDone(n);
+  return n;
+}
+/* Persian translation of card example sentences, stored on the card as exampleFa. */
+const exFaBusy = new Set();
+async function ensureExampleFa(cards, onDone) {
+  if (!S.sample) return 0;
+  const need = cards.filter(c => c && c.id && c.example && !c.exampleFa && !exFaBusy.has(c.id)).slice(0, 60);
+  if (!need.length) return 0;
+  need.forEach(c => exFaBusy.add(c.id));
+  let n = 0;
+  try {
+    for (let i = 0; i < need.length; i += 30) {
+      const part = need.slice(i, i + 30);
+      const r = await aiJson(`Translate each ${C().english} sentence below into natural, simple Persian. Keep names as they are.
+Reply with only JSON: {"items":[{"i": index, "fa": Persian translation}]}
+${part.map((c, k) => `${k}: ${c.example}`).join("\n")}`, { modelTier: "quick", cache: false });
+      const list = (r && r.items) || [];
+      for (let k = 0; k < part.length; k++) {
+        const it = list.find(x => x && Number(x.i) === k) || list[k];
+        const fa = it ? str(it.fa) : "";
+        if (!fa) continue;
+        part[k].exampleFa = fa;
+        try { await col("cards").doc(part[k].id).update({ exampleFa: fa }); n++; } catch {}
+      }
+    }
+  } catch {} finally { need.forEach(c => exFaBusy.delete(c.id)); }
+  if (onDone) onDone(n);
+  return n;
+}
+function startCardSession(queue) {
+  transient.cardSession = { queue, i: 0, shown: false, done: 0, t0: Date.now(), spoken: "" };
+  Cloud.prefetch(queue);
+  ensurePron(queue, n => { if (n && current === "cards") render(); });
+  ensureExampleFa(queue, n => { if (n && current === "cards") render(); });
 }
 async function gradeCard(card, g) {
   let { interval = 0, ease = 2.5, reps = 0, lapses = 0 } = card; let due;
@@ -382,10 +702,17 @@ ${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt:
 function readingPrompt(words) {
   const w = weekInfo();
   return `Write a short ${C().english} reading text for a Persian-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 120-170 words, natural and about everyday life in Sweden. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
-Reply with only JSON: {"title": string, "text": string, "glossary":[{"sv": word as it appears (base form, nouns with en/ett), "fa": Persian}] (6-10 harder words), "questions":[{"q": question in Persian, "options":[4 Persian options], "correct": index 0-3, "explain_fa": short Persian explanation}] (4 questions)}`;
+Reply with only JSON: {"title": string, "text": string, "text_fa": natural Persian translation of the whole text, "glossary":[{"sv": word as it appears (base form, nouns with en/ett), "fa": Persian}] (6-10 harder words), "questions":[{"q": question in Persian, "options":[4 Persian options], "correct": index 0-3, "explain_fa": short Persian explanation}] (4 questions)}`;
 }
 function cardGenPrompt(topic) {
-  return `Give 12 useful ${C().english} words or short phrases for a Persian-speaking adult at CEFR ${level()} on the topic: ${topic}. For Swedish nouns include en/ett. Reply with only JSON: {"words":[{"sv": string, "fa": Persian meaning, "example_sv": short simple example sentence}]}`;
+  return `Give 12 useful ${C().english} words or short phrases for a Persian-speaking adult at CEFR ${level()} on the topic: ${topic}. For Swedish nouns include en/ett. Reply with only JSON: {"words":[{"sv": string, "fa": Persian meaning, "example_sv": short simple example sentence, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}`;
+}
+function pronSpec() { return C().code === "sv" ? "IPA of the whole entry in standard Central Swedish (rikssvenska), with primary stress mark ˈ and length mark ː, no slashes" : "IPA in General British, with stress marks, no slashes"; }
+function pronFaSpec() { return "a rough pronunciation guide written in Persian letters with Persian vowel marks (e.g. «هِی» for hej), so a Persian speaker can read it aloud"; }
+function pronPrompt(entries) {
+  return `For each ${C().english} entry below give its pronunciation. Treat the article en/ett as part of the entry. Text in parentheses is an extra form: include it after a comma.
+Reply with only JSON: {"items":[{"i": index, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}
+${entries.map((e, i) => `${i}: ${e}`).join("\n")}`;
 }
 function writingTaskPrompt() {
   const w = weekInfo();
@@ -406,12 +733,154 @@ function errPair(ex) {
   return el("div", { class: "pair" }, el("span", { class: "sv mine", lang: "sv", text: ex.mine }), el("span", { class: "sv fix", lang: "sv", text: ex.correct }), ex.note ? el("span", { class: "small muted", text: ex.note }) : null);
 }
 
+/* ---------- Word lookup: hover a word for meaning and phonetics, click (or tap) to add it to the cards ---------- */
+function fnv(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36) + "-" + t.length; }
+const WORD_RE = /[\p{L}\p{M}\p{N}]+(?:[-'’][\p{L}\p{M}\p{N}]+)*/gu;
+const str = x => x == null ? "" : String(x).trim();
+/* Course-language text whose words can be pointed at. attrs.class keeps the element's own styling. */
+function svText(text, attrs = {}, tag = "span") {
+  const s = String(text || "");
+  const n = el(tag, { lang: "sv", ...attrs, class: ("tw " + (attrs.class || "")).trim() });
+  n.dataset.full = s;
+  let last = 0;
+  for (const m of s.matchAll(WORD_RE)) {
+    if (m.index > last) n.append(s.slice(last, m.index));
+    if (/\p{L}/u.test(m[0])) n.append(el("span", { class: "w", "data-o": String(m.index), text: m[0] })); else n.append(m[0]);
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) n.append(s.slice(last));
+  return n;
+}
+function sentenceAround(full, o) {
+  let a = o; while (a > 0 && !/[.!?\n]/.test(full[a - 1])) a--;
+  let b = o; while (b < full.length && !/[.!?\n]/.test(full[b])) b++;
+  if (b < full.length && full[b] !== "\n") b++;
+  return full.slice(a, b).trim().slice(0, 300);
+}
+const cardKey = s => norm(String(s || "").replace(/\([^)]*\)/g, " ")).replace(/^(en|ett|att|to|a|an|the) /, "");
+function findCard(...forms) { const keys = new Set(forms.filter(Boolean).map(cardKey)); return S.cards.find(c => keys.has(cardKey(c.front))) || null; }
+function lookupPrompt(word, sentence) {
+  const ipaRule = C().code === "sv" ? "standard Central Swedish (rikssvenska), primary stress ˈ, length ː, no slashes" : "General British, stress marks, no slashes";
+  return `A Persian-speaking learner of ${C().english} (CEFR ${level()}) pointed at one word in a sentence. Explain that word as it is used in this sentence.
+Word: ${word}
+Sentence: ${sentence}
+Reply with only JSON: {"fa": short Persian meaning in this context (1 to 6 words), "pos_fa": part of speech in Persian (one or two words), "ipa": IPA of the word exactly as written (${ipaRule}), "pron_fa": ${pronFaSpec()}, "lemma": dictionary form${C().code === "sv" ? " (nouns with en/ett, verbs as infinitive without att, adjectives in base form)" : ""}, "lemma_fa": Persian meaning of the dictionary form, "lemma_ipa": IPA of the dictionary form including any article (${ipaRule}), "lemma_pron_fa": the same Persian-letter guide for the dictionary form, "note_fa": one very short Persian note on this word form (for example definite plural or past tense), or an empty string}`;
+}
+const lookMem = new Map(), lookPending = new Map();
+async function lookupWord(word, sentence) {
+  const k = "lk-" + fnv(C().code + "|" + norm(word) + "|" + norm(sentence));
+  if (lookMem.has(k)) return lookMem.get(k);
+  if (lookPending.has(k)) return lookPending.get(k);
+  const p = (async () => {
+    try { const snap = await col("lookups").doc(k).get(); if (snap.exists) { const d = snap.data(); if (d && d.fa) { lookMem.set(k, d); return d; } } } catch {}
+    const r = await aiJson(lookupPrompt(word, sentence), { modelTier: "quick", cache: false });
+    if (!r || !str(r.fa)) throw { code: "invalid_json" };
+    const d = { word, sentence, fa: str(r.fa), pos_fa: str(r.pos_fa), ipa: str(r.ipa), pron_fa: str(r.pron_fa), lemma: str(r.lemma), lemma_fa: str(r.lemma_fa), lemma_ipa: str(r.lemma_ipa), lemma_pron_fa: str(r.lemma_pron_fa), note_fa: str(r.note_fa), created: Date.now() };
+    lookMem.set(k, d);
+    col("lookups").doc(k).set(d).catch(() => {});
+    return d;
+  })();
+  lookPending.set(k, p);
+  try { return await p; } finally { lookPending.delete(k); }
+}
+const WP = { el: null, anchor: null, pinned: false, seq: 0, timer: 0, lastHide: 0 };
+function wordPopEl() {
+  if (!WP.el) {
+    WP.el = el("div", { class: "wpop", dir: "rtl", lang: "fa", role: "dialog", "aria-label": "معنی واژه", hidden: true });
+    WP.el.addEventListener("pointerenter", () => { WP.overPop = true; clearTimeout(WP.timer); });
+    WP.el.addEventListener("pointerleave", e => { WP.overPop = false; if (e.pointerType === "mouse" && !WP.pinned) hideWordPopSoon(); });
+    document.body.append(WP.el);
+  }
+  return WP.el;
+}
+/* Gives the mouse time to travel from the word to the popup, so its buttons can be used without clicking the word. */
+function hideWordPopSoon() { clearTimeout(WP.timer); WP.timer = setTimeout(() => { if (!WP.pinned && !WP.overPop) hideWordPop(); }, 350); }
+function hideWordPop() {
+  clearTimeout(WP.timer); WP.seq++;
+  if (WP.anchor) WP.anchor.classList.remove("on");
+  if (WP.el && !WP.el.hidden) WP.lastHide = Date.now();
+  WP.anchor = null; WP.pinned = false; WP.overPop = false; if (WP.el) WP.el.hidden = true;
+}
+function placeWordPop() {
+  const p = WP.el, a = WP.anchor; if (!p || p.hidden) return;
+  if (!a || !a.isConnected) return hideWordPop();
+  const r = a.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  if (r.bottom < 0 || r.top > vh) return hideWordPop();
+  const pw = p.offsetWidth, ph = p.offsetHeight;
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8));
+  let top = r.bottom + 8; if (top + ph > vh - 90 && r.top - ph - 8 > 8) top = r.top - ph - 8;
+  p.style.left = left + "px"; p.style.top = top + "px";
+}
+function fillWordPop(st) {
+  const d = st.data, kids = [];
+  kids.push(el("div", { class: "wh" }, el("b", { class: "sv", lang: "sv", text: st.word }), sayBtn(st.word, { small: true }), d && d.pos_fa ? el("span", { class: "small muted", text: d.pos_fa }) : null));
+  if (d && d.ipa) kids.push(el("div", { class: "ipa", lang: "sv-fonipa", text: "/" + d.ipa.replace(/^\/|\/$/g, "") + "/" }));
+  if (d && d.pron_fa) kids.push(el("div", { class: "small muted", text: "تلفظ تقریبی: " + d.pron_fa }));
+  if (d && d.fa) kids.push(el("div", { class: "wfa", text: d.fa }));
+  if (d && d.lemma && cardKey(d.lemma) !== cardKey(st.word)) kids.push(el("div", { class: "small" }, "شکل پایه: ", el("b", { class: "sv", lang: "sv", text: d.lemma }), d.lemma_fa ? " · " + d.lemma_fa : ""));
+  if (d && d.note_fa) kids.push(el("div", { class: "small muted", text: d.note_fa }));
+  if (st.loading) kids.push(el("div", { class: "small muted", text: "در حال پیدا کردن معنی…" }));
+  if (st.error) kids.push(el("div", { class: "note", text: st.error }));
+  {
+    if (st.card) kids.push(el("div", null, el("span", { class: "pill resolved", text: "در کارت‌هایت هست" })));
+    else if (d) {
+      const b = el("button", { class: "primary", text: "افزودن به واژه‌هایی که نمی‌دانم" });
+      b.onclick = async () => {
+        const done = busyButton(b, "در حال افزودن…");
+        const front = d.lemma || st.word;
+        if (findCard(front, st.word)) { toast("این واژه در کارت‌هایت هست."); return hideWordPop(); }
+        const pron = d.lemma_ipa ? { ipa: d.lemma_ipa, pron_fa: d.lemma_pron_fa } : cardKey(front) === cardKey(st.word) && d.ipa ? { ipa: d.ipa, pron_fa: d.pron_fa } : null;
+        try { await addCard(front, d.lemma_fa || d.fa, st.sentence, "lookup", pron); toast(`«${front}» به کارت‌ها اضافه شد`); hideWordPop(); }
+        catch (e) { done(); toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "افزوده نشد؛ دوباره امتحان کن."); }
+      };
+      kids.push(b);
+    }
+  }
+  WP.el.replaceChildren(...kids);
+}
+function openWord(w, pinned) {
+  const holder = w.closest(".tw"); if (!holder) return;
+  const word = w.textContent, sentence = sentenceAround(holder.dataset.full || holder.textContent, Number(w.dataset.o) || 0);
+  if (WP.anchor && WP.anchor !== w) WP.anchor.classList.remove("on");
+  WP.anchor = w; WP.pinned = pinned; w.classList.add("on");
+  const my = ++WP.seq;
+  const p = wordPopEl(); p.classList.toggle("hover", !pinned); p.hidden = false;
+  const show = st => { if (my !== WP.seq) return; fillWordPop({ word, sentence, ...st }); placeWordPop(); };
+  const card = findCard(word);
+  if (card && card.back && card.ipa) return show({ card, data: { fa: card.back, ipa: card.ipa, pron_fa: card.pronFa || "", lemma: card.front } });
+  const cardData = card ? { fa: card.back, lemma: card.front } : null;
+  if (!S.sample) return show({ card, data: cardData, error: cardData ? "" : "دسترسی به Claude در این نما فعال نیست؛ معنی پیدا نمی‌شود." });
+  show({ card, data: cardData, loading: true });
+  lookupWord(word, sentence).then(d => show({ data: d, card: card || findCard(d.lemma, word) }), e => show({ card, data: cardData, error: aiErrorText(e) }));
+}
+document.addEventListener("click", e => {
+  const t = e.target instanceof Element ? e.target : null; if (!t) return;
+  const w = t.closest(".tw .w");
+  if (w) { e.stopPropagation(); e.preventDefault(); if (WP.pinned && WP.anchor === w) hideWordPop(); else openWord(w, true); return; }
+  if (WP.el && !WP.el.hidden && !t.closest(".wpop")) hideWordPop();
+}, true);
+document.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse" || WP.pinned) return;
+  const w = e.target instanceof Element ? e.target.closest(".tw .w") : null; if (!w || w === WP.anchor) return;
+  clearTimeout(WP.timer);
+  WP.timer = setTimeout(() => { if (w.isConnected && !WP.pinned) openWord(w, false); }, Date.now() - WP.lastHide < 500 ? 60 : 280);
+});
+document.addEventListener("pointerout", e => {
+  if (e.pointerType !== "mouse" || WP.pinned) return;
+  const w = e.target instanceof Element ? e.target.closest(".tw .w") : null; if (!w) return;
+  if (e.relatedTarget instanceof Element && e.relatedTarget.closest(".w") === w) return;
+  clearTimeout(WP.timer); if (WP.anchor === w) hideWordPopSoon();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && WP.el && !WP.el.hidden) hideWordPop(); });
+window.addEventListener("scroll", () => requestAnimationFrame(placeWordPop), { passive: true });
+window.addEventListener("resize", () => requestAnimationFrame(placeWordPop));
+
 /* Review panel for an analysis result: lets the learner untick items before saving */
 function analysisReview(result, source, minutesInput, onSaved) {
   const box = el("section", { class: "block" });
   box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "نتیجه تحلیل" }), result.level_estimate ? el("span", { class: "chip", text: "سطح تقریبی " + result.level_estimate }) : null));
   if (result.summary_fa) box.append(el("p", { text: result.summary_fa }));
-  if (result.corrected_text) box.append(el("details", null, el("summary", { text: "متن اصلاح‌شده" }), el("p", { class: "readtext", lang: "sv", text: result.corrected_text })));
+  if (result.corrected_text) box.append(el("details", null, el("summary", { text: "متن اصلاح‌شده" }), svText(result.corrected_text, { class: "readtext" }, "p")));
   const strengths = (result.strengths_fa || []).filter(Boolean), focus = (result.focus_fa || []).filter(Boolean);
   if (strengths.length || focus.length) box.append(el("div", { class: "small" },
     strengths.length ? el("p", null, el("b", { text: "نقاط قوت: " }), strengths.join("، ")) : null,
@@ -458,6 +927,7 @@ function route() {
   window.scrollTo(0, 0);
 }
 function render() {
+  hideWordPop();
   const v = $("#view");
   const w = weekInfo();
   $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی";
@@ -472,7 +942,7 @@ function render() {
 }
 let renderPending = false;
 function rerenderIfQuiet() {
-  const quietView = current === "plan" || current === "home" || current === "progress" || (current === "cards" && !transient.cardSession);
+  const quietView = current === "plan" || current === "home" || current === "progress" || (current === "cards" && !transient.cardSession) || (current === "practice" && transient.practiceTab === "reading" && !transient.reading);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -617,7 +1087,7 @@ function buildSteps() {
   steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didToday("cards") || (S.cards.length > 0 && dueCards().length === 0),
     why: "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.",
     body: () => [el("p", { text: `${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })],
-    actions: () => [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { const q = dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40); transient.cardSession = { queue: q, i: 0, shown: false, done: 0, t0: Date.now() }; }) })] });
+    actions: () => [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { startCardSession(dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); }) })] });
   if (!setup && !w.started) return steps;
   const d = ((Math.max(w.day, 1) - 1) % 7) + 1;
   if (setup) {
@@ -708,13 +1178,55 @@ function renderCards() {
   const sess = transient.cardSession;
   if (sess) {
     const card = sess.queue[sess.i];
-    if (!card) { transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + " کارت" }).catch(() => {}); toast("مرور تمام شد"); return renderCards(); }
-    const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": "نمایش معنی" }, el("div", { class: "front", lang: "sv", text: card.front }));
-    if (sess.shown) { stage.append(el("div", { class: "back", text: card.back }), card.example ? el("div", { class: "ex", lang: "sv", text: card.example }) : null); }
-    else stage.append(el("div", { class: "small muted", text: "برای دیدن معنی بزن" }));
+    if (!card && sess.browse) { closeBrowse(); return []; }
+    if (sess.browse) { ensurePron([card], n => { if (n && current === "cards") render(); }); ensureExampleFa([card], n => { if (n && current === "cards") render(); }); }
+    if (!card) { Cloud.stopPrefetch(); transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + " کارت" }).catch(() => {}); toast("مرور تمام شد"); return renderCards(); }
+    const prefs = ttsPrefs();
+    const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": "نمایش معنی" },
+      el("div", { class: "sayrow" }, el("div", { class: "front", lang: "sv", text: card.front }), sayBtn(card.front)));
+    if (card.ipa) stage.append(el("div", { class: "ipa", lang: "sv-fonipa", text: "/" + card.ipa.replace(/^\/|\/$/g, "") + "/" }));
+    else if (S.sample && pronBusy.has(card.id)) stage.append(el("div", { class: "small muted", text: "در حال آماده کردن آوانویسی…" }));
+    if (sess.shown) {
+      if (card.pronFa) stage.append(el("div", { class: "pfa", text: "تلفظ تقریبی: " + card.pronFa }));
+      stage.append(el("div", { class: "back", text: card.back }));
+      if (card.example) stage.append(el("div", { class: "sayrow" }, svText(card.example, { class: "ex" }, "div"), sayBtn(card.example, { small: true })),
+        ...[card.exampleFa ? el("div", { class: "small muted exfa", text: card.exampleFa }) : S.sample && exFaBusy.has(card.id) ? el("div", { class: "tiny muted", text: "در حال ترجمه…" }) : null].filter(Boolean));
+    }
+    else if (!sess.browse) stage.append(el("div", { class: "small muted", text: "برای دیدن معنی بزن" }));
     const reveal = () => { if (!sess.shown) { sess.shown = true; render(); } };
     stage.onclick = reveal; stage.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } };
-    out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "مرور" }), el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })), stage));
+    const toggles = el("div", { class: "toggles" },
+      el("label", null, el("input", { type: "checkbox", checked: prefs.auto, onchange: e => { setTtsPref("auto", e.target.checked); if (e.target.checked) TTS.speak(sess.shown && card.example ? card.example : card.front); } }), "پخش خودکار"),
+      el("label", null, el("input", { type: "checkbox", checked: prefs.slow, onchange: e => setTtsPref("slow", e.target.checked) }), "آهسته"));
+    const svVoices = TTS.voices();
+    let voiceNote = null;
+    if (Cloud.usable()) voiceNote = null;
+    else if (Cloud.disabled && !svVoices.length) voiceNote = el("div", { class: "plain" }, el("p", { class: "note", text: Cloud.disabled }), TTS.voicesKnown ? voiceHelp() : null);
+    else if (!TTS.ok) voiceNote = el("p", { class: "small muted", text: "این مرورگر پخش صدا را پشتیبانی نمی‌کند." });
+    else if (TTS.voicesKnown && !svVoices.length) voiceNote = voiceHelp();
+    else if (svVoices.length > 1) {
+      const cur = TTS.pick();
+      const selV = el("select", { id: "ttsVoice", dir: "ltr", onchange: e => { setTtsPref("voice", e.target.value); TTS.speak(card.front); } }, ...svVoices.map(v => el("option", { value: v.name, text: v.name.replace(/^Microsoft\s+/, "").replace(/\s*-\s*Swedish.*$/i, ""), selected: cur && v.name === cur.name })));
+      voiceNote = el("label", { for: "ttsVoice", style: "max-width:320px" }, "صدای سوئدی", selV);
+    }
+    out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? "کارت" : "مرور" }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })), stage,
+      sess.browse ? el("p", { class: "small muted", text: "مرور بعدی: " + ((card.due || 0) <= Date.now() ? "امروز" : fmtDate(card.due)) + " · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد." }) : null,
+      toggles, voiceNote));
+    // Auto-play once per card side: the word when it appears, the example sentence when the card is turned.
+    const key = sess.i + ":" + (sess.shown ? 1 : 0) + ":" + card.id;
+    if (prefs.auto && sess.spoken !== key && (Cloud.usable() || !TTS.voicesKnown || svVoices.length)) {
+      sess.spoken = key;
+      const text = sess.shown ? card.example : card.front;
+      if (text) setTimeout(() => TTS.speak(text, stage.querySelectorAll(".say")[sess.shown ? 1 : 0]), 120);
+    }
+    if (sess.browse) {
+      const step = k => { TTS.stop(); sess.i += k; sess.shown = false; render(); };
+      out.push(el("div", { class: "navrow" },
+        el("button", { text: "قبلی", disabled: sess.i === 0, onclick: () => step(-1) }),
+        el("button", { class: "primary", text: "بعدی", disabled: sess.i >= sess.queue.length - 1, onclick: () => step(1) })));
+      out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "بازگشت به فهرست", onclick: closeBrowse })));
+      return out;
+    }
     if (sess.shown) {
       const labels = [["دوباره", "۱۰ دقیقه"], ["سخت", ""], ["خوب", ""], ["آسان", ""]];
       out.push(el("div", { class: "grade" }, ...labels.map((l, g) => el("button", { class: g === 2 ? "primary" : "", onclick: async () => {
@@ -723,7 +1235,7 @@ function renderCards() {
         sess.done++; sess.i++; sess.shown = false; render();
       } }, l[0], l[1] ? el("small", { text: l[1] }) : null))));
     }
-    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان مرور", onclick: () => { sess.i = sess.queue.length; render(); } })));
+    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان مرور", onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
     return out;
   }
   const due = dueCards();
@@ -734,7 +1246,7 @@ function renderCards() {
       el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: "همه کارت‌ها" })),
       el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: "تثبیت‌شده" }))));
   const start = el("button", { class: "primary", text: due.length ? `شروع مرور ${faNum(Math.min(due.length, 40))} کارت` : "کارتی برای مرور نیست", disabled: !due.length });
-  start.onclick = () => { const q = due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40); transient.cardSession = { queue: q, i: 0, shown: false, done: 0, t0: Date.now() }; render(); };
+  start.onclick = () => { startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); render(); };
   head.append(el("div", { class: "row" }, start), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` }));
   out.push(head);
   if (!S.cards.length && C().starter.length) {
@@ -745,13 +1257,42 @@ function renderCards() {
   out.push(addCardBlock(), genCardsBlock());
   if (S.cards.length) {
     const q = el("input", { id: "cardSearch", type: "search", placeholder: "جست‌وجو…" });
+    q.value = transient.cardSearch || "";
     const list = el("div", { class: "list" });
-    const draw = () => { const t = norm(q.value); list.replaceChildren(...S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60).map(c =>
-      el("div", { class: "li" }, el("div", null, sv(c.front, "b"), el("div", { class: "small muted", text: c.back })), el("span", { class: "small muted", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) })))); };
-    q.oninput = draw; draw();
-    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList" }, el("summary", { text: "فهرست کارت‌ها" }), el("div", { class: "plain", style: "margin-top:10px" }, q, list))));
+    const draw = () => {
+      const t = norm(q.value);
+      const items = S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60);
+      list.replaceChildren(...items.map((c, k) => {
+        const open = () => openBrowse(items, k);
+        return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": "باز کردن کارت " + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
+          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: "sv-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
+          el("span", { class: "small muted", style: "flex:none", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) }));
+      }));
+    };
+    q.oninput = () => { transient.cardSearch = q.value; draw(); }; draw();
+    const missing = S.cards.filter(c => !c.ipa).length;
+    let fillRow = null;
+    if (missing && S.sample) {
+      const fb = el("button", { text: `افزودن آوانویسی به ${faNum(missing)} کارت` });
+      fb.onclick = async () => { const done = busyButton(fb, "Claude در حال آوانویسی…"); let total = 0; for (let k = 0; k < 4; k++) { const left = S.cards.filter(c => !c.ipa); if (!left.length) break; const n = await ensurePron(left); total += n; if (!n) break; } done(); toast(total ? `آوانویسی ${faNum(total)} کارت اضافه شد` : "آوانویسی انجام نشد؛ دوباره امتحان کن."); };
+      fillRow = el("div", { class: "row" }, fb);
+    }
+    const listOpen = !!transient.cardListOpen; transient.cardListOpen = false;
+    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList", open: listOpen }, el("summary", { text: "فهرست کارت‌ها" }), el("div", { class: "plain", style: "margin-top:10px" }, fillRow, el("p", { class: "small muted", text: "روی هر واژه بزن تا کارتش باز شود." }), q, list))));
   }
   return out;
+}
+/* Open a card from the list in the review view, without grading, so learned words stay reachable. */
+function openBrowse(items, k) {
+  TTS.stop();
+  transient.cardSession = { queue: items.slice(), i: k, shown: false, done: 0, t0: Date.now(), spoken: "", browse: true };
+  render(); window.scrollTo(0, 0);
+}
+function closeBrowse() {
+  const s = transient.cardSession, id = s && s.queue[Math.min(s.i, s.queue.length - 1)] && s.queue[Math.min(s.i, s.queue.length - 1)].id;
+  TTS.stop(); transient.cardSession = null; transient.cardListOpen = true;
+  render();
+  if (id) requestAnimationFrame(() => { const n = document.querySelector(`[data-card="${CSS.escape(id)}"]`); if (n) { n.scrollIntoView({ block: "center" }); n.focus({ preventScroll: true }); } });
 }
 function addCardBlock() {
   const f = el("input", { id: "cFront", lang: "sv", dir: "ltr", placeholder: "en lägenhet" }), b = el("input", { id: "cBack", placeholder: "آپارتمان" }), ex = el("input", { id: "cEx", lang: "sv", dir: "ltr", placeholder: "Vi bor i en lägenhet." });
@@ -778,7 +1319,7 @@ function genCardsBlock() {
   if (g.error) res.append(el("p", { class: "note", text: g.error }));
   if (g.words && g.words.length) {
     const add = el("button", { class: "primary", text: "افزودن انتخاب‌شده‌ها" });
-    add.onclick = async () => { const list = g.words.filter((x, i) => g.picks[i]); const d2 = busyButton(add, "…"); g.words = null; try { for (const x of list) await addCard(x.sv, x.fa || "", x.example_sv || "", "generated"); toast(`${faNum(list.length)} کارت اضافه شد`); } catch { toast("افزوده نشد."); } d2(); render(); };
+    add.onclick = async () => { const list = g.words.filter((x, i) => g.picks[i]); const d2 = busyButton(add, "…"); g.words = null; try { for (const x of list) await addCard(x.sv, x.fa || "", x.example_sv || "", "generated", x); toast(`${faNum(list.length)} کارت اضافه شد`); } catch { toast("افزوده نشد."); } d2(); render(); };
     res.append(el("div", null, ...g.words.map((x, i) => { const cb = el("input", { type: "checkbox", checked: g.picks[i], onchange: e => { g.picks[i] = e.target.checked; } }); return el("label", { class: "check" }, cb, el("div", null, sv(x.sv, "b"), " · ", x.fa || "", x.example_sv ? el("div", { class: "sv small muted", lang: "sv", text: x.example_sv }) : null)); })), el("div", { class: "row" }, add));
   } else if (g.words) res.append(el("p", { class: "muted", text: "واژه تازه‌ای پیدا نشد؛ موضوع دیگری امتحان کن." }));
   return el("section", { class: "block" }, el("details", { "data-k": "genCards" }, el("summary", { text: "ساخت کارت برای یک موضوع" }), el("div", { class: "plain", style: "margin-top:10px" },
@@ -850,30 +1391,145 @@ function drillView() {
   }
   return box;
 }
+/* ---------- Reading aloud: sentence by sentence, made on demand when Play is pressed.
+   Nothing is generated in advance and nothing is stored (cloud audio is kept in memory only for this visit). ---------- */
+function splitSentences(t) { return (String(t || "").match(/[^.!?\n]+(?:[.!?]+["”»)]*)?[ \t]*\n*|\n+/g) || []).filter(x => x.length); }
+const RA = { key: null, sents: [], i: 0, state: "idle", run: 0, audio: null, rate: 0.9, oneByOne: false, ui: null, textEl: null };
+RA.load = function (key, text) { if (this.key === key) return; this.stop(); this.key = key; this.sents = splitSentences(text); this.i = 0; };
+RA.stop = function (keepPos) {
+  this.run++; this.state = "idle"; if (!keepPos) this.i = 0;
+  if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
+  if (TTS.ok) try { speechSynthesis.cancel(); } catch {}
+  this.paint();
+};
+RA.pause = function () {
+  if (this.state !== "playing") return;
+  this.state = "paused";
+  if (this.audio) { try { this.audio.pause(); } catch {} }
+  else { this.run++; if (TTS.ok) try { speechSynthesis.cancel(); } catch {} } /* device voices resume from the start of the sentence */
+  this.paint();
+};
+RA.resume = function () {
+  if (this.state !== "paused") return;
+  if (this.audio) { this.state = "playing"; this.audio.play().catch(() => this.playFrom(this.i)); this.paint(); }
+  else this.playFrom(this.i);
+};
+RA.playFrom = async function (i, only) {
+  if (!this.sents.length) return;
+  TTS.stop(); document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
+  if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
+  const my = ++this.run;
+  this.i = Math.max(0, Math.min(i, this.sents.length - 1)); this.state = "playing"; this.paint();
+  while (my === this.run && this.i < this.sents.length) {
+    const t = ttsText(this.sents[this.i]);
+    if (t && /\p{L}/u.test(t)) {
+      this.paint();
+      const ok = await this.say(t, my);
+      if (my !== this.run) return;
+      if (!ok) { this.state = "idle"; this.paint(); return; }
+    }
+    if (only) { this.state = "idle"; this.paint(); return; }
+    if (this.oneByOne && t && /\p{L}/u.test(t)) { let k = this.i + 1; while (k < this.sents.length - 1 && !/\p{L}/u.test(this.sents[k])) k++; this.i = Math.min(k, this.sents.length - 1); this.state = "idle"; this.paint(); return; }
+    this.i++;
+  }
+  if (my === this.run) { this.state = "idle"; this.i = 0; this.paint(); }
+};
+/* Speak one sentence; resolves true when it finished, false when it could not be played. */
+RA.say = async function (t, my) {
+  if (Cloud.usable()) {
+    try {
+      const src = await Cloud.get(t, { store: false });
+      if (my !== this.run) return true;
+      return await new Promise(res => {
+        const a = new Audio(src); a.preservesPitch = true; a.playbackRate = this.rate;
+        this.audio = a;
+        a.onended = () => { if (this.audio === a) this.audio = null; res(true); };
+        a.onerror = () => { if (this.audio === a) this.audio = null; res(false); };
+        a.play().catch(e => { if (this.audio === a) this.audio = null; if (e && e.name === "NotAllowedError") toast("مرورگر پخش را اجازه نداد؛ دوباره روی پخش بزن."); res(false); });
+      });
+    } catch (e) { if (my !== this.run) return true; Cloud.fail(e); }
+  }
+  if (!TTS.ok) { toast("این مرورگر پخش صدا را پشتیبانی نمی‌کند."); return false; }
+  await TTS.waitVoices();
+  if (my !== this.run) return true;
+  const v = TTS.pick();
+  if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر متن را ببین."); render(); return false; }
+  return await new Promise(res => {
+    const u = new SpeechSynthesisUtterance(t);
+    u.voice = v; u.lang = v.lang; u.rate = this.rate;
+    u.onend = () => res(true);
+    u.onerror = e => res(e && (e.error === "interrupted" || e.error === "canceled"));
+    try { speechSynthesis.speak(u); } catch { res(false); }
+  });
+};
+RA.paint = function () {
+  if (this.textEl) this.textEl.querySelectorAll(".sent").forEach(n => n.classList.toggle("speaking", this.state !== "idle" && Number(n.dataset.i) === this.i));
+  if (!this.ui) return;
+  const playing = this.state === "playing", paused = this.state === "paused";
+  const n = this.sents.filter(x => /\p{L}/u.test(x)).length;
+  const main = el("button", { class: "primary", text: playing ? "⏸ مکث" : paused ? "▶ ادامه" : this.i > 0 ? "▶ پخش از همین جمله" : "▶ گوش دادن به متن" });
+  main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(this.i);
+  const step = d => { let k = this.i + d; while (k > 0 && k < this.sents.length - 1 && !/\p{L}/u.test(this.sents[k])) k += d; if (this.state === "idle") { this.i = Math.max(0, Math.min(k, this.sents.length - 1)); this.paint(); } else this.playFrom(k); };
+  const ctl = el("div", { class: "ctl" }, main,
+    el("button", { text: "→ جمله قبلی", disabled: this.i === 0, onclick: () => step(-1) }),
+    el("button", { text: "↻ تکرار جمله", onclick: () => this.playFrom(this.i, true) }),
+    el("button", { text: "جمله بعدی ←", disabled: this.i >= this.sents.length - 1, onclick: () => step(1) }),
+    el("button", { class: "ghost", text: "■ توقف", disabled: this.state === "idle" && this.i === 0, onclick: () => this.stop() }));
+  const rate = el("select", { "aria-label": "سرعت پخش" }, ...[[0.6, "خیلی آهسته"], [0.75, "آهسته"], [0.9, "کمی آهسته"], [1, "عادی"]].map(([r, t]) => el("option", { value: String(r), text: "سرعت: " + t, selected: r === this.rate })));
+  rate.onchange = () => { this.rate = Number(rate.value); if (this.audio) this.audio.playbackRate = this.rate; else if (playing) this.playFrom(this.i); };
+  const one = el("label", null, el("input", { type: "checkbox", checked: this.oneByOne, onchange: e => { this.oneByOne = e.target.checked; } }), "جمله‌به‌جمله (بعد از هر جمله مکث برای تکرار)");
+  const kids = [ctl, el("div", { class: "ctl" }, rate, el("span", { class: "small muted", text: n ? `جمله ${faNum(Math.min(this.sents.slice(0, this.i + 1).filter(x => /\p{L}/u.test(x)).length || 1, n))} از ${faNum(n)}` : "" })), el("div", { class: "toggles" }, one)];
+  if (!Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
+  this.ui.replaceChildren(...kids);
+};
+window.addEventListener("hashchange", () => { if (RA.state !== "idle") RA.stop(true); });
+window.addEventListener("pagehide", () => RA.stop(true));
+
+function openReading(d) {
+  transient.reading = { ...d, picks: (d.questions || []).map(() => null), t0: Date.now(), saved: false };
+  render(); window.scrollTo(0, 0);
+}
 function readingView() {
   const r = transient.reading;
   const box = el("section", { class: "block" });
   if (!r) {
-    box.append(el("h2", { text: "متن کوتاه سطح‌بندی‌شده" }), el("p", { class: "small muted", text: "یک متن ۱۲۰ تا ۱۷۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و چهار سؤال درک مطلب." }));
-    const btn = el("button", { class: "primary", text: "ساخت متن", disabled: !S.sample }); const msg = el("div");
+    RA.stop();
+    box.append(el("h2", { text: "متن کوتاه سطح‌بندی‌شده" }), el("p", { class: "small muted", text: "یک متن ۱۲۰ تا ۱۷۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و چهار سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند." }));
+    const btn = el("button", { class: "primary", text: "ساخت متن تازه", disabled: !S.sample }); const msg = el("div");
     btn.onclick = async () => {
       const done = busyButton(btn, "Claude در حال نوشتن…");
       const words = S.cards.filter(c => (c.interval || 0) < 21).sort(() => Math.random() - .5).slice(0, 10).map(c => c.front);
-      try { const x = await aiJson(readingPrompt(words), { cache: false }); if (!x.text) throw { code: "invalid_json" }; transient.reading = { ...x, picks: (x.questions || []).map(() => null), t0: Date.now(), saved: false }; render(); }
+      try {
+        const x = await aiJson(readingPrompt(words), { cache: false }); if (!x.text) throw { code: "invalid_json" };
+        const rec = { title: str(x.title), text: str(x.text), text_fa: str(x.text_fa), glossary: x.glossary || [], questions: x.questions || [], date: Date.now(), level: level(), week: weekInfo().week, reads: 0, lastScore: null };
+        try { rec.id = await saveReading(rec); } catch (e) { toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد." : "متن در فهرست ذخیره نشد."); }
+        openReading(rec);
+      }
       catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
     };
     box.append(el("div", { class: "row" }, btn), msg);
+    if (S.readings.length) {
+      box.append(el("h3", { text: `متن‌های قبلی (${faNum(S.readings.length)})` }), el("div", { class: "list rlist" }, ...S.readings.map(d => el("button", { class: "li", onclick: () => openReading(d) },
+        el("div", null, sv(d.title || "Text", "b"), el("div", { class: "small muted", text: [fmtDate(d.date), d.reads ? `${faNum(d.reads)} بار خوانده شده` : "سؤال‌ها هنوز جواب داده نشده", d.lastScore != null ? `آخرین امتیاز ${faNum(d.lastScore)}٪` : ""].filter(Boolean).join(" · ") })),
+        d.level ? el("span", { class: "chip", text: d.level }) : null))));
+    }
     return box;
   }
-  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "متن جدید", onclick: () => { transient.reading = null; render(); } })),
-    el("p", { class: "readtext", lang: "sv", text: r.text }));
+  RA.load(r.id || r, r.text);
+  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? svText(t, { class: "sent", "data-i": String(k) }) : t));
+  RA.textEl = textEl;
+  RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "فهرست متن‌ها", onclick: () => { RA.stop(); transient.reading = null; render(); window.scrollTo(0, 0); } })),
+    RA.ui, textEl,
+    ...[r.text_fa ? el("details", { "data-k": "readFa" }, el("summary", { class: "small", text: "ترجمه فارسی" }), el("p", { class: "small muted", style: "margin-top:6px", text: r.text_fa })) : null].filter(Boolean));
+  RA.paint();
   if ((r.glossary || []).length) {
     const add = el("button", { text: "افزودن واژه‌ها به کارت‌ها" });
     add.onclick = async () => { const done = busyButton(add, "…"); const have = new Set(S.cards.map(c => norm(c.front))); let n = 0; try { for (const g of r.glossary) if (g.sv && !have.has(norm(g.sv))) { await addCard(g.sv, g.fa || "", "", "reading"); n++; } toast(`${faNum(n)} کارت اضافه شد`); add.textContent = "اضافه شد"; } catch { done(); toast("افزوده نشد."); } };
-    box.append(el("details", { "data-k": "gloss" }, el("summary", { text: "واژه‌نامه" }), el("div", { class: "list", style: "margin-top:8px" }, ...r.glossary.map(g => el("div", { class: "li" }, sv(g.sv, "b"), el("span", { text: g.fa || "" })))), el("div", { class: "row", style: "margin-top:8px" }, add)));
+    box.append(el("details", { "data-k": "gloss" }, el("summary", { text: "واژه‌نامه" }), el("div", { class: "list", style: "margin-top:8px" }, ...r.glossary.map(g => el("div", { class: "li" }, el("span", { class: "row", style: "gap:6px" }, sayBtn(g.sv, { small: true }), sv(g.sv, "b")), el("span", { text: g.fa || "" })))), el("div", { class: "row", style: "margin-top:8px" }, add)));
   }
   const qs = el("div");
-  const finished = r.picks.every(p => p != null);
+  const finished = (r.questions || []).length > 0 && r.picks.every(p => p != null);
   (r.questions || []).forEach((q, i) => {
     const picked = r.picks[i];
     qs.append(el("div", { class: "q" }, el("b", { text: `${faNum(i + 1)}. ${q.q}` }),
@@ -884,7 +1540,10 @@ function readingView() {
   if (finished && !r.saved) {
     r.saved = true;
     const score = Math.round(r.picks.filter((p, i) => p === r.questions[i].correct).length / r.questions.length * 100);
-    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "" }).then(() => toast(`امتیاز خواندن ${faNum(score)}٪`)).catch(() => toast("نتیجه ذخیره نشد."));
+    const reads = (r.reads || 0) + 1; r.reads = reads; r.lastScore = score;
+    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "" })
+      .then(() => { toast(`امتیاز خواندن ${faNum(score)}٪`); if (r.id) return saveReading({ ...r, reads, lastScore: score, lastRead: Date.now() }); })
+      .catch(() => toast("نتیجه ذخیره نشد."));
   }
   return box;
 }
@@ -958,7 +1617,7 @@ function roleplayView() {
   }
   const box = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rp.sc.fa }), el("button", { class: "ghost", text: "رها کردن", onclick: () => { rp.ctl && rp.ctl.abort(); transient.roleplay = null; render(); } })));
   const chat = el("div", { class: "chat" });
-  rp.turns.slice(1).forEach(t => chat.append(el("div", { class: "bubble " + (t.role === "assistant" ? "ai" : "me"), lang: "sv", text: t.content })));
+  rp.turns.slice(1).forEach(t => chat.append(t.role === "assistant" ? svText(t.content, { class: "bubble ai" }, "div") : el("div", { class: "bubble me", lang: "sv", text: t.content })));
   if (rp.pending != null) chat.append(el("div", { class: "bubble ai", lang: "sv", text: rp.pending || "…" }));
   box.append(chat);
   if (!rp.result) {
@@ -1043,7 +1702,7 @@ function settingsBlock() {
   btn.onclick = async () => { const done = busyButton(btn, "…"); try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, startDate: sd.value || C().defaultStart, updated: Date.now() })); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); } done(); };
   const exp = el("button", { text: "خروجی JSON" }); const expMsg = el("div");
   exp.onclick = async () => {
-    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores };
+    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores, readings: S.readings };
     const json = JSON.stringify(data, null, 2);
     const dl = await claude.use("downloads").catch(() => null);
     if (dl) { try { await dl.save({ filename: `language-notebook-${C().code}-${new Date().toISOString().slice(0, 10)}.json`, data: json }); toast("فایل آماده شد"); return; } catch (e) { if (e && e.code === "declined") return; } }
@@ -1057,6 +1716,7 @@ function settingsBlock() {
 }
 
 /* ---------- Boot ---------- */
+if (TTS.ok) { TTS.waitVoices(2500).then(() => { if (current === "cards") render(); }); try { speechSynthesis.addEventListener("voiceschanged", () => { TTS.voices(); if (current === "cards" && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }); } catch {} }
 window.addEventListener("hashchange", route);
 document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => { if (a.dataset.tab === current) { transient.cardSession = null; render(); } }));
 route();
@@ -1067,6 +1727,7 @@ route();
   if (!db || !user) { S.db = null; render(); return; }
   S.uid = await user.id();
   if (!S.uid) { render(); return; }
+  Cloud.init();
   const slow = setTimeout(() => { if (!S.loaded.course) toast("اتصال به دیتابیس کند است…"); }, 10000);
   S.db.doc(base() + "/profile").onSnapshot(async snap => {
     if (!snap.exists && !snap.metadata.fromCache) { try { await S.db.doc(base() + "/profile").set({ activeCourse: "sv", nativeLang: "fa", created: Date.now() }); } catch {} return; }
@@ -1080,6 +1741,7 @@ route();
   col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
   col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
+  col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
   watchToday();
   setInterval(() => { if (S.dayKey !== dayKey()) watchToday(); }, 60e3);
