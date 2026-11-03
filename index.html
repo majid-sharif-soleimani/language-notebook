@@ -857,20 +857,61 @@ Reply with only JSON: {"fa": short Persian meaning in this context (1 to 6 words
 }
 const lookMem = new Map(), lookPending = new Map();
 async function lookupWord(word, sentence) {
-  const k = "lk-" + fnv(C().code + "|" + norm(word) + "|" + norm(sentence));
+  const k = lookKey(word, sentence);
   if (lookMem.has(k)) return lookMem.get(k);
   if (lookPending.has(k)) return lookPending.get(k);
   const p = (async () => {
-    try { const snap = await col("lookups").doc(k).get(); if (snap.exists) { const d = snap.data(); if (d && d.fa) { lookMem.set(k, d); return d; } } } catch {}
+    if (!S.loaded.lookups) try { const snap = await col("lookups").doc(k).get(); if (snap.exists) { const d = snap.data(); if (d && d.fa) { lookMem.set(k, d); return d; } } } catch {}
     const r = await aiJson(lookupPrompt(word, sentence), { modelTier: "quick", cache: false });
     if (!r || !str(r.fa)) throw { code: "invalid_json" };
     const d = { word, sentence, fa: str(r.fa), pos_fa: str(r.pos_fa), ipa: str(r.ipa), pron_fa: str(r.pron_fa), lemma: str(r.lemma), lemma_fa: str(r.lemma_fa), lemma_ipa: str(r.lemma_ipa), lemma_pron_fa: str(r.lemma_pron_fa), note_fa: str(r.note_fa), created: Date.now() };
     lookMem.set(k, d);
-    col("lookups").doc(k).set(d).catch(() => {});
+    storeLookup(k, d);
     return d;
   })();
   lookPending.set(k, p);
   try { return await p; } finally { lookPending.delete(k); }
+}
+/* Prefetch: after a view is drawn, the meanings of its pointable words are looked up in the background,
+   25 at a time in one quick call each, so hovering shows them at once. Results go to lookMem and the lookups collection. */
+const lookKey = (word, sentence) => "lk-" + fnv(C().code + "|" + norm(word) + "|" + norm(sentence));
+let pfLookTimer = 0, pfLookBusy = false, lookWrites = Promise.resolve();
+function storeLookup(k, d) { lookWrites = lookWrites.then(() => col("lookups").doc(k).set(d)).catch(() => {}); }
+function schedulePrefetchLookups() { clearTimeout(pfLookTimer); pfLookTimer = setTimeout(prefetchLookups, 1200); }
+async function prefetchLookups() {
+  if (pfLookBusy || !S.sample || !S.db) return;
+  const seen = new Set(), todo = [];
+  for (const w of document.querySelectorAll("#view .tw .w")) {
+    const holder = w.closest(".tw"); if (!holder) continue;
+    const word = w.textContent, sentence = sentenceAround(holder.dataset.full || holder.textContent, Number(w.dataset.o) || 0);
+    const k = lookKey(word, sentence);
+    if (seen.has(k) || lookMem.has(k) || lookPending.has(k)) continue;
+    seen.add(k);
+    const c = findCard(word); if (c && c.back && c.ipa) continue;
+    todo.push({ k, word, sentence });
+    if (todo.length >= 100) break;
+  }
+  if (!todo.length) return;
+  pfLookBusy = true;
+  try {
+    for (let i = 0; i < todo.length; i += 25) {
+      const part = todo.slice(i, i + 25).filter(x => !lookMem.has(x.k));
+      if (!part.length) continue;
+      let r; try { r = await aiJson(batchLookupPrompt(part), { modelTier: "quick", cache: false }); } catch { break; }
+      const list = (r && r.items) || [];
+      part.forEach((x, j) => {
+        const it = list.find(y => y && Number(y.i) === j); if (!it || !str(it.fa) || lookMem.has(x.k)) return;
+        const d = { word: x.word, sentence: x.sentence, fa: str(it.fa), pos_fa: str(it.pos_fa), ipa: str(it.ipa), pron_fa: str(it.pron_fa), lemma: str(it.lemma), lemma_fa: str(it.lemma_fa), lemma_ipa: str(it.lemma_ipa), lemma_pron_fa: str(it.lemma_pron_fa), note_fa: str(it.note_fa), created: Date.now() };
+        lookMem.set(x.k, d); storeLookup(x.k, d);
+      });
+    }
+  } finally { pfLookBusy = false; }
+}
+function batchLookupPrompt(items) {
+  const ipaRule = C().code === "sv" ? "standard Central Swedish (rikssvenska), primary stress ˈ, length ː, no slashes" : "General British, stress marks, no slashes";
+  return `A Persian-speaking learner of ${C().english} (CEFR ${level()}) may point at any of these words. For each, explain the word as it is used in its sentence.
+Reply with only JSON: {"items":[{"i": index, "fa": short Persian meaning in this context (1 to 6 words), "pos_fa": part of speech in Persian, "ipa": IPA of the word as written (${ipaRule}), "pron_fa": ${pronFaSpec()}, "lemma": dictionary form${C().code === "sv" ? " (nouns with en/ett, verbs as infinitive without att, adjectives in base form)" : ""}, "lemma_fa": Persian meaning of the dictionary form, "lemma_ipa": IPA of the dictionary form including any article, "lemma_pron_fa": the same Persian-letter guide for the dictionary form, "note_fa": one very short Persian note on this word form, or an empty string}]}
+${items.map((x, i) => `${i}: ${x.word} | ${x.sentence}`).join("\n")}`;
 }
 const WP = { el: null, anchor: null, pinned: false, seq: 0, timer: 0, lastHide: 0 };
 function wordPopEl() {
@@ -1028,6 +1069,7 @@ function render() {
   if (transient.fromPlan && current !== "plan") parts.unshift(el("div", { class: "backbar" }, el("span", { text: "در حال انجام تکلیف امروز" }), el("a", { href: "#plan", text: "بازگشت به تکلیف" })));
   v.replaceChildren(...parts);
   v.querySelectorAll("details[data-k]").forEach(d => { if (open.has(d.dataset.k)) d.open = true; });
+  schedulePrefetchLookups();
 }
 let renderPending = false;
 function rerenderIfQuiet() {
@@ -2008,6 +2050,7 @@ route();
     if (!snap.exists && !snap.metadata.fromCache) { try { await courseRef().set({ lang: "sv", level: "A1", startDate: C().defaultStart, created: Date.now() }); } catch {} return; }
     S.course = snap.data() || null; rerenderIfQuiet();
   }, () => {});
+  col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) lookMem.set(d.id, x); } S.loaded.lookups = true; }, () => {});
   col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
   col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
