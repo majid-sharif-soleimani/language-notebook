@@ -130,7 +130,7 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .say{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:36px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);color:var(--accent);border:1px solid var(--line)}
 .say svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .say.sm{min-height:32px;min-width:32px;padding:2px 6px}
-.say.in{min-height:24px;min-width:24px;padding:0 3px;margin-inline:2px 4px;vertical-align:middle;border-color:transparent;background:transparent;opacity:.65}
+.say.in{min-height:24px;min-width:24px;padding:0 3px;margin-inline:0 3px;vertical-align:middle;border-color:transparent;background:transparent;opacity:.65}
 .say.in:hover,.say.in:focus-visible{opacity:1;background:var(--accent-soft)}
 .say.in svg{width:16px;height:16px}
 .say.playing{background:var(--accent-soft);border-color:var(--accent)}
@@ -1835,7 +1835,7 @@ function readingView() {
     return box;
   }
   RA.load(r.id || r, r.text);
-  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), sentPlayBtn(k), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
+  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
   RA.textEl = textEl;
   RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
   box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "فهرست متن‌ها", onclick: () => { RA.stop(); transient.reading = null; render(); window.scrollTo(0, 0); } })),
