@@ -853,7 +853,7 @@ const cardKey = s => norm(String(s || "").replace(/\([^)]*\)/g, " ")).replace(/^
 function findCard(...forms) { const keys = new Set(forms.filter(Boolean).map(cardKey)); return S.cards.find(c => keys.has(cardKey(c.front))) || null; }
 function lookupPrompt(word, sentence) {
   const ipaRule = C().code === "sv" ? "standard Central Swedish (rikssvenska), primary stress ˈ, length ː, no slashes" : "General British, stress marks, no slashes";
-  return `A Persian-speaking learner of ${C().english} (CEFR ${level()}) pointed at one word in a sentence. Explain that word as it is used in this sentence.
+  return `A Persian-speaking learner of ${C().english} (CEFR ${level()}) pointed at a word or short phrase in a sentence. Explain it as it is used in this sentence (for a phrase, give the meaning of the whole phrase).
 Word: ${word}
 Sentence: ${sentence}
 Reply with only compact JSON, no spaces or explanations: {"fa": short Persian meaning in this context (1 to 6 words), "pos_fa": part of speech in Persian (one or two words), "ipa": IPA of the word exactly as written (${ipaRule}), "pron_fa": ${pronFaSpec()}, "lemma": dictionary form${C().code === "sv" ? " (nouns with en/ett, verbs as infinitive without att, adjectives in base form)" : ""}, "lemma_fa": Persian meaning of the dictionary form, "lemma_ipa": IPA of the dictionary form including any article (${ipaRule}), "lemma_pron_fa": the same Persian-letter guide for the dictionary form, "note_fa": one very short Persian note on this word form (for example definite plural or past tense), or an empty string}`;
@@ -977,7 +977,27 @@ function fillWordPop(st) {
 }
 function openWord(w, pinned) {
   const holder = w.closest(".tw"); if (!holder) return;
-  const word = w.textContent, sentence = sentenceAround(holder.dataset.full || holder.textContent, Number(w.dataset.o) || 0);
+  openLookup(w, w.textContent, sentenceAround(holder.dataset.full || holder.textContent, Number(w.dataset.o) || 0), pinned);
+}
+/* Selected text (two words or a short phrase) gets the same card. The popup is anchored to the selection itself. */
+function openSelection() {
+  const sel = getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+  const text = sel.toString().replace(/\s+/g, " ").trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+  if (!text || text.length > 60 || !/\p{L}/u.test(text) || /[\u0600-\u06FF]/.test(text)) return false;
+  const range = sel.getRangeAt(0);
+  const node = n => n && (n.nodeType === 1 ? n : n.parentElement);
+  const holder = node(range.startContainer) && node(range.startContainer).closest(".tw");
+  if (!holder || !document.getElementById("view").contains(holder)) return false;
+  const w0 = node(range.startContainer).closest(".w");
+  const sentence = sentenceAround(holder.dataset.full || holder.textContent, w0 ? Number(w0.dataset.o) || 0 : 0);
+  const r0 = range.cloneRange();
+  const anchor = { get isConnected() { return r0.startContainer.isConnected; }, getBoundingClientRect: () => r0.getBoundingClientRect(), classList: { add() {}, remove() {} } };
+  openLookup(anchor, text, sentence, true);
+  return true;
+}
+document.addEventListener("mouseup", () => setTimeout(openSelection, 10));
+document.addEventListener("touchend", () => setTimeout(openSelection, 300));
+function openLookup(w, word, sentence, pinned) {
   if (WP.anchor && WP.anchor !== w) WP.anchor.classList.remove("on");
   WP.anchor = w; WP.pinned = pinned; w.classList.add("on");
   const my = ++WP.seq;
@@ -996,7 +1016,12 @@ function openWord(w, pinned) {
 document.addEventListener("click", e => {
   const t = e.target instanceof Element ? e.target : null; if (!t) return;
   const w = t.closest(".tw .w");
-  if (w) { e.stopPropagation(); e.preventDefault(); if (WP.pinned && WP.anchor === w) hideWordPop(); else openWord(w, true); return; }
+  if (w) {
+    e.stopPropagation(); e.preventDefault();
+    const st = String(getSelection() || "").trim(); if (st && st !== w.textContent.trim()) return; // a selection opened its own card
+    if (WP.pinned && WP.anchor === w) hideWordPop(); else openWord(w, true); return;
+  }
+  if (String(getSelection() || "").trim() && WP.pinned && WP.el && !WP.el.hidden) return;
   if (WP.el && !WP.el.hidden && !t.closest(".wpop")) hideWordPop();
 }, true);
 document.addEventListener("pointerover", e => {
