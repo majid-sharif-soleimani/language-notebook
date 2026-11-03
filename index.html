@@ -1166,6 +1166,55 @@ function lessonBlock(di) {
   box.append(out);
   return box;
 }
+/* Shadowing text written for this day's pronunciation focus, read aloud sentence by sentence.
+   Stored in lessons/p<week>-d<day> so the same text comes back. */
+const pronLessonId = di => `p${di.week}-d${di.d}`;
+function pronPrompt2(di) {
+  return `Write a short shadowing exercise in ${C().english} for a Persian-speaking adult at CEFR ${level()}, course week ${di.week}.
+Pronunciation focus this week: ${di.plan ? di.plan.p : "natural rhythm"}. Topic: ${di.plan ? di.plan.s : "everyday life"}.
+Write 8 short, natural, connected sentences (a mini story or dialogue, 4 to 9 words each) that contain many examples of the focus sounds, using simple words at the learner's level.
+Reply with only JSON: {"title": short ${C().english} title, "focus_fa": 2 short Persian sentences on what to listen for and how to make the focus sounds, "sentences": [{"sv": sentence, "fa": Persian translation, "tip_fa": very short Persian note on the focus sound in this sentence, or empty}]}`;
+}
+function pronBlock(di) {
+  const id = pronLessonId(di), saved = S.lessons[id];
+  const L = transient.lessons[id] || (transient.lessons[id] = { busy: false, error: "" });
+  const box = el("div", { class: "plain" });
+  const btn = el("button", { class: saved ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : saved ? "متن تازه" : "ساختن متن سایه‌خوانی", disabled: L.busy || !S.sample });
+  btn.onclick = async () => {
+    if (saved && !confirm("متن فعلی با متن تازه جایگزین شود؟")) return;
+    L.busy = true; L.error = ""; render();
+    try {
+      const r = await aiJson(pronPrompt2(di), { cache: false });
+      const sentences = (r.sentences || []).filter(x => x && x.sv).slice(0, 12).map(x => ({ sv: str(x.sv), fa: str(x.fa), tip_fa: str(x.tip_fa) }));
+      if (!sentences.length) throw { code: "invalid_json" };
+      const doc = { kind: "pron", week: di.week, part: di.d, level: level(), title: str(r.title), focus_fa: str(r.focus_fa), sentences, created: Date.now() };
+      try { await col("lessons").doc(id).set(doc); } catch (e) { toast("متن ذخیره نشد."); }
+      S.lessons[id] = doc;
+    } catch (e) { L.error = aiErrorText(e); }
+    L.busy = false; if (current === "plan") render();
+  };
+  box.append(el("p", { class: "small", text: "روش کار: هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ و سرعت تکرار کن. «جمله‌به‌جمله» را روشن کن تا بعد از هر جمله وقت تکرار داشته باشی. در پایان، کل متن را یک بار با صدای اصلی هم‌زمان بخوان." }), el("div", { class: "row" }, btn));
+  if (L.error) box.append(el("p", { class: "note", text: L.error }));
+  if (!saved || !(saved.sentences || []).length) return box;
+  if (saved.focus_fa) box.append(el("p", { class: "note info", text: saved.focus_fa }));
+  const text = saved.sentences.map(x => x.sv).join("\n");
+  RA.load("pron-" + id + "-" + (saved.created || 0), text);
+  const textEl = el("div", { class: "readtext", lang: "sv", style: "white-space:normal" });
+  // One saved sentence may hold several spoken pieces ("Hej! Vad heter du?"), so walk RA.sents alongside.
+  let k = 0;
+  saved.sentences.forEach(x => {
+    const n = splitSentences(x.sv + "\n").length, line = el("div", { style: "margin-bottom:10px" });
+    for (let j = 0; j < n && k < RA.sents.length; j++, k++) { const t = RA.sents[k]; if (/\p{L}/u.test(t)) line.append(svText(t.trim(), { class: "sent", "data-i": String(k) }), " "); }
+    if (x.fa) line.append(el("div", { class: "small muted", dir: "rtl", lang: "fa", style: "font-family:var(--f-ui);text-align:right" }, x.fa + (x.tip_fa ? " · " + x.tip_fa : "")));
+    textEl.append(line);
+  });
+  RA.textEl = textEl;
+  RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
+  box.append(saved.title ? el("h3", { class: "sv", lang: "sv", text: saved.title }) : null, RA.ui, textEl,
+    el("p", { class: "small muted", text: "اگر خواستی، صدای خودت را با ضبط‌کننده گوشی ضبط کن و با صدای اصلی مقایسه کن. برای تمرین بیشتر، خبرهای ساده و صوتی 8 Sidor هم خوب است." }), linkList([LINKS.sidor]));
+  RA.paint();
+  return box;
+}
 function fillLesson(out, text) {
   out.hidden = false;
   const lines = text.split("\n").map(x => x.replace(/\*\*/g, "").trim()).filter(Boolean);
@@ -1214,7 +1263,7 @@ function buildSteps(di, withSetup) {
       actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#practice", () => { transient.practiceTab = "drill"; }) })] },
     { id: "pron", title: "تلفظ و سایه‌خوانی", minutes: 20, auto: false, logMinutes: true,
       why: w.plan ? `تمرکز این هفته: ${w.plan.p}.` : "سایه‌خوانی.",
-      body: () => [el("p", { class: "small", text: "یک خبر کوتاه صوتی از 8 Sidor انتخاب کن. هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ تکرار کن. دو دقیقه از صدای خودت ضبط کن و با صدای اصلی مقایسه کن." }), linkList([LINKS.sidor])] },
+      body: () => [pronBlock(di)] },
     { id: "talk", title: first ? "اولین مکالمه در ChatGPT" : "مکالمه", minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
       why: w.plan ? `موضوع پیشنهادی: ${w.plan.s}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.` : "مکالمه آزاد.",
       body: () => [el("p", { class: "small", text: first ? "۱. دستورالعمل را کپی کن و در یک Project در ChatGPT بگذار. ۲. حدود ۱۵ دقیقه صحبت کن. ۳. بگو «گزارش» و متن گزارش را کپی کن. ۴. آن را در بخش گفت‌وگو بچسبان و ذخیره کن. این اولین مکالمه، نقطه شروع پایش خطاهای توست." : "مکالمه صوتی در ChatGPT، یا نقش‌آفرینی متنی همین‌جا با Claude." })],

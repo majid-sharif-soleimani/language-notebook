@@ -53,7 +53,7 @@ The app decides what to do now; the learner just follows it, one step at a time,
 - **Study days 1-6 of each week:** card review (20 min), grammar lesson (40), targeted drill (25), pronunciation and shadowing (20), conversation (50), reading on odd days or writing on even days (30), listening (40), plus new words when fewer than 10 unseen cards remain.
 - **Day 7:** weekly test in reading, writing, speaking and listening, then the weekly scores.
 - Steps done inside the app tick themselves (a review, drill, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
-- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts.
+- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. The pronunciation step has its own shadowing text, written by Claude for the week's sound focus: eight short sentences with Persian translation and sound tips, read aloud sentence by sentence with the same player as reading texts. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts.
 - Completion is stored per day under `course-<lang>/days/<YYYY-MM-DD>`.
 
 ### Summary (`#home`)
@@ -192,6 +192,8 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/readings/<id>` | collection | `date`, `title`, `text`, `text_fa`, `glossary[]` (`sv`, `fa`), `questions[]` (`q`, `options[]`, `correct`, `explain_fa`), `level`, `week`, `reads`, `lastScore`, `lastRead` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
 | `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
+| `course-<lang>/lessons/w<week>-d<part>` | collection | grammar lesson: `week`, `part`, `level`, `text`, `created` |
+| `course-<lang>/lessons/p<week>-d<day>` | collection | shadowing text: `kind` (`pron`), `week`, `part`, `level`, `title`, `focus_fa`, `sentences[]` (`sv`, `fa`, `tip_fa`), `created` |
 | `course-<lang>/drills/current` | collection | the drill in progress: `items[]`, `answers[]`, `results[]` (or null until checked), `t0`, `updated`; emptied when a new drill is requested |
 
 Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
