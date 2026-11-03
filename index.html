@@ -130,6 +130,9 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .say{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:36px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);color:var(--accent);border:1px solid var(--line)}
 .say svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .say.sm{min-height:32px;min-width:32px;padding:2px 6px}
+.say.in{min-height:24px;min-width:24px;padding:0 3px;margin-inline:2px 4px;vertical-align:middle;border-color:transparent;background:transparent;opacity:.65}
+.say.in:hover,.say.in:focus-visible{opacity:1;background:var(--accent-soft)}
+.say.in svg{width:16px;height:16px}
 .say.playing{background:var(--accent-soft);border-color:var(--accent)}
 .sayrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;direction:ltr}
 .toggles{display:flex;gap:14px;flex-wrap:wrap}
@@ -853,19 +856,20 @@ function lookupPrompt(word, sentence) {
   return `A Persian-speaking learner of ${C().english} (CEFR ${level()}) pointed at one word in a sentence. Explain that word as it is used in this sentence.
 Word: ${word}
 Sentence: ${sentence}
-Reply with only JSON: {"fa": short Persian meaning in this context (1 to 6 words), "pos_fa": part of speech in Persian (one or two words), "ipa": IPA of the word exactly as written (${ipaRule}), "pron_fa": ${pronFaSpec()}, "lemma": dictionary form${C().code === "sv" ? " (nouns with en/ett, verbs as infinitive without att, adjectives in base form)" : ""}, "lemma_fa": Persian meaning of the dictionary form, "lemma_ipa": IPA of the dictionary form including any article (${ipaRule}), "lemma_pron_fa": the same Persian-letter guide for the dictionary form, "note_fa": one very short Persian note on this word form (for example definite plural or past tense), or an empty string}`;
+Reply with only compact JSON, no spaces or explanations: {"fa": short Persian meaning in this context (1 to 6 words), "pos_fa": part of speech in Persian (one or two words), "ipa": IPA of the word exactly as written (${ipaRule}), "pron_fa": ${pronFaSpec()}, "lemma": dictionary form${C().code === "sv" ? " (nouns with en/ett, verbs as infinitive without att, adjectives in base form)" : ""}, "lemma_fa": Persian meaning of the dictionary form, "lemma_ipa": IPA of the dictionary form including any article (${ipaRule}), "lemma_pron_fa": the same Persian-letter guide for the dictionary form, "note_fa": one very short Persian note on this word form (for example definite plural or past tense), or an empty string}`;
 }
-const lookMem = new Map(), lookPending = new Map();
+const lookMem = new Map(), lookPending = new Map(), lookByWord = new Map();
+function rememberLookup(k, d) { lookMem.set(k, d); if (d && d.word && d.fa) lookByWord.set(norm(d.word), d); }
 async function lookupWord(word, sentence) {
   const k = lookKey(word, sentence);
   if (lookMem.has(k)) return lookMem.get(k);
   if (lookPending.has(k)) return lookPending.get(k);
   const p = (async () => {
-    if (!S.loaded.lookups) try { const snap = await col("lookups").doc(k).get(); if (snap.exists) { const d = snap.data(); if (d && d.fa) { lookMem.set(k, d); return d; } } } catch {}
+    if (!S.loaded.lookups) try { const snap = await col("lookups").doc(k).get(); if (snap.exists) { const d = snap.data(); if (d && d.fa) { rememberLookup(k, d); return d; } } } catch {}
     const r = await aiJson(lookupPrompt(word, sentence), { modelTier: "quick", cache: false });
     if (!r || !str(r.fa)) throw { code: "invalid_json" };
     const d = { word, sentence, fa: str(r.fa), pos_fa: str(r.pos_fa), ipa: str(r.ipa), pron_fa: str(r.pron_fa), lemma: str(r.lemma), lemma_fa: str(r.lemma_fa), lemma_ipa: str(r.lemma_ipa), lemma_pron_fa: str(r.lemma_pron_fa), note_fa: str(r.note_fa), created: Date.now() };
-    lookMem.set(k, d);
+    rememberLookup(k, d);
     storeLookup(k, d);
     return d;
   })();
@@ -875,7 +879,9 @@ async function lookupWord(word, sentence) {
 /* Prefetch: after a view is drawn, the meanings of its pointable words are looked up in the background,
    25 at a time in one quick call each, so hovering shows them at once. Results go to lookMem and the lookups collection. */
 const lookKey = (word, sentence) => "lk-" + fnv(C().code + "|" + norm(word) + "|" + norm(sentence));
-let pfLookTimer = 0, pfLookBusy = false, lookWrites = Promise.resolve();
+let pfLookTimer = 0, pfLookBusy = false, pfLookCtl = null, pfLookAborted = false, lookWrites = Promise.resolve();
+/* A hovered word goes first: the background batch is stopped and started again a little later. */
+function pausePrefetch() { if (pfLookBusy && pfLookCtl) { pfLookAborted = true; pfLookCtl.abort(); } clearTimeout(pfLookTimer); }
 function storeLookup(k, d) { lookWrites = lookWrites.then(() => col("lookups").doc(k).set(d)).catch(() => {}); }
 function schedulePrefetchLookups() { clearTimeout(pfLookTimer); pfLookTimer = setTimeout(prefetchLookups, 1200); }
 async function prefetchLookups() {
@@ -884,28 +890,29 @@ async function prefetchLookups() {
   for (const w of document.querySelectorAll("#view .tw .w")) {
     const holder = w.closest(".tw"); if (!holder) continue;
     const word = w.textContent, sentence = sentenceAround(holder.dataset.full || holder.textContent, Number(w.dataset.o) || 0);
-    const k = lookKey(word, sentence);
-    if (seen.has(k) || lookMem.has(k) || lookPending.has(k)) continue;
-    seen.add(k);
+    const k = lookKey(word, sentence), wk = norm(word);
+    if (seen.has(wk) || lookMem.has(k) || lookByWord.has(wk) || lookPending.has(k)) continue;
+    seen.add(wk);
     const c = findCard(word); if (c && c.back && c.ipa) continue;
     todo.push({ k, word, sentence });
-    if (todo.length >= 100) break;
+    if (todo.length >= 120) break;
   }
   if (!todo.length) return;
   pfLookBusy = true;
   try {
     for (let i = 0; i < todo.length; i += 25) {
-      const part = todo.slice(i, i + 25).filter(x => !lookMem.has(x.k));
+      const part = todo.slice(i, i + 25).filter(x => !lookByWord.has(norm(x.word)));
       if (!part.length) continue;
-      let r; try { r = await aiJson(batchLookupPrompt(part), { modelTier: "quick", cache: false }); } catch { break; }
+      pfLookCtl = new AbortController();
+      let r; try { r = await aiJson(batchLookupPrompt(part), { modelTier: "quick", cache: false, signal: pfLookCtl.signal }); } catch { if (pfLookAborted) { pfLookAborted = false; schedulePrefetchLookups(); } break; }
       const list = (r && r.items) || [];
       part.forEach((x, j) => {
         const it = list.find(y => y && Number(y.i) === j); if (!it || !str(it.fa) || lookMem.has(x.k)) return;
         const d = { word: x.word, sentence: x.sentence, fa: str(it.fa), pos_fa: str(it.pos_fa), ipa: str(it.ipa), pron_fa: str(it.pron_fa), lemma: str(it.lemma), lemma_fa: str(it.lemma_fa), lemma_ipa: str(it.lemma_ipa), lemma_pron_fa: str(it.lemma_pron_fa), note_fa: str(it.note_fa), created: Date.now() };
-        lookMem.set(x.k, d); storeLookup(x.k, d);
+        rememberLookup(x.k, d); storeLookup(x.k, d);
       });
     }
-  } finally { pfLookBusy = false; }
+  } finally { pfLookBusy = false; pfLookCtl = null; }
 }
 function batchLookupPrompt(items) {
   const ipaRule = C().code === "sv" ? "standard Central Swedish (rikssvenska), primary stress ˈ, length ː, no slashes" : "General British, stress marks, no slashes";
@@ -980,8 +987,11 @@ function openWord(w, pinned) {
   if (card && card.back && card.ipa) return show({ card, data: { fa: card.back, ipa: card.ipa, pron_fa: card.pronFa || "", lemma: card.front } });
   const cardData = card ? { fa: card.back, lemma: card.front } : null;
   if (!S.sample) return show({ card, data: cardData, error: cardData ? "" : "دسترسی به Claude در این نما فعال نیست؛ معنی پیدا نمی‌شود." });
+  const k = lookKey(word, sentence), near = lookMem.get(k) || lookByWord.get(norm(word));
+  if (near) return show({ data: near, card: card || findCard(near.lemma, word) });
+  pausePrefetch();
   show({ card, data: cardData, loading: true });
-  lookupWord(word, sentence).then(d => show({ data: d, card: card || findCard(d.lemma, word) }), e => show({ card, data: cardData, error: aiErrorText(e) }));
+  lookupWord(word, sentence).then(d => { show({ data: d, card: card || findCard(d.lemma, word) }); schedulePrefetchLookups(); }, e => { show({ card, data: cardData, error: aiErrorText(e) }); schedulePrefetchLookups(); });
 }
 document.addEventListener("click", e => {
   const t = e.target instanceof Element ? e.target : null; if (!t) return;
@@ -1795,6 +1805,13 @@ RA.paint = function () {
 window.addEventListener("hashchange", () => { if (RA.state !== "idle") RA.stop(true); });
 window.addEventListener("pagehide", () => RA.stop(true));
 
+/* Small speaker after a sentence: plays only that sentence, with the player's speed and highlight. */
+function sentPlayBtn(k) {
+  const b = el("button", { type: "button", class: "say in", "aria-label": "شنیدن همین جمله", title: "شنیدن همین جمله" });
+  b.innerHTML = SPEAKER_SVG;
+  b.onclick = e => { e.stopPropagation(); e.preventDefault(); RA.playFrom(k, true); };
+  return b;
+}
 function openReading(d) {
   transient.reading = { ...d, picks: (d.questions || []).map(() => null), t0: Date.now(), saved: false };
   render(); window.scrollTo(0, 0);
@@ -1826,7 +1843,7 @@ function readingView() {
     return box;
   }
   RA.load(r.id || r, r.text);
-  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? svText(t, { class: "sent", "data-i": String(k) }) : t));
+  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), sentPlayBtn(k), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
   RA.textEl = textEl;
   RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
   box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "فهرست متن‌ها", onclick: () => { RA.stop(); transient.reading = null; render(); window.scrollTo(0, 0); } })),
@@ -2050,7 +2067,7 @@ route();
     if (!snap.exists && !snap.metadata.fromCache) { try { await courseRef().set({ lang: "sv", level: "A1", startDate: C().defaultStart, created: Date.now() }); } catch {} return; }
     S.course = snap.data() || null; rerenderIfQuiet();
   }, () => {});
-  col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) lookMem.set(d.id, x); } S.loaded.lookups = true; }, () => {});
+  col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) rememberLookup(d.id, x); } S.loaded.lookups = true; }, () => {});
   col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
   col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
