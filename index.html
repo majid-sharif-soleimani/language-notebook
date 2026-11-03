@@ -280,6 +280,7 @@ const COURSES = {
 const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
 const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", log:"ثبت زمان" };
 const CHATGPT_PROMPT = `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
+در شروع هر گفت‌وگو پیامی می‌فرستم که می‌گوید تا امروز چه واژه‌ها و گرامری یاد گرفته‌ام و موضوع امروز چیست. مکالمه را در همان محدوده نگه دار.
 در طول مکالمه فقط سوئدی ساده صحبت کن، جمله‌هایت کوتاه باشد و در هر نوبت یک سؤال بپرس.
 وسط مکالمه مرا اصلاح نکن، مگر اینکه منظورم اصلاً قابل فهم نباشد.
 اگر کلمه‌ای را نفهمیدم و پرسیدم، با سوئدی ساده‌تر توضیح بده، نه با فارسی.
@@ -1266,7 +1267,7 @@ function buildSteps(di, withSetup) {
       body: () => [pronBlock(di)] },
     { id: "talk", title: first ? "اولین مکالمه در ChatGPT" : "مکالمه", minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
       why: w.plan ? `موضوع پیشنهادی: ${w.plan.s}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.` : "مکالمه آزاد.",
-      body: () => [el("p", { class: "small", text: first ? "۱. دستورالعمل را کپی کن و در یک Project در ChatGPT بگذار. ۲. حدود ۱۵ دقیقه صحبت کن. ۳. بگو «گزارش» و متن گزارش را کپی کن. ۴. آن را در بخش گفت‌وگو بچسبان و ذخیره کن. این اولین مکالمه، نقطه شروع پایش خطاهای توست." : "مکالمه صوتی در ChatGPT، یا نقش‌آفرینی متنی همین‌جا با Claude." })],
+      body: () => [el("p", { class: "small", text: first ? "۱. یک بار «دستورالعمل ثابت» را کپی کن و در دستورالعمل یک Project در ChatGPT بگذار. ۲. هر روز «پیام شروع امروز» را در گفت‌وگوی تازه بفرست. ۳. حدود ۱۵ دقیقه صحبت کن. ۴. بگو «گزارش»، متن گزارش را کپی کن و در بخش گفت‌وگو بچسبان و ذخیره کن." : "هر روز «پیام شروع امروز» را در گفت‌وگوی تازه ChatGPT بفرست، صحبت کن و در پایان گزارش را وارد کن. یا نقش‌آفرینی متنی همین‌جا با Claude." }), di.rel === "future" ? null : sessionPromptBlock(di)],
       actions: () => [el("button", { class: "primary", text: "وارد کردن گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), el("button", { text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), copyPromptButton()] },
     d % 2 ? { id: "reading", title: "خواندن", minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] }
           : { id: "writing", title: "نوشتن", minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#practice", () => { transient.practiceTab = "writing"; }) })] },
@@ -1283,7 +1284,39 @@ function buildSteps(di, withSetup) {
   return steps;
 }
 function copyPromptButton() {
-  return el("button", { text: "کپی دستورالعمل ChatGPT", onclick: async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
+  return el("button", { text: "کپی دستورالعمل ثابت", onclick: async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
+}
+/* First message of a ChatGPT session for one course day: what has been learned so far, so the partner stays inside it. */
+function lessonExamples(di) {
+  const L = S.lessons[lessonId(di)]; if (!L || !L.text) return [];
+  return L.text.split("\n").map(x => x.replace(/\*\*/g, "").trim()).map(x => x.replace(/^([\d۰-۹]+[.)]|[-•*])\s*/, "").split(/\s+[—–-]\s+/)[0]).filter(x => /^[A-ZÅÄÖ][^\u0600-\u06FF]{3,}[.!?]$/.test(x)).slice(0, 6);
+}
+function sessionPrompt(di) {
+  const p = di.plan, topic = lessonTopic(di), ex = lessonExamples(di);
+  const words = S.cards.filter(c => (c.reps || 0) > 0).map(c => c.front.replace(/\s*\([^)]*\)/g, "")).slice(0, 150);
+  const errs = activeErrors().slice(0, 3).map(e => catLabel(e.cat) + ((e.examples || [])[0] ? ` (مثلاً من گفتم «${e.examples[0].mine}» به جای «${e.examples[0].correct}»)` : ""));
+  const lines = [
+    `جلسه امروز: هفته ${di.week}، روز ${di.d} دوره هشت‌هفته‌ای سوئدی من. سطح من ${level()} است.`,
+    p ? `موضوع مکالمه امروز: ${p.s}.` : "",
+    p ? `گرامر این هفته: ${p.g}.` : "",
+    topic ? `درس گرامر امروز: ${topic}.` : "",
+    ex.length ? `جمله‌های نمونه درس امروز: ${ex.join(" / ")}` : "",
+    words.length ? `واژه‌هایی که تا امروز یاد گرفته‌ام: ${words.join(", ")}. تا می‌توانی فقط از همین واژه‌ها و واژه‌های خیلی ساده و پرکاربرد استفاده کن. اگر واژه تازه‌ای لازم شد، حداکثر ۳ واژه تازه در کل جلسه.` : "هنوز واژه زیادی بلد نیستم؛ فقط از ساده‌ترین واژه‌ها استفاده کن.",
+    errs.length ? `خطاهای تکراری من: ${errs.join("؛ ")}. سؤال‌هایی بپرس که مجبور شوم همین ساختارها را به کار ببرم.` : "",
+    "روال جلسه، حدود ۱۵ دقیقه:",
+    `۱. دو سه سؤال گرم‌کردن درباره ${p ? p.s : "زندگی روزمره"}.`,
+    `۲. سؤال‌هایی که جوابشان مجبورم کند گرامر امروز را به کار ببرم${topic ? ` (${topic})` : ""}. مثلاً اگر موضوع ترتیب V2 است، بخواه جمله را با Idag یا Nu شروع کنم.`,
+    "۳. یک نقش‌آفرینی کوتاه در یک موقعیت واقعی مربوط به موضوع امروز.",
+    "در هر نوبت فقط یک سؤال کوتاه بپرس. اگر جوابم خیلی کوتاه بود، سؤال بعدی را طوری بپرس که یک جمله کامل بگویم.",
+    "قانون‌های دستورالعمل ثابت (اصلاح نکردن وسط مکالمه و گزارش پایان جلسه با گفتن «گزارش») سر جایش است. حالا با اولین سؤال شروع کن."
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+function sessionPromptBlock(di) {
+  const text = sessionPrompt(di);
+  const pre = el("pre", { class: "prompt", text });
+  const b = el("button", { class: "primary", text: "کپی پیام شروع امروز", onclick: async () => { try { await navigator.clipboard.writeText(text); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } } });
+  return el("div", { class: "plain" }, el("p", { class: "small", text: "این پیام را در یک گفت‌وگوی تازه، داخل همان Project سوئدی ChatGPT، اول بفرست و بعد حالت صوتی را روشن کن. این پیام به ChatGPT می‌گوید تا امروز چه یاد گرفته‌ای، تا مکالمه در همان محدوده بماند." }), el("div", { class: "row" }, b), el("details", { "data-k": "sessPrompt" }, el("summary", { class: "small", text: "دیدن متن پیام" }), pre));
 }
 function stepDone(st, di) { return (st.doneFn && st.doneFn()) || manualOn(di, st.id) || (st.auto && st.detect && st.detect()); }
 /* Completion of a day counts only its own steps, not the one-time setup or the optional fresh-words step. */
@@ -1817,6 +1850,8 @@ function importView() {
   const copy = el("button", { text: "کپی دستورالعمل" });
   copy.onclick = async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } };
   const pre = el("pre", { class: "prompt", text: CHATGPT_PROMPT });
+  const tn = todayN();
+  if (tn >= 1 && tn <= totalDays()) out.push(el("section", { class: "block" }, el("h2", { text: "پیام شروع جلسه امروز" }), sessionPromptBlock(dayInfo(tn))));
   out.push(el("section", { class: "block" }, el("details", { "data-k": "prompt" }, el("summary", { text: "دستورالعمل ثابت برای ChatGPT" }),
     el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: "این را یک بار در دستورالعمل Project سوئدی در ChatGPT بگذار. در پایان هر مکالمه بگو «گزارش»." }), pre, el("div", { class: "row" }, copy)))));
   const a = transient.analysis || (transient.analysis = { text: "", minutes: "50", result: null });
