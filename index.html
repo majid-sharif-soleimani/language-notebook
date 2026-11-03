@@ -813,6 +813,18 @@ function svText(text, attrs = {}, tag = "span") {
   if (last < s.length) n.append(s.slice(last));
   return n;
 }
+/* Mixed Persian text (lessons): each run of Latin-script words becomes pointable Swedish, the rest stays plain. */
+const LAT_RUN = /[A-Za-zÅÄÖåäöÉéÜü][A-Za-zÅÄÖåäöÉéÜü0-9\s,.'’!?:;-]*[A-Za-zÅÄÖåäöÉéÜü0-9.!?]|[A-Za-zÅÄÖåäöÉéÜü]/g;
+function mixedText(text) {
+  const t = String(text || ""), out = []; let last = 0;
+  for (const m of t.matchAll(LAT_RUN)) {
+    if (m.index > last) out.push(t.slice(last, m.index));
+    out.push(svText(m[0], { class: "sv", dir: "ltr" }, "bdi"));
+    last = m.index + m[0].length;
+  }
+  if (last < t.length) out.push(t.slice(last));
+  return out;
+}
 function sentenceAround(full, o) {
   let a = o; while (a > 0 && !/[.!?\n]/.test(full[a - 1])) a--;
   let b = o; while (b < full.length && !/[.!?\n]/.test(full[b])) b++;
@@ -1148,8 +1160,8 @@ function fillLesson(out, text) {
   const lines = text.split("\n").map(x => x.replace(/\*\*/g, "").trim()).filter(Boolean);
   let hideFrom = lines.findIndex(x => x.startsWith("پاسخ‌ها"));
   const shown = hideFrom >= 0 ? lines.slice(0, hideFrom) : lines;
-  const nodes = shown.map(x => { const m = x.match(/^(موضوع امروز|توضیح|الگو|مثال‌ها|اشتباه رایج|خودآزمایی):\s*(.*)$/); return m ? el("p", null, el("b", { text: m[1] + ": " }), m[2]) : el("p", { text: x }); });
-  if (hideFrom >= 0) nodes.push(el("details", null, el("summary", { text: "پاسخ‌ها" }), ...lines.slice(hideFrom + 1).map(x => el("p", { text: x.replace(/^پاسخ‌ها:\s*/, "") }))));
+  const nodes = shown.map(x => { const m = x.match(/^(موضوع امروز|توضیح|الگو|مثال‌ها|اشتباه رایج|خودآزمایی):\s*(.*)$/); return m ? el("p", null, el("b", { text: m[1] + ": " }), ...mixedText(m[2])) : el("p", null, ...mixedText(x)); });
+  if (hideFrom >= 0) nodes.push(el("details", null, el("summary", { text: "پاسخ‌ها" }), ...lines.slice(hideFrom + 1).map(x => el("p", null, ...mixedText(x.replace(/^پاسخ‌ها:\s*/, ""))))));
   out.replaceChildren(...nodes);
 }
 

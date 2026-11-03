@@ -53,7 +53,7 @@ The app decides what to do now; the learner just follows it, one step at a time,
 - **Study days 1-6 of each week:** card review (20 min), grammar lesson (40), targeted drill (25), pronunciation and shadowing (20), conversation (50), reading on odd days or writing on even days (30), listening (40), plus new words when fewer than 10 unseen cards remain.
 - **Day 7:** weekly test in reading, writing, speaking and listening, then the weekly scores.
 - Steps done inside the app tick themselves (a review, drill, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
-- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers.
+- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts.
 - Completion is stored per day under `course-<lang>/days/<YYYY-MM-DD>`.
 
 ### Summary (`#home`)
