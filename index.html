@@ -1249,7 +1249,7 @@ function pronBlock(di) {
     } catch (e) { L.error = aiErrorText(e); }
     L.busy = false; if (current === "plan") render();
   };
-  box.append(el("p", { class: "small", text: "روش کار: هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ و سرعت تکرار کن. «جمله‌به‌جمله» را روشن کن تا بعد از هر جمله وقت تکرار داشته باشی. در پایان، کل متن را یک بار با صدای اصلی هم‌زمان بخوان." }), el("div", { class: "row" }, btn));
+  box.append(el("p", { class: "small", text: "روش کار: هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ و سرعت تکرار کن. برای هر جمله از بلندگوی کنارش استفاده کن و بعد از شنیدن، خودت تکرار کن. در پایان، کل متن را یک بار با صدای اصلی هم‌زمان بخوان." }), el("div", { class: "row" }, btn));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
   if (!saved || !(saved.sentences || []).length) return box;
   if (saved.focus_fa) box.append(el("p", { class: "note info", text: saved.focus_fa }));
@@ -1786,19 +1786,11 @@ RA.paint = function () {
   if (this.textEl) this.textEl.querySelectorAll(".sent").forEach(n => n.classList.toggle("speaking", this.state !== "idle" && Number(n.dataset.i) === this.i));
   if (!this.ui) return;
   const playing = this.state === "playing", paused = this.state === "paused";
-  const n = this.sents.filter(x => /\p{L}/u.test(x)).length;
-  const main = el("button", { class: "primary", text: playing ? "⏸ مکث" : paused ? "▶ ادامه" : this.i > 0 ? "▶ پخش از همین جمله" : "▶ گوش دادن به متن" });
-  main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(this.i);
-  const step = d => { let k = this.i + d; while (k > 0 && k < this.sents.length - 1 && !/\p{L}/u.test(this.sents[k])) k += d; if (this.state === "idle") { this.i = Math.max(0, Math.min(k, this.sents.length - 1)); this.paint(); } else this.playFrom(k); };
-  const ctl = el("div", { class: "ctl" }, main,
-    el("button", { text: "→ جمله قبلی", disabled: this.i === 0, onclick: () => step(-1) }),
-    el("button", { text: "↻ تکرار جمله", onclick: () => this.playFrom(this.i, true) }),
-    el("button", { text: "جمله بعدی ←", disabled: this.i >= this.sents.length - 1, onclick: () => step(1) }),
-    el("button", { class: "ghost", text: "■ توقف", disabled: this.state === "idle" && this.i === 0, onclick: () => this.stop() }));
+  const main = el("button", { class: "primary", text: playing ? "⏸ مکث" : paused ? "▶ ادامه" : "▶ گوش دادن به متن" });
+  main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(0);
   const rate = el("select", { "aria-label": "سرعت پخش" }, ...[[0.6, "خیلی آهسته"], [0.75, "آهسته"], [0.9, "کمی آهسته"], [1, "عادی"]].map(([r, t]) => el("option", { value: String(r), text: "سرعت: " + t, selected: r === this.rate })));
   rate.onchange = () => { this.rate = Number(rate.value); if (this.audio) this.audio.playbackRate = this.rate; else if (playing) this.playFrom(this.i); };
-  const one = el("label", null, el("input", { type: "checkbox", checked: this.oneByOne, onchange: e => { this.oneByOne = e.target.checked; } }), "جمله‌به‌جمله (بعد از هر جمله مکث برای تکرار)");
-  const kids = [ctl, el("div", { class: "ctl" }, rate, el("span", { class: "small muted", text: n ? `جمله ${faNum(Math.min(this.sents.slice(0, this.i + 1).filter(x => /\p{L}/u.test(x)).length || 1, n))} از ${faNum(n)}` : "" })), el("div", { class: "toggles" }, one)];
+  const kids = [el("div", { class: "ctl" }, main, rate)];
   if (!Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
   this.ui.replaceChildren(...kids);
 };
