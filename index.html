@@ -1783,14 +1783,17 @@ RA.say = async function (t, my) {
   });
 };
 RA.paint = function () {
-  if (this.textEl) this.textEl.querySelectorAll(".sent").forEach(n => n.classList.toggle("speaking", this.state !== "idle" && Number(n.dataset.i) === this.i));
+  if (this.textEl) this.textEl.querySelectorAll(".sent").forEach(n => n.classList.toggle("speaking", (this.state !== "idle" || this.i > 0) && Number(n.dataset.i) === this.i));
   if (!this.ui) return;
   const playing = this.state === "playing", paused = this.state === "paused";
-  const main = el("button", { class: "primary", text: playing ? "⏸ مکث" : paused ? "▶ ادامه" : "▶ گوش دادن به متن" });
-  main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(0);
+  // After a single sentence was replayed, the whole text continues from that sentence.
+  const fromHere = !playing && !paused && this.i > 0;
+  const main = el("button", { class: "primary", text: playing ? "⏸ مکث" : paused ? "▶ ادامه" : fromHere ? "▶ گوش دادن از همین جمله" : "▶ گوش دادن به متن" });
+  main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(this.i);
+  const restart = fromHere ? el("button", { class: "ghost", text: "از اول", onclick: () => this.playFrom(0) }) : null;
   const rate = el("select", { "aria-label": "سرعت پخش" }, ...[[0.6, "خیلی آهسته"], [0.75, "آهسته"], [0.9, "کمی آهسته"], [1, "عادی"]].map(([r, t]) => el("option", { value: String(r), text: "سرعت: " + t, selected: r === this.rate })));
   rate.onchange = () => { this.rate = Number(rate.value); if (this.audio) this.audio.playbackRate = this.rate; else if (playing) this.playFrom(this.i); };
-  const kids = [el("div", { class: "ctl" }, main, rate)];
+  const kids = [el("div", { class: "ctl" }, main, restart, rate)];
   if (!Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
   this.ui.replaceChildren(...kids);
 };
