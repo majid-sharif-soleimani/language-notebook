@@ -60,7 +60,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(8,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -215,6 +215,7 @@ pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radiu
   <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین هدفمند</a>
   <a href="#reading" data-tab="reading"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/><path d="M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg>تمرین خواندن</a>
   <a href="#writing" data-tab="writing"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین نوشتن</a>
+  <a href="#verbs" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg>صرف فعل</a>
   <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
   <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>پیشرفت</a>
 </div></nav>
@@ -557,7 +558,7 @@ function sayBtn(text, opts = {}) {
 }
 
 /* ---------- State ---------- */
-const S = { db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
+const S = { verbs: {}, db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
 const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"];
 const catLabel = k => (C().categories.find(c => c[0] === k) || [k, k])[1];
 const base = () => "data/users/" + S.uid;
@@ -1084,7 +1085,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, home: renderHome, cards: renderCards, drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, progress: renderProgress };
+const VIEWS = { plan: renderPlan, home: renderHome, cards: renderCards, verbs: renderVerbs, drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, progress: renderProgress };
 let current = "home";
 const transient = { planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
 
@@ -1114,7 +1115,7 @@ function render() {
 }
 let renderPending = false;
 function rerenderIfQuiet() {
-  const quietView = current === "plan" || current === "home" || current === "progress" || (current === "cards" && !transient.cardSession) || (current === "reading" && !transient.reading);
+  const quietView = current === "plan" || current === "home" || current === "progress" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "reading" && !transient.reading);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -1676,6 +1677,93 @@ function genCardsBlock() {
     aiMissingNote(), el("label", { for: "genTopic" }, "موضوع", topic), el("div", { class: "row" }, btn), res)));
 }
 
+/* ---------- Verb conjugation ----------
+   Every card is checked once (verbs/<cardId>: {verb:false} or {verb:true, inf, fa}); a verb's table is written by Claude
+   the first time it is opened and kept in the same document. New verb cards appear here by themselves. */
+let verbScanTimer = 0, verbScanBusy = false, verbWrites = Promise.resolve();
+function saveVerb(id, data) { verbWrites = verbWrites.then(() => col("verbs").doc(id).set(clean(data))).catch(() => {}); return verbWrites; }
+function scheduleVerbScan() { clearTimeout(verbScanTimer); verbScanTimer = setTimeout(scanVerbs, 3000); }
+async function scanVerbs() {
+  if (verbScanBusy || !S.sample || !S.loaded.verbs || C().code !== "sv") return;
+  const todo = S.cards.filter(c => c.id && !S.verbs[c.id]).slice(0, 80);
+  if (!todo.length) return;
+  verbScanBusy = true;
+  try {
+    for (let i = 0; i < todo.length; i += 40) {
+      const part = todo.slice(i, i + 40);
+      let r; try { r = await aiJson(`For each Swedish vocabulary entry below, say whether the entry itself is a verb (a single verb, a verb in some form, or a particle verb like "tycka om"). Phrases that are full sentences, nouns, adjectives and other words are not verbs.
+Reply with only JSON: {"items":[{"i": index, "verb": true or false, "inf": for verbs, the infinitive without att (e.g. "vara"), "fa": for verbs, the Persian meaning of the infinitive}]}
+${part.map((c, k) => `${k}: ${c.front} = ${c.back}`).join("\n")}`, { modelTier: "quick", cache: false }); } catch { break; }
+      const list = (r && r.items) || [];
+      for (let k = 0; k < part.length; k++) {
+        const it = list.find(x => x && Number(x.i) === k); if (!it) continue;
+        const data = it.verb && str(it.inf) ? { verb: true, inf: str(it.inf).replace(/^att\s+/i, ""), fa: str(it.fa) || part[k].back, card: part[k].front, created: Date.now() } : { verb: false, card: part[k].front, created: Date.now() };
+        S.verbs[part[k].id] = data; await saveVerb(part[k].id, data);
+      }
+      if (current === "verbs") render();
+    }
+  } finally { verbScanBusy = false; }
+}
+const VERB_FORMS = [["infinitiv", "مصدر"], ["imperativ", "امر"], ["presens", "حال"], ["preteritum", "گذشته ساده"], ["supinum", "صفت مفعولی (supinum)"], ["perfekt", "ماضی نقلی (حال کامل)"], ["pluskvamperfekt", "ماضی بعید"], ["futurum", "آینده"]];
+function verbTablePrompt(inf) {
+  return `Conjugate the Swedish verb "${inf}" for a Persian-speaking learner at CEFR ${level()}.
+Reply with only JSON: {"group": verb group 1-4 or "irregular", "note_fa": one short Persian note on how this verb forms its tenses, "forms": [${VERB_FORMS.map(f => `{"key": "${f[0]}", "form": the form (infinitiv with att, perfekt with har, pluskvamperfekt with hade, futurum with ska and with kommer att, separated by " / "), "example": a short simple example sentence using this form, "example_fa": Persian translation}`).join(", ")}]}`;
+}
+const verbBusy = new Set();
+async function buildVerbTable(id) {
+  const v = S.verbs[id]; if (!v || !v.verb || verbBusy.has(id)) return;
+  verbBusy.add(id); render();
+  try {
+    const r = await aiJson(verbTablePrompt(v.inf), { cache: false });
+    const forms = (r.forms || []).filter(x => x && x.key && x.form).map(x => ({ key: str(x.key), form: str(x.form), example: str(x.example), example_fa: str(x.example_fa) }));
+    if (!forms.length) throw { code: "invalid_json" };
+    const data = { ...v, table: { group: str(String(r.group || "")), note_fa: str(r.note_fa), forms }, updated: Date.now() };
+    S.verbs[id] = data; await saveVerb(id, data);
+  } catch (e) { toast(aiErrorText(e)); }
+  verbBusy.delete(id); if (current === "verbs") render();
+}
+function verbList() {
+  const seen = new Map();
+  for (const [id, v] of Object.entries(S.verbs)) if (v && v.verb && v.inf && S.cards.some(c => c.id === id)) { const k = norm(v.inf); const cur = seen.get(k); if (!cur || (v.table && !cur[1].table)) seen.set(k, [id, v]); }
+  return [...seen.values()].sort((a, b) => a[1].inf.localeCompare(b[1].inf, "sv"));
+}
+function renderVerbs() {
+  const out = [], list = verbList(), open = transient.verbOpen && S.verbs[transient.verbOpen] ? transient.verbOpen : null;
+  if (open) {
+    const v = S.verbs[open], t = v.table;
+    const box = el("section", { class: "block" },
+      el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:8px" }, sv(v.inf, "h2"), sayBtn(v.inf, { small: true }), el("span", { class: "muted", text: v.fa || "" })), el("button", { class: "ghost", text: "فهرست فعل‌ها", onclick: () => { transient.verbOpen = null; render(); window.scrollTo(0, 0); } })));
+    if (!t) {
+      if (!verbBusy.has(open)) setTimeout(() => buildVerbTable(open), 0);
+      box.append(el("p", { class: "muted", text: S.sample ? "Claude در حال ساختن جدول صرف این فعل…" : "دسترسی به Claude در این نما فعال نیست." }));
+    } else {
+      box.append(el("p", { class: "small muted", text: [t.group ? "گروه " + t.group : "", t.note_fa].filter(Boolean).join(" · ") }));
+      const rows = el("div", { class: "list" });
+      VERB_FORMS.forEach(([key, label]) => {
+        const f = t.forms.find(x => x.key === key); if (!f) return;
+        rows.append(el("div", { class: "q" },
+          el("div", { class: "row", style: "justify-content:space-between" }, el("b", { text: label }), el("span", { class: "row", style: "gap:6px;direction:ltr" }, sayBtn(f.form.split(" / ")[0], { small: true }), svText(f.form, { class: "sv" }, "b"))),
+          f.example ? el("div", { class: "row", style: "gap:6px;direction:ltr;flex-wrap:nowrap" }, sayBtn(f.example, { small: true }), svText(f.example, { class: "sv" })) : null,
+          f.example_fa ? el("div", { class: "small muted", text: f.example_fa }) : null));
+      });
+      box.append(rows, el("div", { class: "row" }, el("button", { class: "ghost", text: "ساختن دوباره جدول", disabled: verbBusy.has(open) || !S.sample, onclick: () => { if (confirm("جدول این فعل دوباره ساخته شود؟")) { S.verbs[open] = { ...v, table: null }; buildVerbTable(open); } } })));
+    }
+    out.push(box);
+    return out;
+  }
+  const head = el("section", { class: "block" }, el("h2", { text: "صرف فعل" }),
+    el("p", { class: "small muted", text: "هر فعلی که به کارت‌هایت اضافه کنی، خودکار این‌جا می‌آید. روی هر فعل بزن تا همه زمان‌هایش را با مثال ببینی." }));
+  const pending = S.cards.filter(c => !S.verbs[c.id]).length;
+  if (pending && S.sample) head.append(el("p", { class: "small muted", text: `در حال بررسی ${faNum(pending)} کارت برای پیدا کردن فعل‌ها…` }));
+  if (!S.sample && !list.length) head.append(aiMissingNote());
+  out.push(head);
+  if (!list.length) { out.push(el("div", { class: "empty", text: pending ? "چند لحظه صبر کن…" : "هنوز فعلی در کارت‌هایت نیست." })); return out; }
+  out.push(el("section", { class: "block" }, el("div", { class: "list" }, ...list.map(([id, v]) => el("div", { class: "li open", role: "button", tabindex: "0", onclick: () => { transient.verbOpen = id; render(); window.scrollTo(0, 0); }, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); transient.verbOpen = id; render(); } } },
+    el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, sayBtn(v.inf, { small: true }), el("div", null, sv(v.inf, "b"), el("div", { class: "small muted", text: v.fa || "" }))),
+    el("span", { class: "small muted", style: "flex:none", text: v.table ? "جدول آماده" : "" }))))));
+  return out;
+}
+
 /* Practice */
 function seg(options, value, onPick) {
   return el("div", { class: "seg", role: "group" }, ...options.map(([k, l]) => el("button", { "aria-pressed": String(k === value), onclick: () => onPick(k) }, l)));
@@ -2058,7 +2146,7 @@ function settingsBlock() {
   btn.onclick = async () => { const done = busyButton(btn, "…"); try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, startDate: sd.value || C().defaultStart, updated: Date.now() })); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); } done(); };
   const exp = el("button", { text: "خروجی JSON" }); const expMsg = el("div");
   exp.onclick = async () => {
-    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores, readings: S.readings };
+    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores, readings: S.readings, verbs: Object.entries(S.verbs).map(([id, v]) => ({ id, ...v })) };
     const json = JSON.stringify(data, null, 2);
     const dl = await claude.use("downloads").catch(() => null);
     if (dl) { try { await dl.save({ filename: `language-notebook-${C().code}-${new Date().toISOString().slice(0, 10)}.json`, data: json }); toast("فایل آماده شد"); return; } catch (e) { if (e && e.code === "declined") return; } }
@@ -2096,7 +2184,8 @@ route();
   }, () => {});
   col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) rememberLookup(d.id, x); } S.loaded.lookups = true; }, () => {});
   col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
-  col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
+  col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); scheduleVerbScan(); rerenderIfQuiet(); }, () => {});
+  col("verbs").onSnapshot(q => { S.verbs = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.verbs = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("drills").doc("current").get().then(snap => {
     const x = snap.exists ? snap.data() : null;

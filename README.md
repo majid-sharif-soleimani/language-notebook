@@ -70,6 +70,10 @@ The app decides what to do now; the learner just follows it, one step at a time,
 - Topic-based card generation with Claude (12 words per topic, with en/ett and example sentences), with a checklist before anything is saved.
 - Searchable card list with due dates.
 
+### Verb conjugation (`#verbs`)
+- Every card is checked once in the background (40 entries per quick Claude call); verbs appear on this page automatically, so a verb added to the cards shows up here by itself.
+- Opening a verb shows its group, a short note and eight forms, each with an example sentence and Persian translation: infinitive (att), imperative, present, preterite, supine, perfect (har), past perfect (hade) and future (ska / kommer att). The table is written by Claude the first time the verb is opened and stored; it can be rebuilt.
+
 ### Practice: three pages in the bottom bar (`#drill`, `#reading`, `#writing`)
 The old `#practice` link opens the last practice page used.
 - **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Every gap comes with the Persian meaning of the missing word, so only one answer fits. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy. Swedish words in exercises, hints, corrections, error examples and writing phrases show their meaning on hover and can be added to the cards. The current drill, with the answers typed so far and its results, is saved and comes back until the learner asks for a new one.
@@ -195,6 +199,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
 | `course-<lang>/lessons/w<week>-d<part>` | collection | grammar lesson: `week`, `part`, `level`, `text`, `created` |
 | `course-<lang>/lessons/p<week>-d<day>` | collection | shadowing text: `kind` (`pron`), `week`, `part`, `level`, `title`, `focus_fa`, `sentences[]` (`sv`, `fa`, `tip_fa`), `created` |
+| `course-<lang>/verbs/<cardId>` | collection | `verb` (bool), `card`, `inf`, `fa`, `created`; once opened `table` (`group`, `note_fa`, `forms[]` with `key`, `form`, `example`, `example_fa`), `updated` |
 | `course-<lang>/drills/current` | collection | the drill in progress: `items[]`, `answers[]`, `results[]` (or null until checked), `t0`, `updated`; emptied when a new drill is requested |
 
 Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
