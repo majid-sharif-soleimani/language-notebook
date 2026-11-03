@@ -216,7 +216,7 @@ The analysis prompt only looks at the learner's own sentences and is told not to
 
 ### ChatGPT standing instruction
 
-The app includes this instruction (in Persian) for a ChatGPT project used for voice conversation. In short: speak simple Swedish, ask one question per turn, never correct mid-conversation, and when the learner says «گزارش», return a report with the date, topic, duration, the learner's sentences exactly as heard, an error table, unknown words, strengths and focus points, and a CEFR estimate.
+The app includes this instruction (in Persian) for a ChatGPT project used for voice conversation. In short: speak only simple Swedish, even when the learner switches to Persian or English (then say the meant sentence in simple Swedish and ask the learner to repeat it), ask one question per turn, never correct mid-conversation, and when the learner says «گزارش», return a report with the date, topic, duration, the learner's sentences exactly as heard, an error table, unknown words, strengths and focus points, and a CEFR estimate.
 
 Each day the app also builds a **session start message** to send first in a new ChatGPT chat: the course week and day, today's topic, this week's grammar, today's lesson topic and example sentences, the words reviewed so far (the partner should stay within them and add at most three new ones), the learner's top recurring errors, and a 15-minute plan (warm-up, questions that force today's grammar, a short role-play). It is shown in the conversation step and on the Conversation page.
 
