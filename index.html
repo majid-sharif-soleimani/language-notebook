@@ -957,7 +957,7 @@ function fillWordPop(st) {
   if (d && d.ipa) kids.push(el("div", { class: "ipa", lang: "sv-fonipa", text: "/" + d.ipa.replace(/^\/|\/$/g, "") + "/" }));
   if (d && d.pron_fa) kids.push(el("div", { class: "small muted", text: "تلفظ تقریبی: " + d.pron_fa }));
   if (d && d.fa) kids.push(el("div", { class: "wfa", text: d.fa }));
-  if (d && d.lemma && cardKey(d.lemma) !== cardKey(st.word)) kids.push(el("div", { class: "small" }, "شکل پایه: ", el("b", { class: "sv", lang: "sv", text: d.lemma }), d.lemma_fa ? " · " + d.lemma_fa : ""));
+  if (d && d.lemma && !st.phrase && cardKey(d.lemma) !== cardKey(st.word)) kids.push(el("div", { class: "small" }, "شکل پایه: ", el("b", { class: "sv", lang: "sv", text: d.lemma }), d.lemma_fa ? " · " + d.lemma_fa : ""));
   if (d && d.note_fa) kids.push(el("div", { class: "small muted", text: d.note_fa }));
   if (st.loading) kids.push(el("div", { class: "small muted", text: "در حال پیدا کردن معنی…" }));
   if (st.error) kids.push(el("div", { class: "note", text: st.error }));
@@ -967,10 +967,10 @@ function fillWordPop(st) {
       const b = el("button", { class: "primary", text: "افزودن به واژه‌هایی که نمی‌دانم" });
       b.onclick = async () => {
         const done = busyButton(b, "در حال افزودن…");
-        const front = d.lemma || st.word;
-        if (findCard(front, st.word)) { toast("این واژه در کارت‌هایت هست."); return hideWordPop(); }
-        const pron = d.lemma_ipa ? { ipa: d.lemma_ipa, pron_fa: d.lemma_pron_fa } : cardKey(front) === cardKey(st.word) && d.ipa ? { ipa: d.ipa, pron_fa: d.pron_fa } : null;
-        try { await addCard(front, d.lemma_fa || d.fa, st.sentence, "lookup", pron); toast(`«${front}» به کارت‌ها اضافه شد`); hideWordPop(); }
+        const front = st.phrase ? st.word : d.lemma || st.word;
+        if (st.phrase ? findCard(front) : findCard(front, st.word)) { toast("این واژه در کارت‌هایت هست."); return hideWordPop(); }
+        const pron = st.phrase ? (d.ipa ? { ipa: d.ipa, pron_fa: d.pron_fa } : null) : d.lemma_ipa ? { ipa: d.lemma_ipa, pron_fa: d.lemma_pron_fa } : cardKey(front) === cardKey(st.word) && d.ipa ? { ipa: d.ipa, pron_fa: d.pron_fa } : null;
+        try { await addCard(front, st.phrase ? d.fa : d.lemma_fa || d.fa, st.sentence, "lookup", pron); toast(`«${front}» به کارت‌ها اضافه شد`); hideWordPop(); }
         catch (e) { done(); toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "افزوده نشد؛ دوباره امتحان کن."); }
       };
       kids.push(b);
@@ -998,23 +998,25 @@ function openSelection() {
   openLookup(anchor, text, sentence, true);
   return true;
 }
-document.addEventListener("mouseup", () => setTimeout(openSelection, 10));
-document.addEventListener("touchend", () => setTimeout(openSelection, 300));
+document.addEventListener("mouseup", e => { if (!(e.target instanceof Element && e.target.closest(".wpop"))) setTimeout(openSelection, 10); });
+document.addEventListener("touchend", e => { if (!(e.target instanceof Element && e.target.closest(".wpop"))) setTimeout(openSelection, 300); });
 function openLookup(w, word, sentence, pinned) {
   if (WP.anchor && WP.anchor !== w) WP.anchor.classList.remove("on");
   WP.anchor = w; WP.pinned = pinned; w.classList.add("on");
   const my = ++WP.seq;
   const p = wordPopEl(); p.classList.toggle("hover", !pinned); p.hidden = false;
-  const show = st => { if (my !== WP.seq) return; fillWordPop({ word, sentence, ...st }); placeWordPop(); };
+  const phrase = /\s/.test(word.trim());
+  const show = st => { if (my !== WP.seq) return; fillWordPop({ word, sentence, phrase, ...st }); placeWordPop(); };
+  const byLemma = l => phrase ? null : findCard(l, word);
   const card = findCard(word);
   if (card && card.back && card.ipa) return show({ card, data: { fa: card.back, ipa: card.ipa, pron_fa: card.pronFa || "", lemma: card.front } });
   const cardData = card ? { fa: card.back, lemma: card.front } : null;
   if (!S.sample) return show({ card, data: cardData, error: cardData ? "" : "دسترسی به Claude در این نما فعال نیست؛ معنی پیدا نمی‌شود." });
   const k = lookKey(word, sentence), near = lookMem.get(k) || lookByWord.get(norm(word));
-  if (near) return show({ data: near, card: card || findCard(near.lemma, word) });
+  if (near) return show({ data: near, card: card || byLemma(near.lemma) });
   pausePrefetch();
   show({ card, data: cardData, loading: true });
-  lookupWord(word, sentence).then(d => { show({ data: d, card: card || findCard(d.lemma, word) }); schedulePrefetchLookups(); }, e => { show({ card, data: cardData, error: aiErrorText(e) }); schedulePrefetchLookups(); });
+  lookupWord(word, sentence).then(d => { show({ data: d, card: card || byLemma(d.lemma) }); schedulePrefetchLookups(); }, e => { show({ card, data: cardData, error: aiErrorText(e) }); schedulePrefetchLookups(); });
 }
 document.addEventListener("click", e => {
   const t = e.target instanceof Element ? e.target : null; if (!t) return;
