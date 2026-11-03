@@ -1204,8 +1204,9 @@ function pronBlock(di) {
   // One saved sentence may hold several spoken pieces ("Hej! Vad heter du?"), so walk RA.sents alongside.
   let k = 0;
   saved.sentences.forEach(x => {
-    const n = splitSentences(x.sv + "\n").length, line = el("div", { style: "margin-bottom:10px" });
-    for (let j = 0; j < n && k < RA.sents.length; j++, k++) { const t = RA.sents[k]; if (/\p{L}/u.test(t)) line.append(svText(t.trim(), { class: "sent", "data-i": String(k) }), " "); }
+    const n = splitSentences(x.sv + "\n").length, line = el("div", { style: "margin-bottom:10px" }), head = el("div", { style: "display:flex;gap:8px;align-items:center;direction:ltr" }, sayBtn(x.sv, { small: true })), sv1 = el("span");
+    head.append(sv1); line.append(head);
+    for (let j = 0; j < n && k < RA.sents.length; j++, k++) { const t = RA.sents[k]; if (/\p{L}/u.test(t)) sv1.append(svText(t.trim(), { class: "sent", "data-i": String(k) }), " "); }
     if (x.fa) line.append(el("div", { class: "small muted", dir: "rtl", lang: "fa", style: "font-family:var(--f-ui);text-align:right" }, x.fa + (x.tip_fa ? " · " + x.tip_fa : "")));
     textEl.append(line);
   });
