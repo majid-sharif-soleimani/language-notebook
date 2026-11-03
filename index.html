@@ -803,7 +803,7 @@ async function aiJson(prompt, opts = {}) { if (!S.sample) throw { code: "not_gra
 function busyButton(btn, label) { const old = btn.textContent; btn.disabled = true; btn.textContent = label; return () => { btn.disabled = false; btn.textContent = old; }; }
 function aiMissingNote() { return S.sample ? null : el("p", { class: "note", text: "دسترسی به Claude در این نما فعال نیست؛ بخش‌های هوش مصنوعی غیرفعال‌اند." }); }
 function errPair(ex) {
-  return el("div", { class: "pair" }, el("span", { class: "sv mine", lang: "sv", text: ex.mine }), el("span", { class: "sv fix", lang: "sv", text: ex.correct }), ex.note ? el("span", { class: "small muted", text: ex.note }) : null);
+  return el("div", { class: "pair" }, svText(ex.mine, { class: "sv mine" }), svText(ex.correct, { class: "sv fix" }), ex.note ? el("span", { class: "small muted", text: ex.note }) : null);
 }
 
 /* ---------- Word lookup: hover a word for meaning and phonetics, click (or tap) to add it to the cards ---------- */
@@ -1542,10 +1542,10 @@ function drillView() {
   const list = el("div");
   d.items.forEach((it, i) => {
     const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
-    const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr", text: `${faNum(i + 1)}. ${it.instruction_fa || ""}` }), el("span", { class: "pill active", text: catLabel(it.cat) })),
-      el("div", { class: it.kind === "translate" ? "" : "sv", lang: it.kind === "translate" ? "fa" : "sv", text: it.prompt }), input);
-    if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: "راهنما" }), it.hint_fa));
-    if (d.results) { const r = d.results[i]; q.append(el("div", { class: "res" }, el("span", { class: r.ok ? "ok" : "no", text: r.ok ? "درست" : "نادرست" }), r.ok ? null : el("span", null, " · ", sv(r.correct || it.answer)), r.feedback_fa ? el("div", { class: "small muted", text: r.feedback_fa }) : null)); }
+    const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr" }, `${faNum(i + 1)}. `, ...mixedText(it.instruction_fa || "")), el("span", { class: "pill active", text: catLabel(it.cat) })),
+      it.kind === "translate" ? el("div", { lang: "fa" }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"), input);
+    if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: "راهنما" }), ...mixedText(it.hint_fa)));
+    if (d.results) { const r = d.results[i]; q.append(el("div", { class: "res" }, el("span", { class: r.ok ? "ok" : "no", text: r.ok ? "درست" : "نادرست" }), r.ok ? null : el("span", null, " · ", svText(r.correct || it.answer, { class: "sv" })), r.feedback_fa ? el("div", { class: "small muted" }, ...mixedText(r.feedback_fa)) : null)); }
     list.append(q);
   });
   box.append(list);
@@ -1733,7 +1733,7 @@ function writingView() {
   const box = el("section", { class: "block" }, el("h2", { text: "نوشتن" }));
   const w = weekInfo();
   const taskBox = el("div", { class: "plain" });
-  if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: `حدود ${faNum(wv.task.length || 80)} کلمه` }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: "عبارت‌های مفید: " }), sv((wv.task.useful || []).join(" · "))) : null);
+  if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: `حدود ${faNum(wv.task.length || 80)} کلمه` }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: "عبارت‌های مفید: " }), svText((wv.task.useful || []).join(" · "), { class: "sv" })) : null);
   else taskBox.append(el("p", { class: "muted", text: w.plan ? `پیشنهاد این هفته: درباره «${w.plan.s}» بنویس. یا از Claude یک موضوع دقیق بخواه.` : "موضوع دلخواهت را بنویس." }));
   const tBtn = el("button", { text: wv.task ? "موضوع دیگر" : "گرفتن موضوع از Claude", disabled: !S.sample });
   tBtn.onclick = async () => { const done = busyButton(tBtn, "…"); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); render(); } catch (e) { done(); toast(aiErrorText(e)); } };
