@@ -764,13 +764,13 @@ function practicePrompt(focus) {
 Target the learner's real recurring errors (spread the 8 items across them, more for the first ones):
 ${errs || "- v2: verb-second word order"}
 Mix kinds: "fill" (one gap marked ___ in the prompt), "transform" (rewrite the sentence following the instruction), "translate" (Persian sentence to ${C().english}).
-Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous.
-Reply with only JSON: {"items":[{"cat": category key from the list above, "kind": "fill"|"transform"|"translate", "instruction_fa": short Persian instruction, "prompt": the sentence or gap text, "answer": the best answer (for fill: only the missing word(s)), "alt": [other fully correct answers], "hint_fa": short Persian hint}]}`;
+Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous. For "fill" items, give the Persian meaning of the missing word(s) in "gap_fa", so that exactly one answer fits; do not put the meaning inside the prompt.
+Reply with only JSON: {"items":[{"cat": category key from the list above, "kind": "fill"|"transform"|"translate", "instruction_fa": short Persian instruction, "prompt": the sentence or gap text, "answer": the best answer (for fill: only the missing word(s)), "alt": [other fully correct answers], "gap_fa": for fill only, the Persian meaning of the missing word(s), "hint_fa": short Persian hint}]}`;
 }
 function gradePrompt(items) {
-  return `Grade a Persian-speaking ${C().english} learner's answers (CEFR ${level()}). Accept any answer that is fully correct ${C().english}, even if it differs from the reference. Ignore capitalisation and final punctuation.
+  return `Grade a Persian-speaking ${C().english} learner's answers (CEFR ${level()}). Accept any answer that is fully correct ${C().english}, even if it differs from the reference. For a fill item, the answer must fit the gap's given Persian meaning when there is one; when there is none, accept any word that makes a correct, natural sentence. Ignore capitalisation and final punctuation.
 Reply with only JSON: {"results":[{"i": number, "ok": boolean, "feedback_fa": one short Persian sentence (why wrong, or empty if ok), "correct": the corrected version of the learner's answer}]}
-${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt: ${x.prompt} | reference: ${x.answer} | learner: ${x.given}`).join("\n")}`;
+${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt: ${x.prompt}${x.gap_fa ? " | gap meaning: " + x.gap_fa : ""} | reference: ${x.answer} | learner: ${x.given}`).join("\n")}`;
 }
 function readingPrompt(words) {
   const w = weekInfo();
@@ -1543,7 +1543,8 @@ function drillView() {
   d.items.forEach((it, i) => {
     const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
     const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr" }, `${faNum(i + 1)}. `, ...mixedText(it.instruction_fa || "")), el("span", { class: "pill active", text: catLabel(it.cat) })),
-      it.kind === "translate" ? el("div", { lang: "fa" }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"), input);
+      it.kind === "translate" ? el("div", { lang: "fa" }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"),
+      it.kind === "fill" && it.gap_fa ? el("div", { class: "small" }, el("b", { text: "معنی جای خالی: " }), it.gap_fa) : null, input);
     if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: "راهنما" }), ...mixedText(it.hint_fa)));
     if (d.results) { const r = d.results[i]; q.append(el("div", { class: "res" }, el("span", { class: r.ok ? "ok" : "no", text: r.ok ? "درست" : "نادرست" }), r.ok ? null : el("span", null, " · ", svText(r.correct || it.answer, { class: "sv" })), r.feedback_fa ? el("div", { class: "small muted" }, ...mixedText(r.feedback_fa)) : null)); }
     list.append(q);
