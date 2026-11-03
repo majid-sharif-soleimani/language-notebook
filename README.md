@@ -155,6 +155,10 @@ Cards use a simplified SM-2 schedule:
 
 A card counts as *established* when its interval reaches 21 days.
 
+When no card is due, the learner can still start an extra review of the 20 cards coming up soonest. In an extra review only *Again* changes a card's schedule; the other grades leave it as it was, so reviewing early never pushes a card further out. The page also says when the next card becomes due.
+
+In the daily steps bar, steps still to do are drawn in the strong accent colour and finished steps in a faint green, so the eye goes to what is left.
+
 ### Weekly scores
 
 At the end of each week, after the weekly test, the learner scores each skill from 1 to 5 in half steps. 3 means "at the target for this week".

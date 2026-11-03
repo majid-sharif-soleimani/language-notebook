@@ -62,8 +62,9 @@ nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);bor
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
 nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 .steps-bar{display:flex;gap:4px}
-.steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--line)}
-.steps-bar button.done{background:var(--good)}
+.steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
+.steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.step-done .step-title,.step-done>p{color:var(--muted)}
 .steps-bar button.cur{outline:2px solid var(--accent);outline-offset:2px}
 .step-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .step-title{font-size:21px;font-weight:800}
@@ -568,6 +569,15 @@ const STATUS_FA = { active: "فعال", improving: "در حال رفع", resolve
 function errScore(e) { const age = (Date.now() - (e.lastSeen || 0)) / DAY; return (e.count || 0) * Math.exp(-age / 10); }
 function activeErrors() { return [...S.errors.values()].filter(e => errStatus(e) !== "resolved").sort((a, b) => errScore(b) - errScore(a)); }
 function dueCards() { const now = Date.now(); return S.cards.filter(c => (c.due || 0) <= now); }
+/* Extra review when nothing is due: the cards coming up soonest. Grading them does not move their schedule, except «دوباره». */
+function extraCards() { return S.cards.slice().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 20); }
+function nextDueText() { const n = S.cards.reduce((m, c) => Math.min(m, c.due || 0), Infinity); return isFinite(n) ? `کارت بعدی ${fmtDate(n)} ساعت ${new Date(n).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })} آماده می‌شود.` : ""; }
+function reviewButton(after) {
+  const due = dueCards();
+  if (due.length) return el("button", { class: "primary", text: `شروع مرور ${faNum(Math.min(due.length, 40))} کارت`, onclick: () => after(() => startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40))) });
+  if (!S.cards.length) return null;
+  return el("button", { class: "primary", text: "مرور دوباره ۲۰ کارت", onclick: () => after(() => startCardSession(extraCards(), true)) });
+}
 function weekMinutes() {
   const w = weekInfo(); const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00").getTime() + (w.week - 1) * 7 * DAY;
   return S.sessions.filter(s => s.date >= start && s.date < start + 7 * DAY).reduce((a, s) => a + (Number(s.minutes) || 0), 0);
@@ -685,8 +695,8 @@ ${part.map((c, k) => `${k}: ${c.example}`).join("\n")}`, { modelTier: "quick", c
   if (onDone) onDone(n);
   return n;
 }
-function startCardSession(queue) {
-  transient.cardSession = { queue, i: 0, shown: false, done: 0, t0: Date.now(), spoken: "" };
+function startCardSession(queue, extra) {
+  transient.cardSession = { queue, i: 0, shown: false, done: 0, t0: Date.now(), spoken: "", extra: !!extra };
   Cloud.prefetch(queue);
   ensurePron(queue, n => { if (n && current === "cards") render(); });
   ensureExampleFa(queue, n => { if (n && current === "cards") render(); });
@@ -1159,8 +1169,9 @@ function buildSteps(di, withSetup) {
   }
   steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didOn(di, "cards") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.",
-    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: "کارت‌های آن روز همان روز معلوم می‌شوند." })] : [el("p", { text: `الان ${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })],
-    actions: () => di.rel === "future" ? [] : [el("button", { class: "primary", text: "شروع مرور", disabled: !dueCards().length, onclick: () => goTo("#cards", () => { startCardSession(dueCards().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); }) })] });
+    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: "کارت‌های آن روز همان روز معلوم می‌شوند." })] : (dueCards().length || !S.cards.length ? [el("p", { text: `الان ${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })]
+      : [el("p", { text: "الان کارتی سررسید نیست. " + nextDueText() }), el("p", { class: "small muted", text: "با «مرور دوباره» می‌توانی کارت‌های نزدیک را باز هم مرور کنی. این مرور زمان‌بندی را عوض نمی‌کند، مگر «دوباره» بزنی." })]),
+    actions: () => di.rel === "future" ? [] : [reviewButton(f => goTo("#cards", f))].filter(Boolean) });
   if (d === 7) {
     steps.push(
       { id: "test-read", title: "آزمون خواندن", minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#practice", () => { transient.practiceTab = "reading"; transient.reading = null; }) })] },
@@ -1293,7 +1304,7 @@ function renderPlan() {
   const prog = el("section", { class: "block" },
     el("div", { class: "step-meta" }, el("h3", { text: "مرحله‌های این روز" }), el("span", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` })),
     el("div", { class: "steps-bar", role: "group", "aria-label": "مرحله‌ها" }, ...steps.map((x, k) => el("button", { class: (doneFlags[k] ? "done " : "") + (k === i ? "cur" : ""), "aria-label": `${faNum(k + 1)}. ${x.title}${doneFlags[k] ? " (انجام شد)" : ""}`, title: x.title, onclick: () => { transient.planIdx = k; render(); } }))));
-  const card = el("section", { class: "block" },
+  const card = el("section", { class: "block" + (isDone ? " step-done" : "") },
     el("div", { class: "step-meta" }, el("span", { class: "small muted", text: `مرحله ${faNum(i + 1)} از ${faNum(steps.length)} · حدود ${faNum(step.minutes)} دقیقه` }), el("span", { class: "pill " + (isDone ? "resolved" : "improving"), text: isDone ? "انجام شد" : "مانده" })),
     el("div", { class: "step-title", text: step.title }),
     step.why ? el("p", { text: step.why }) : null,
@@ -1379,7 +1390,7 @@ function renderCards() {
     if (sess.shown) {
       const labels = [["دوباره", "۱۰ دقیقه"], ["سخت", ""], ["خوب", ""], ["آسان", ""]];
       out.push(el("div", { class: "grade" }, ...labels.map((l, g) => el("button", { class: g === 2 ? "primary" : "", onclick: async () => {
-        try { await gradeCard(card, g); } catch { toast("ذخیره نشد."); }
+        if (!sess.extra || g === 0) { try { await gradeCard(card, g); } catch { toast("ذخیره نشد."); } }
         if (g === 0) sess.queue.push(card);
         sess.done++; sess.i++; sess.shown = false; render();
       } }, l[0], l[1] ? el("small", { text: l[1] }) : null))));
@@ -1394,9 +1405,8 @@ function renderCards() {
     el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: "آماده مرور" })),
       el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: "همه کارت‌ها" })),
       el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: "تثبیت‌شده" }))));
-  const start = el("button", { class: "primary", text: due.length ? `شروع مرور ${faNum(Math.min(due.length, 40))} کارت` : "کارتی برای مرور نیست", disabled: !due.length });
-  start.onclick = () => { startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40)); render(); };
-  head.append(el("div", { class: "row" }, start), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` }));
+  const start = reviewButton(f => { f(); render(); });
+  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: "کارتی سررسید نیست. " + nextDueText() + " «مرور دوباره» زمان‌بندی را عوض نمی‌کند، مگر «دوباره» بزنی." }), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` })].filter(Boolean));
   out.push(head);
   if ((!S.cards.length || starterBusy) && C().starter.length) {
     const b = starterButton(m => `افزودن ${faNum(m)} واژه پایه A1`);
