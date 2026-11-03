@@ -71,7 +71,7 @@ The app decides what to do now; the learner just follows it, one step at a time,
 - Searchable card list with due dates.
 
 ### Practice (`#practice`)
-- **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy.
+- **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy. The current drill, with the answers typed so far and its results, is saved and comes back until the learner asks for a new one.
 - **Reading:** a 120-170 word levelled text that reuses words the learner is still learning, with a glossary (one tap to add to cards) and four comprehension questions. Every generated text is saved to a list of earlier texts (newest first, with date, level, times read and last score) so it can be opened and read again; answering its questions again logs a new reading session.
 - **Listening to the text:** the text is read aloud sentence by sentence, with the current sentence highlighted: play/pause, stop, previous, repeat and next sentence, four speeds, and a sentence-by-sentence mode that pauses after each sentence for shadowing. Audio is made only when you press play (Swedish cloud voice through Speko when connected, otherwise the device's Swedish voice). Nothing is generated in advance and reading audio is never stored; cloud audio is kept in memory only for the current visit.
 - **Writing:** a writing task for the week's grammar (or a free topic), then correction, a fully corrected version, and error analysis that is saved like any other session.
@@ -192,6 +192,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/readings/<id>` | collection | `date`, `title`, `text`, `text_fa`, `glossary[]` (`sv`, `fa`), `questions[]` (`q`, `options[]`, `correct`, `explain_fa`), `level`, `week`, `reads`, `lastScore`, `lastRead` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
 | `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
+| `course-<lang>/drills/current` | collection | the drill in progress: `items[]`, `answers[]`, `results[]` (or null until checked), `t0`, `updated`; emptied when a new drill is requested |
 
 Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
 

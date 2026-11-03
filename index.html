@@ -100,7 +100,10 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .links a{font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
-nav.tabs a[aria-current="page"]{color:var(--accent)}
+nav.tabs a{position:relative;border-radius:10px}
+nav.tabs a[aria-current="page"]{color:var(--accent);font-weight:800;background:var(--accent-soft)}
+nav.tabs a[aria-current="page"]::before{content:"";position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;white-space:nowrap}
 .pill.active{background:var(--lingon-soft);color:var(--lingon)}
 .pill.improving{background:var(--warn-soft);color:var(--warn)}
@@ -712,6 +715,14 @@ async function gradeCard(card, g) {
   }
   await col("cards").doc(card.id).update({ interval, ease, reps, lapses, due, last: Date.now() });
 }
+/* The current drill is kept in drills/current (items, answers, results), so it survives leaving the page or a reload.
+   Writes go one after another through a small queue. */
+let drillChain = Promise.resolve();
+function saveDrill(d) {
+  const data = d ? clean({ items: d.items, answers: d.answers, results: d.results || null, t0: d.t0, updated: Date.now() }) : null;
+  drillChain = drillChain.then(() => col("drills").doc("current").set(data || { items: [], updated: Date.now() })).catch(() => {});
+  return drillChain;
+}
 async function recordPractice(results) {
   const by = {};
   for (const r of results) (by[r.cat] = by[r.cat] || []).push(r.ok);
@@ -1200,7 +1211,7 @@ function buildSteps(di, withSetup) {
       body: () => [lessonBlock(di), el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }), linkList([LINKS.hej, LINKS.lexin])] },
     { id: "drill", title: "تمرین هدفمند", minutes: 25, auto: true, detect: () => didOn(di, "practice"),
       why: activeErrors().length ? "روی خطاهایی که بیشتر تکرار می‌کنی: " + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join("، ") + "." : "روی گرامر این هفته، چون هنوز خطایی ثبت نشده.",
-      actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#practice", () => { transient.practiceTab = "drill"; transient.drill = null; }) })] },
+      actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#practice", () => { transient.practiceTab = "drill"; }) })] },
     { id: "pron", title: "تلفظ و سایه‌خوانی", minutes: 20, auto: false, logMinutes: true,
       why: w.plan ? `تمرکز این هفته: ${w.plan.p}.` : "سایه‌خوانی.",
       body: () => [el("p", { class: "small", text: "یک خبر کوتاه صوتی از 8 Sidor انتخاب کن. هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ تکرار کن. دو دقیقه از صدای خودت ضبط کن و با صدای اصلی مقایسه کن." }), linkList([LINKS.sidor])] },
@@ -1521,16 +1532,16 @@ function drillView() {
       const done = busyButton(btn, "Claude در حال ساخت تمرین…");
       try { const r = await aiJson(practicePrompt(act.slice(0, 4)), { cache: false }); const items = (r.items || []).filter(x => x && x.prompt && x.answer).slice(0, 10);
         if (!items.length) throw { code: "invalid_json" };
-        transient.drill = { items, answers: items.map(() => ""), results: null, t0: Date.now() }; render();
+        transient.drill = { items, answers: items.map(() => ""), results: null, t0: Date.now() }; saveDrill(transient.drill); render();
       } catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
     };
     box.append(el("div", { class: "row" }, btn), msg);
     return box;
   }
-  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "تمرین هدفمند" }), el("button", { class: "ghost", text: "تمرین جدید", onclick: () => { transient.drill = null; render(); } })));
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "تمرین هدفمند" }), el("button", { class: "ghost", text: "تمرین جدید", onclick: () => { if (!d.results && d.answers.some(a => a.trim()) && !confirm("پاسخ‌های این تمرین هنوز بررسی نشده. تمرین تازه ساخته شود؟")) return; transient.drill = null; saveDrill(null); render(); } })));
   const list = el("div");
   d.items.forEach((it, i) => {
-    const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; } });
+    const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
     const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr", text: `${faNum(i + 1)}. ${it.instruction_fa || ""}` }), el("span", { class: "pill active", text: catLabel(it.cat) })),
       el("div", { class: it.kind === "translate" ? "" : "sv", lang: it.kind === "translate" ? "fa" : "sv", text: it.prompt }), input);
     if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: "راهنما" }), it.hint_fa));
@@ -1549,7 +1560,7 @@ function drillView() {
         try { const g = await aiJson(gradePrompt(unsure), { modelTier: "quick" }); for (const r of (g.results || [])) { const k = Number(r.i); if (results[k]) { results[k].ok = !!r.ok; results[k].feedback_fa = r.feedback_fa || ""; if (r.correct) results[k].correct = r.correct; } } }
         catch (e) { msg.replaceChildren(el("p", { class: "note", text: "بررسی دقیق انجام نشد؛ فقط با پاسخ مرجع مقایسه شد." })); }
       }
-      d.results = results;
+      d.results = results; saveDrill(d);
       const score = Math.round(results.filter(r => r.ok).length / results.length * 100);
       try { await recordPractice(results.filter((r, i) => d.answers[i].trim())); await addSession({ kind: "practice", minutes: Math.max(1, Math.round((Date.now() - d.t0) / 60e3)), score, topic: [...new Set(d.items.map(x => catLabel(x.cat)))].slice(0, 3).join("، ") }); } catch { toast("نتیجه ذخیره نشد."); }
       done(); render(); toast(`امتیاز ${faNum(score)}٪`);
@@ -1911,6 +1922,10 @@ route();
   col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
   col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
+  col("drills").doc("current").get().then(snap => {
+    const x = snap.exists ? snap.data() : null;
+    if (x && (x.items || []).length && !transient.drill) { transient.drill = { items: x.items, answers: x.answers || x.items.map(() => ""), results: x.results || null, t0: x.t0 || Date.now() }; if (current === "practice" && transient.practiceTab === "drill") render(); }
+  }).catch(() => {});
   col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
   col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
   col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {});
