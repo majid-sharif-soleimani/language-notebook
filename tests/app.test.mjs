@@ -182,3 +182,62 @@ test("restoring from the setup page brings a wiped learner back", async () => {
   assert.deepEqual(userData(db), file.docs);
   app.close();
 });
+
+test("setup can start an English course, with its own plan and words", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  const lang = app.doc.querySelector("#suLang"); lang.value = "en"; lang.dispatchEvent(new app.w.Event("change"));
+  await app.click("شروع یادگیری");
+  await until(() => app.text().includes("تکالیف روز"), "plan after setup");
+  assert.equal(db._store.get(ROOT + "/profile").activeCourse, "en");
+  assert.equal(db._store.get(ROOT + "/course-en").lang, "en");
+  assert.equal(db._store.has(ROOT + "/course-sv"), false);
+  assert.match(app.doc.querySelector("#hdrSub").textContent, /انگلیسی/);
+  assert.match(app.text(), /پایه‌ها و معرفی خود/);
+  await app.click("افزودن واژه‌های پایه");
+  await until(() => [...db._store.keys()].filter(k => k.startsWith(ROOT + "/course-en/cards/")).length >= 40, "English starter cards", 8000);
+  assert.ok([...db._store.values()].some(v => v && v.front === "hello"));
+  app.close();
+});
+
+test("a second course can be started from settings, and switching back keeps the first one's data", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  await db.doc(ROOT + "/course-sv/cards/c1").set({ front: "hej", back: "سلام", due: 1 });
+  app.w.location.hash = "#setup";
+  await until(() => app.text().includes("هنوز شروع نشده"), "courses list");
+  await app.click("شروع انگلیسی");
+  const lv = await until(() => app.doc.querySelector("#ncLevel"), "new course form");
+  lv.value = "B1"; lv.dispatchEvent(new app.w.Event("change"));
+  await app.click("شروع دوره انگلیسی");
+  await until(() => app.doc.querySelector("#hdrSub").textContent.includes("انگلیسی"), "English course open");
+  const en = db._store.get(ROOT + "/course-en");
+  assert.equal(en.level, "B1"); assert.equal(en.targetLevel, "B2");
+  assert.equal(db._store.get(ROOT + "/profile").activeCourse, "en");
+  assert.ok(db._store.has(ROOT + "/course-sv/cards/c1"), "Swedish data kept");
+  // No Swedish card shows in the English course.
+  app.w.location.hash = "#cards";
+  await until(() => app.text().includes("مرور فاصله‌دار"), "cards page");
+  assert.equal(app.text().includes("hej"), false);
+  // And back to Swedish.
+  app.w.location.hash = "#setup";
+  await app.click("رفتن به این دوره");
+  await until(() => app.doc.querySelector("#hdrSub").textContent.includes("سوئدی"), "Swedish course open");
+  assert.equal(db._store.get(ROOT + "/profile").activeCourse, "sv");
+  app.w.location.hash = "#cards";
+  await until(() => app.text().includes("۱") && app.text().includes("همه کارت‌ها"), "Swedish cards back");
+  app.close();
+});
+
+test("backup covers both courses", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  await db.doc(ROOT + "/course-en").set({ lang: "en", level: "A2", startDate: "2026-11-05" });
+  await db.doc(ROOT + "/course-en/cards/e1").set({ front: "a flat", back: "آپارتمان" });
+  app.w.location.hash = "#setup";
+  await app.click("ذخیره تنظیمات در فایل");
+  await until(() => app.saved.length, "download");
+  const file = JSON.parse(app.saved[0].data);
+  assert.ok(file.docs["course-en/cards/e1"]); assert.ok(file.docs["course-sv"]);
+  app.close();
+});

@@ -260,6 +260,21 @@ body.gated nav.tabs{display:none}
 const COURSES = {
   sv: {
     code: "sv", name: "سوئدی", english: "Swedish", defaultStart: "2026-11-03", weeks: 8,
+    native: "Svenska", context: "everyday life in Sweden", nounNote: " (nouns with en/ett)", pronEx: "«هِی» for hej",
+    particleEx: "tycka om", infNote: "the infinitive without att (e.g. \"vara\")",
+    ph: { front: "en lägenhet", back: "آپارتمان", ex: "Vi bor i en lägenhet.", write: "Skriv här…", reply: "Skriv ditt svar…" },
+    links: { grammar: ["Hej svenska (Informationsverige)", "https://www.informationsverige.se/"], dict: ["Lexin، فرهنگ لغت", "https://lexin.se/"], news: ["8 Sidor", "https://8sidor.se/"], radio: ["Klartext، رادیوی سوئد", "https://sverigesradio.se/klartext"], tv: ["SVT Play", "https://www.svtplay.se/"] },
+    tips: {
+      log: "برای کارهایی که بیرون از این برنامه انجام دادی، مثل شنیدن 8 Sidor یا کتاب Rivstart.",
+      lesson: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز.",
+      shadow: "اگر خواستی، صدای خودت را با ضبط‌کننده گوشی ضبط کن و با صدای اصلی مقایسه کن. برای تمرین بیشتر، خبرهای ساده و صوتی 8 Sidor هم خوب است.",
+      testListen: "یک خبر از 8 Sidor یا Klartext را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.",
+      listen: ["پیشنهاد: دو یا سه خبر از 8 Sidor با متن.", "پیشنهاد: Klartext رادیوی سوئد و خبرهای 8 Sidor.", "پیشنهاد: Klartext و یک برنامه کوتاه از SVT Play."],
+      drill: "مثلاً اگر موضوع ترتیب V2 است، بخواه جمله را با Idag یا Nu شروع کنم."
+    },
+    verbForms: [["infinitiv", "مصدر"], ["imperativ", "امر"], ["presens", "حال"], ["preteritum", "گذشته ساده"], ["supinum", "صفت مفعولی (supinum)"], ["perfekt", "ماضی نقلی (حال کامل)"], ["pluskvamperfekt", "ماضی بعید"], ["futurum", "آینده"]],
+    verbRule: "infinitiv with att, perfekt with har, pluskvamperfekt with hade, futurum with ska and with kommer att",
+    verbGroup: "verb group 1-4 or \"irregular\"",
     categories: [
       ["v2", "ترتیب کلمات (V2)", "word order: verb-second, inverted subject after adverbials, question order"],
       ["neg", "جای inte و قیدها", "placement of inte and sentence adverbs, incl. in subordinate clauses"],
@@ -310,17 +325,73 @@ const COURSES = {
   },
   en: {
     code: "en", name: "انگلیسی", english: "English", defaultStart: "2026-11-03", weeks: 8,
+    native: "English", context: "everyday life, school, work and travel", nounNote: "", pronEx: "«هِلو» for hello",
+    particleEx: "look after", infNote: "the base form without to (e.g. \"go\")",
+    ph: { front: "a flat", back: "آپارتمان", ex: "We live in a small flat.", write: "Write here…", reply: "Write your answer…" },
+    links: { grammar: ["LearnEnglish (British Council)", "https://learnenglish.britishcouncil.org/"], dict: ["Cambridge Dictionary، فرهنگ لغت", "https://dictionary.cambridge.org/"], news: ["News in Levels", "https://www.newsinlevels.com/"], radio: ["BBC Learning English", "https://www.bbc.co.uk/learningenglish/"], tv: ["VOA Learning English", "https://learningenglish.voanews.com/"] },
+    tips: {
+      log: "برای کارهایی که بیرون از این برنامه انجام دادی، مثل شنیدن BBC Learning English یا کتاب درسی.",
+      lesson: "بعد از درس، همان موضوع را در LearnEnglish بریتیش کانسیل مرور کن و چند جمله خودت بساز.",
+      shadow: "اگر خواستی، صدای خودت را با ضبط‌کننده گوشی ضبط کن و با صدای اصلی مقایسه کن. برای تمرین بیشتر، خبرهای سطح‌بندی‌شده و صوتی News in Levels هم خوب است.",
+      testListen: "یک خبر از News in Levels یا BBC Learning English را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.",
+      listen: ["پیشنهاد: دو یا سه خبر سطح ۱ از News in Levels با متن.", "پیشنهاد: خبرهای سطح ۲ News in Levels و یک برنامه کوتاه BBC Learning English.", "پیشنهاد: BBC Learning English و یک ویدیوی کوتاه VOA Learning English."],
+      drill: "مثلاً اگر موضوع گذشته ساده است، درباره دیروز و آخر هفته‌ام بپرس."
+    },
+    verbForms: [["base", "شکل پایه"], ["present", "حال ساده (I / he)"], ["continuous", "حال استمراری"], ["past", "گذشته ساده"], ["participle", "اسم مفعول (past participle)"], ["perfect", "حال کامل (present perfect)"], ["pastperfect", "گذشته کامل (past perfect)"], ["future", "آینده"]],
+    verbRule: "present as \"I work / he works\", continuous with am/is/are, perfect with have/has, past perfect with had, future with will and with going to",
+    verbGroup: "\"regular\" or \"irregular\"",
     categories: [
-      ["tense","زمان فعل","verb tense and form"],["article","a / an / the","articles"],["order","ترتیب کلمات","word order, questions"],
-      ["agree","تطابق فاعل و فعل","subject-verb agreement (he goes)"],["prep","حرف اضافه","prepositions"],["plural","جمع","plurals and countable nouns"],
-      ["vocab","انتخاب واژه","wrong word or Persian interference"],["spell","املا","spelling"],["other","سایر","anything else"]
+      ["tense", "زمان فعل", "verb tense and form (present simple, past simple, present perfect, continuous, future)"],
+      ["agree", "تطابق فاعل و فعل", "subject-verb agreement, third-person -s (he goes), was/were"],
+      ["article", "a / an / the", "articles: a/an/the and missing or extra articles"],
+      ["order", "ترتیب کلمات", "word order, question order, do/does/did in questions and negatives"],
+      ["prep", "حرف اضافه", "prepositions (in, on, at, to, for...)"],
+      ["plural", "جمع و شمارش", "plurals, countable and uncountable nouns, much/many, some/any"],
+      ["pron", "ضمیر و ملکی", "pronouns and possessives (he/she, his/her, 's)"],
+      ["modal", "فعل‌های کمکی", "modal verbs (can, must, have to, should, will) and the verb after them"],
+      ["vocab", "انتخاب واژه", "wrong word, false friend, or Persian interference"],
+      ["spell", "املا", "spelling"],
+      ["pronun", "تلفظ", "pronunciation (only when clearly visible from a transcript)"],
+      ["other", "سایر", "anything else"]
     ],
-    weekPlan: [], scenarios: [], starter: []
+    weekPlan: [
+      { t: "پایه‌ها و معرفی خود", g: "فعل to be (am/is/are)، ضمایر فاعلی، a و an، جمع ساده، سؤال با to be", s: "معرفی خود، خانواده، کشور و شغل یا مدرسه", p: "صداهای th (think، this) و فرق w و v" },
+      { t: "زندگی روزمره", g: "حال ساده (present simple)، s سوم شخص، do و does در سؤال و منفی، قیدهای تکرار، ساعت", s: "روال روزانه، خرید، کافه و رستوران", p: "واکه‌های کوتاه و بلند (ship و sheep)" },
+      { t: "خانه، مدرسه و کار", g: "there is و there are، حروف اضافه مکان، this و that، ملکی‌ها (my، your، 's)، some و any", s: "توصیف خانه، شهر، مدرسه یا محل کار", p: "تلفظ s پایانی (/s/، /z/، /ɪz/)" },
+      { t: "گذشته و تجربه‌ها", g: "گذشته ساده (was و were، فعل‌های باقاعده و بی‌قاعده)، سؤال و منفی با did", s: "دیروز، آخر هفته، سفر", p: "تلفظ ed پایانی (/t/، /d/، /ɪd/)" },
+      { t: "برنامه‌ها و آینده", g: "حال استمراری، going to و will برای آینده، فعل‌های کمکی can، must و have to", s: "برنامه آخر هفته، قرار گذاشتن، تماس تلفنی", p: "تکیه کلمه و تکیه جمله" },
+      { t: "مقایسه و بیان نظر", g: "صفت تفضیلی و عالی، پیونددهنده‌های because، so، but و when، بیان نظر با I think", s: "مقایسه چیزها، موافقت و مخالفت", p: "شکل ضعیف واژه‌ها (to، for، can، and)" },
+      { t: "تجربه‌های زندگی و پیش‌درآمد B1", g: "حال کامل (present perfect) با ever، never، already و yet، و فرق آن با گذشته ساده", s: "تجربه‌های زندگی، فیلم و کتاب، مصاحبه ساده", p: "وصل کردن واژه‌ها در گفتار (linking)" },
+      { t: "تثبیت و آزمون نهایی", g: "مرور خطاهای فعال", s: "مکالمه ۱۰ تا ۱۵ دقیقه‌ای مستقل", p: "ضبط و مقایسه با هفته اول" }
+    ],
+    scenarios: [
+      { id: "cafe", fa: "سفارش در کافه", role: "a friendly barista at a café in London", desc: "The learner orders a drink and a snack and asks about prices and sizes." },
+      { id: "newfriend", fa: "آشنایی با هم‌کلاسی یا همکار جدید", role: "a new classmate or colleague having a short break together", desc: "Small talk: name, where from, family, school or job, hobbies." },
+      { id: "doctor", fa: "مطب پزشک", role: "a receptionist and then a doctor at a GP surgery", desc: "The learner books an appointment and describes a cold and a headache." },
+      { id: "directions", fa: "پرسیدن مسیر", role: "a helpful local at a train station in Manchester", desc: "The learner asks how to get somewhere by bus or train and buys a ticket." },
+      { id: "shop", fa: "خرید لباس و پس دادن کالا", role: "a shop assistant in a clothes shop", desc: "The learner asks for a size, tries something on, and returns an item with a receipt." },
+      { id: "interview", fa: "مصاحبه برای کار یا مدرسه", role: "an interviewer for a part-time job or a school place", desc: "Simple interview questions about experience, skills, interests and plans." }
+    ],
+    starter: [
+      ["hello","سلام","Hello! My name is Majid."],["thank you","ممنون","Thank you very much!"],["yes","بله","Yes, that's right."],["no","نه","No, sorry."],
+      ["my name is","اسم من ... است","My name is Majid."],["I live in","من در ... زندگی می‌کنم","I live in Stockholm."],["I come from","من اهل ... هستم","I come from Iran."],
+      ["a family","خانواده","My family is big."],["a child (children)","بچه","They have two children."],["a son","پسر (فرزند)","My son is learning English."],["a daughter","دختر (فرزند)","Her daughter is five years old."],
+      ["a house","خانه (ویلایی)","The house is big."],["a flat","آپارتمان","We live in a flat."],["a job","کار، شغل","I have a new job."],
+      ["to work","کار کردن","I work as a developer."],["to speak","صحبت کردن","I speak a little English."],["to understand","فهمیدن","I don't understand."],
+      ["to eat","خوردن","We eat dinner at six."],["to drink","نوشیدن","I drink coffee."],["to go","رفتن","I go to work by bus."],["to come","آمدن","She comes tomorrow."],
+      ["to be (am, is, are)","بودن (هستم، است، هستند)","I am tired today."],["to have (has)","داشتن","I have a car."],["today","امروز","Today I work at home."],["yesterday","دیروز","Yesterday I was ill."],
+      ["tomorrow","فردا","Tomorrow I will study."],["now","الان","Now I understand."],["always","همیشه","He is always happy."],["often","اغلب","We often drink tea."],["sometimes","گاهی","Sometimes I read the news."],
+      ["a day","روز","One day at a time."],["a week","هفته","I study every week."],["a year","سال","I have lived here for a year."],
+      ["very","خیلی","Thank you very much."],["a little","کمی","I speak a little English."],["good","خوب","That sounds good."],["big","بزرگ","A big city."],["small","کوچک","A small room."],
+      ["new","جدید","A new computer."],["old","قدیمی، پیر","An old house."],["what","چه، چی","What is your name?"],["where","کجا","Where do you live?"],["when","کی، چه وقت","When does the course start?"],
+      ["why","چرا","Why are you learning English?"],["how","چطور","How are you?"],["who","چه کسی","Who is that?"]
+    ]
   }
 };
 const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
 const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", leitner:"جعبه لایتنر", log:"ثبت زمان" };
-const CHATGPT_PROMPT = `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
+const GPT_PROMPTS = {
+  sv: `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
 در شروع هر گفت‌وگو پیامی می‌فرستم که می‌گوید تا امروز چه واژه‌ها و گرامری یاد گرفته‌ام و موضوع امروز چیست. مکالمه را در همان محدوده نگه دار.
 قانون مهم زبان: در طول مکالمه همیشه و فقط سوئدی ساده حرف بزن، حتی اگر من فارسی یا انگلیسی حرف بزنم یا از تو بخواهم فارسی جواب بدهی. هیچ‌وقت در طول مکالمه به فارسی یا انگلیسی جواب نده.
 اگر فارسی یا انگلیسی حرف زدم، یعنی نمی‌دانستم آن را به سوئدی چطور بگویم: همان منظورم را در یک جمله کوتاه و ساده سوئدی بگو، از من بخواه آن را تکرار کنم (مثلاً: Säg det på svenska: ...)، و بعد مکالمه را ادامه بده.
@@ -334,7 +405,24 @@ const CHATGPT_PROMPT = `تو شریک مکالمه سوئدی من هستی. س�
 جدول خطاها: جمله من، شکل درست، نوع خطا، توضیح کوتاه فارسی.
 واژه‌هایی که بلد نبودم یا اشتباه به کار بردم.
 سه نقطه قوت و سه مورد برای تمرین.
-تخمین سطح این جلسه بر اساس CEFR با یک جمله دلیل.`;
+تخمین سطح این جلسه بر اساس CEFR با یک جمله دلیل.`,
+  en: `تو شریک مکالمه انگلیسی من هستی.
+در شروع هر گفت‌وگو پیامی می‌فرستم که می‌گوید سطحم چیست، تا امروز چه واژه‌ها و گرامری یاد گرفته‌ام و موضوع امروز چیست. مکالمه را در همان محدوده نگه دار.
+قانون مهم زبان: در طول مکالمه همیشه و فقط انگلیسی ساده حرف بزن، حتی اگر من فارسی حرف بزنم یا از تو بخواهم فارسی جواب بدهی. هیچ‌وقت در طول مکالمه به فارسی جواب نده.
+اگر فارسی حرف زدم، یعنی نمی‌دانستم آن را به انگلیسی چطور بگویم: همان منظورم را در یک جمله کوتاه و ساده انگلیسی بگو، از من بخواه آن را تکرار کنم (مثلاً: Say it in English: ...)، و بعد مکالمه را ادامه بده.
+جمله‌هایت کوتاه باشد و در هر نوبت یک سؤال بپرس.
+وسط مکالمه مرا اصلاح نکن، مگر اینکه منظورم اصلاً قابل فهم نباشد.
+اگر کلمه‌ای را نفهمیدم و پرسیدم، با انگلیسی ساده‌تر یا یک مثال توضیح بده، نه با فارسی.
+فقط گزارش پایان جلسه فارسی است.
+وقتی گفتم «گزارش»، مکالمه را تمام کن و فقط گزارش زیر را بده:
+تاریخ، موضوع مکالمه، مدت تقریبی.
+فهرست تمام جمله‌هایی که من گفتم، دقیقاً همان‌طور که شنیدی، بدون اصلاح.
+جدول خطاها: جمله من، شکل درست، نوع خطا، توضیح کوتاه فارسی.
+واژه‌هایی که بلد نبودم یا اشتباه به کار بردم.
+سه نقطه قوت و سه مورد برای تمرین.
+تخمین سطح این جلسه بر اساس CEFR با یک جمله دلیل.`
+};
+const gptPrompt = () => GPT_PROMPTS[C().code] || GPT_PROMPTS.sv;
 
 /* ---------- Helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -351,7 +439,9 @@ function el(tag, attrs, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return n;
 }
-const sv = (t, tag = "span") => el(tag, { class: "sv", lang: "sv", text: t });
+/* Language tag of the course language, for lang="" attributes. */
+const TL = () => C().code;
+const sv = (t, tag = "span") => el(tag, { class: "sv", lang: TL(), text: t });
 const faNum = n => Number(n || 0).toLocaleString("fa-IR");
 const DAY = 864e5;
 const fmtDate = ts => { try { return new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { day: "numeric", month: "long" }).format(new Date(ts)); } catch { return new Date(ts).toISOString().slice(0, 10); } };
@@ -383,7 +473,7 @@ const TTS = {
     const n = (v.name || "").toLowerCase(); let s = 0;
     if (/natural|neural|online|premium|enhanced|wavenet/.test(n)) s += 4;
     if (/google|microsoft|siri/.test(n)) s += 1;
-    if (/alva|klara|oskar|sofie|hillevi|mattias/.test(n)) s += 1;
+    if (/alva|klara|oskar|sofie|hillevi|mattias|sonia|ryan|libby|daniel|serena/.test(n)) s += 1;
     if (String(v.lang).toLowerCase().replace(/_/g, "-") === (this.langTag() === "sv" ? "sv-se" : "en-gb")) s += 1;
     return s;
   },
@@ -425,7 +515,7 @@ const TTS = {
     await this.waitVoices();
     if (my !== this.seq) return;
     const v = this.pick();
-    if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین."); if (current === "cards" || current === "leitner") render(); return; }
+    if (!v) { toast(`صدای ${C().name} در دسترس نیست؛ توضیح زیر کارت را ببین.`); if (current === "cards" || current === "leitner") render(); return; }
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = ttsPrefs().slow ? 0.7 : 0.92;
@@ -566,13 +656,14 @@ async function compressAudio(b64, mime) {
   } catch { return null; } finally { try { ctx && ctx.close(); } catch {} }
 }
 function voiceHelp() {
-  const ua = navigator.userAgent || "";
-  const tip = /iPhone|iPad|iPod/.test(ua) ? "آیفون: Settings ← Accessibility ← Spoken Content ← Voices ← Swedish، یک صدا مثل Alva را دانلود کن و صفحه را دوباره باز کن."
-    : /Android/.test(ua) ? "اندروید: Settings ← Text-to-speech output ← Speech Services by Google ← Install voice data ← Svenska را نصب کن و صفحه را دوباره باز کن."
-    : /Mac OS X/.test(ua) ? "مک: System Settings ← Accessibility ← Spoken Content ← System voice ← Manage Voices ← Swedish را اضافه کن و صفحه را دوباره باز کن."
-    : /Windows/.test(ua) ? "ویندوز: ساده‌ترین راه، باز کردن همین صفحه در مرورگر Edge است که صداهای طبیعی سوئدی (Sofie، Mattias، Hillevi) را بدون نصب دارد. یا: Settings ← Time & language ← Language & region ← Add a language ← Svenska با گزینه Text-to-speech، بعد مرورگر یا برنامه را دوباره باز کن."
-    : "در تنظیمات زبان و گفتار دستگاه، صدای سوئدی (Svenska) را نصب کن و صفحه را دوباره باز کن.";
-  return el("div", { class: "note" }, el("p", { text: "روی این دستگاه صدای سوئدی پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای انگلیسی عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)" }), el("p", { text: tip }));
+  const ua = navigator.userAgent || "", c = C(), en = c.english, nat = c.native, name = c.name;
+  const edge = c.code === "sv" ? "Sofie، Mattias، Hillevi" : "Sonia، Ryan، Aria";
+  const tip = /iPhone|iPad|iPod/.test(ua) ? `آیفون: Settings ← Accessibility ← Spoken Content ← Voices ← ${en}، یک صدا ${c.code === "sv" ? "مثل Alva " : ""}را دانلود کن و صفحه را دوباره باز کن.`
+    : /Android/.test(ua) ? `اندروید: Settings ← Text-to-speech output ← Speech Services by Google ← Install voice data ← ${nat} را نصب کن و صفحه را دوباره باز کن.`
+    : /Mac OS X/.test(ua) ? `مک: System Settings ← Accessibility ← Spoken Content ← System voice ← Manage Voices ← ${en} را اضافه کن و صفحه را دوباره باز کن.`
+    : /Windows/.test(ua) ? `ویندوز: ساده‌ترین راه، باز کردن همین صفحه در مرورگر Edge است که صداهای طبیعی ${name} (${edge}) را بدون نصب دارد. یا: Settings ← Time & language ← Language & region ← Add a language ← ${nat} با گزینه Text-to-speech، بعد مرورگر یا برنامه را دوباره باز کن.`
+    : `در تنظیمات زبان و گفتار دستگاه، صدای ${name} (${nat}) را نصب کن و صفحه را دوباره باز کن.`;
+  return el("div", { class: "note" }, el("p", { text: `روی این دستگاه صدای ${name} پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای زبان دیگر عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)` }), el("p", { text: tip }));
 }
 const ttsPrefs = () => ({ auto: false, slow: false, ...((S.profile && S.profile.tts) || {}) });
 async function setTtsPref(k, v) {
@@ -797,7 +888,7 @@ Reply with only one JSON object:
   "strengths_fa": [up to 3 short Persian strings],
   "focus_fa": [up to 3 short Persian strings],
   "errors": [{"category": key, "mine": learner's original sentence or phrase, "correct": corrected version, "note_fa": one short Persian explanation}] (max 15, most instructive first, no duplicates),
-  "words": [{"sv": word or short phrase in ${C().english} (nouns with en/ett for Swedish), "fa": Persian meaning, "example_sv": short example sentence at the learner's level}] (max 10 words the learner did not know, misused, or needs next)
+  "words": [{"sv": word or short phrase in ${C().english}${C().nounNote}, "fa": Persian meaning, "example_sv": short example sentence at the learner's level}] (max 10 words the learner did not know, misused, or needs next)
 }
 Do not invent errors; if a sentence is correct, skip it.
 
@@ -811,7 +902,7 @@ function practicePrompt(focus) {
   const errs = focus.map(e => `- ${e.cat} (${catLabel(e.cat)}): ${(e.examples || []).slice(0, 2).map(x => `"${x.mine}" -> "${x.correct}"`).join("; ")}`).join("\n");
   return `Create 8 short ${C().english} exercises for a Persian-speaking learner at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}.
 Target the learner's real recurring errors (spread the 8 items across them, more for the first ones):
-${errs || "- v2: verb-second word order"}
+${errs || (C().code === "sv" ? "- v2: verb-second word order" : "- tense: this week's grammar")}
 Mix kinds: "fill" (one gap marked ___ in the prompt), "transform" (rewrite the sentence following the instruction), "translate" (Persian sentence to ${C().english}).
 Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous. For "fill" items, give the Persian meaning of the missing word(s) in "gap_fa", so that exactly one answer fits; do not put the meaning inside the prompt.
 Reply with only JSON: {"items":[{"cat": category key from the list above, "kind": "fill"|"transform"|"translate", "instruction_fa": short Persian instruction, "prompt": the sentence or gap text, "answer": the best answer (for fill: only the missing word(s)), "alt": [other fully correct answers], "gap_fa": for fill only, the Persian meaning of the missing word(s), "hint_fa": short Persian hint}]}`;
@@ -823,16 +914,16 @@ ${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt:
 }
 function readingPrompt(words) {
   const w = weekInfo();
-  return `Write a short ${C().english} reading text for a Persian-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 120-170 words, natural and about everyday life in Sweden. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
-Reply with only JSON: {"title": string, "text": string, "text_fa": natural Persian translation of the whole text, "glossary":[{"sv": word as it appears (base form, nouns with en/ett), "fa": Persian}] (6-10 harder words), "questions":[{"q": question in Persian, "options":[4 Persian options], "correct": index 0-3, "explain_fa": short Persian explanation}] (4 questions)}`;
+  return `Write a short ${C().english} reading text for a Persian-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 120-170 words, natural and about ${C().context}. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
+Reply with only JSON: {"title": string, "text": string, "text_fa": natural Persian translation of the whole text, "glossary":[{"sv": word as it appears (base form${C().nounNote}), "fa": Persian}] (6-10 harder words), "questions":[{"q": question in Persian, "options":[4 Persian options], "correct": index 0-3, "explain_fa": short Persian explanation}] (4 questions)}`;
 }
 function cardGenPrompt(topic) {
-  return `Give 12 useful ${C().english} words or short phrases for a Persian-speaking adult at CEFR ${level()} on the topic: ${topic}. For Swedish nouns include en/ett. Reply with only JSON: {"words":[{"sv": string, "fa": Persian meaning, "example_sv": short simple example sentence, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}`;
+  return `Give 12 useful ${C().english} words or short phrases for a Persian-speaking adult at CEFR ${level()} on the topic: ${topic}.${C().code === "sv" ? " For Swedish nouns include en/ett." : " For nouns include a/an."} Reply with only JSON: {"words":[{"sv": string, "fa": Persian meaning, "example_sv": short simple example sentence, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}`;
 }
 function pronSpec() { return C().code === "sv" ? "IPA of the whole entry in standard Central Swedish (rikssvenska), with primary stress mark ˈ and length mark ː, no slashes" : "IPA in General British, with stress marks, no slashes"; }
-function pronFaSpec() { return "a rough pronunciation guide written in Persian letters with Persian vowel marks (e.g. «هِی» for hej), so a Persian speaker can read it aloud"; }
+function pronFaSpec() { return `a rough pronunciation guide written in Persian letters with Persian vowel marks (e.g. ${C().pronEx}), so a Persian speaker can read it aloud`; }
 function pronPrompt(entries) {
-  return `For each ${C().english} entry below give its pronunciation. Treat the article en/ett as part of the entry. Text in parentheses is an extra form: include it after a comma.
+  return `For each ${C().english} entry below give its pronunciation. Treat the article ${C().code === "sv" ? "en/ett" : "a/an/the and the infinitive marker to"} as part of the entry. Text in parentheses is an extra form: include it after a comma.
 Reply with only JSON: {"items":[{"i": index, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}
 ${entries.map((e, i) => `${i}: ${e}`).join("\n")}`;
 }
@@ -862,7 +953,7 @@ const str = x => x == null ? "" : String(x).trim();
 /* Course-language text whose words can be pointed at. attrs.class keeps the element's own styling. */
 function svText(text, attrs = {}, tag = "span") {
   const s = String(text || "");
-  const n = el(tag, { lang: "sv", ...attrs, class: ("tw " + (attrs.class || "")).trim() });
+  const n = el(tag, { lang: TL(), ...attrs, class: ("tw " + (attrs.class || "")).trim() });
   n.dataset.full = s;
   let last = 0;
   for (const m of s.matchAll(WORD_RE)) {
@@ -992,11 +1083,11 @@ function placeWordPop() {
 }
 function fillWordPop(st) {
   const d = st.data, kids = [];
-  kids.push(el("div", { class: "wh" }, el("b", { class: "sv", lang: "sv", text: st.word }), sayBtn(st.word, { small: true }), d && d.pos_fa ? el("span", { class: "small muted", text: d.pos_fa }) : null));
-  if (d && d.ipa) kids.push(el("div", { class: "ipa", lang: "sv-fonipa", text: "/" + d.ipa.replace(/^\/|\/$/g, "") + "/" }));
+  kids.push(el("div", { class: "wh" }, el("b", { class: "sv", lang: TL(), text: st.word }), sayBtn(st.word, { small: true }), d && d.pos_fa ? el("span", { class: "small muted", text: d.pos_fa }) : null));
+  if (d && d.ipa) kids.push(el("div", { class: "ipa", lang: TL() + "-fonipa", text: "/" + d.ipa.replace(/^\/|\/$/g, "") + "/" }));
   if (d && d.pron_fa) kids.push(el("div", { class: "small muted", text: "تلفظ تقریبی: " + d.pron_fa }));
   if (d && d.fa) kids.push(el("div", { class: "wfa", text: d.fa }));
-  if (d && d.lemma && !st.phrase && cardKey(d.lemma) !== cardKey(st.word)) kids.push(el("div", { class: "small" }, "شکل پایه: ", el("b", { class: "sv", lang: "sv", text: d.lemma }), d.lemma_fa ? " · " + d.lemma_fa : ""));
+  if (d && d.lemma && !st.phrase && cardKey(d.lemma) !== cardKey(st.word)) kids.push(el("div", { class: "small" }, "شکل پایه: ", el("b", { class: "sv", lang: TL(), text: d.lemma }), d.lemma_fa ? " · " + d.lemma_fa : ""));
   if (d && d.note_fa) kids.push(el("div", { class: "small muted", text: d.note_fa }));
   if (st.loading) kids.push(el("div", { class: "small muted", text: "در حال پیدا کردن معنی…" }));
   if (st.error) kids.push(el("div", { class: "note", text: st.error }));
@@ -1107,7 +1198,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
     box.append(el("h3", { text: `واژه‌های پیشنهادی برای کارت (${faNum(words.length)})` }));
     const list = el("div");
     words.forEach(w => { const cb = el("input", { type: "checkbox", checked: true }); wChecks.push([cb, w]);
-      list.append(el("label", { class: "check" }, cb, el("div", null, sv(w.sv, "b"), " · ", el("span", { text: w.fa || "" }), w.example_sv ? el("div", { class: "sv small muted", lang: "sv", text: w.example_sv }) : null))); });
+      list.append(el("label", { class: "check" }, cb, el("div", null, sv(w.sv, "b"), " · ", el("span", { text: w.fa || "" }), w.example_sv ? el("div", { class: "sv small muted", lang: TL(), text: w.example_sv }) : null))); });
     box.append(list);
   }
   const save = el("button", { class: "primary", text: "ذخیره در پیشرفت" });
@@ -1123,7 +1214,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
 const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
 const transient = freshTransient();
@@ -1216,7 +1307,7 @@ function logTimeBlock() {
   const mins = el("input", { id: "logMin", type: "number", min: "5", max: "300", step: "5", value: "30", inputmode: "numeric" });
   const btn = el("button", { text: "ثبت" });
   btn.onclick = async () => { const m = Number(mins.value); if (!(m > 0)) return toast("مدت را وارد کن."); const done = busyButton(btn, "…"); try { await addSession({ kind: "log", minutes: m, topic: skill.selectedOptions[0].textContent }); toast("زمان ثبت شد"); } catch { toast("ثبت نشد."); } done(); };
-  return el("section", { class: "block" }, el("h2", { text: "ثبت زمان مطالعه" }), el("p", { class: "small muted", text: "برای کارهایی که بیرون از این برنامه انجام دادی، مثل شنیدن 8 Sidor یا کتاب Rivstart." }),
+  return el("section", { class: "block" }, el("h2", { text: "ثبت زمان مطالعه" }), el("p", { class: "small muted", text: C().tips.log }),
     el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "logSkill" }, "مهارت", skill), el("label", { for: "logMin", style: "max-width:110px" }, "دقیقه", mins), btn));
 }
 
@@ -1250,13 +1341,8 @@ async function setStepDone(st, on, di) {
 }
 function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
 function linkList(items) { return el("div", { class: "links" }, ...items.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: t }))); }
-const LINKS = {
-  hej: ["Hej svenska (Informationsverige)", "https://www.informationsverige.se/"],
-  lexin: ["Lexin، فرهنگ لغت", "https://lexin.se/"],
-  sidor: ["8 Sidor", "https://8sidor.se/"],
-  klartext: ["Klartext، رادیوی سوئد", "https://sverigesradio.se/klartext"],
-  svt: ["SVT Play", "https://www.svtplay.se/"]
-};
+/* Links of the active course: grammar, dict, news, radio, tv. */
+const LK = k => C().links[k];
 
 /* ----- Grammar lessons, stored per week and part ----- */
 const lessonId = di => `w${di.week}-d${Math.min(di.d, 6)}`;
@@ -1335,7 +1421,7 @@ function pronBlock(di) {
   if (saved.focus_fa) box.append(el("p", { class: "note info", text: saved.focus_fa }));
   const text = saved.sentences.map(x => x.sv).join("\n");
   RA.load("pron-" + id + "-" + (saved.created || 0), text);
-  const textEl = el("div", { class: "readtext", lang: "sv", style: "white-space:normal" });
+  const textEl = el("div", { class: "readtext", lang: TL(), style: "white-space:normal" });
   // One saved sentence may hold several spoken pieces ("Hej! Vad heter du?"), so walk RA.sents alongside.
   let k = 0;
   saved.sentences.forEach(x => {
@@ -1347,8 +1433,8 @@ function pronBlock(di) {
   });
   RA.textEl = textEl;
   RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
-  box.append(saved.title ? el("h3", { class: "sv", lang: "sv", text: saved.title }) : null, RA.ui, textEl,
-    el("p", { class: "small muted", text: "اگر خواستی، صدای خودت را با ضبط‌کننده گوشی ضبط کن و با صدای اصلی مقایسه کن. برای تمرین بیشتر، خبرهای ساده و صوتی 8 Sidor هم خوب است." }), linkList([LINKS.sidor]));
+  box.append(saved.title ? el("h3", { class: "sv", lang: TL(), text: saved.title }) : null, RA.ui, textEl,
+    el("p", { class: "small muted", text: C().tips.shadow }), linkList([LK("news")]));
   RA.paint();
   return box;
 }
@@ -1386,7 +1472,7 @@ function buildSteps(di, withSetup) {
       { id: "test-read", title: "آزمون خواندن", minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
       { id: "test-write", title: "آزمون نوشتن", minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#writing") })] },
       { id: "test-speak", title: "آزمون صحبت", minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.", actions: () => [el("button", { class: "primary", text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: "گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
-      { id: "test-listen", title: "آزمون شنیدار", minutes: 15, auto: false, logMinutes: true, why: "یک خبر از 8 Sidor یا Klartext را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.", body: () => [linkList([LINKS.sidor, LINKS.klartext])] },
+      { id: "test-listen", title: "آزمون شنیدار", minutes: 15, auto: false, logMinutes: true, why: C().tips.testListen, body: () => [linkList([LK("news"), LK("radio")])] },
       { id: "test-score", title: "ثبت نمره‌های هفته", minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: "به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند.", body: () => [scoresBlock()] }
     );
     return steps;
@@ -1409,8 +1495,8 @@ function buildSteps(di, withSetup) {
     d % 2 ? { id: "reading", title: "خواندن", minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.", actions: () => [el("button", { class: "primary", text: "شروع خواندن", onclick: () => goTo("#reading", () => { transient.reading = null; }) })] }
           : { id: "writing", title: "نوشتن", minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#writing") })] },
     { id: "listen", title: "شنیدار", minutes: 40, auto: false, logMinutes: true,
-      why: "سوئدی واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.",
-      body: () => [el("p", { class: "small", text: w.week <= 2 ? "پیشنهاد: دو یا سه خبر از 8 Sidor با متن." : w.week <= 5 ? "پیشنهاد: Klartext رادیوی سوئد و خبرهای 8 Sidor." : "پیشنهاد: Klartext و یک برنامه کوتاه از SVT Play." }), linkList([LINKS.sidor, LINKS.klartext, LINKS.svt])] }
+      why: `${C().name} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.`,
+      body: () => [el("p", { class: "small", text: C().tips.listen[w.week <= 2 ? 0 : w.week <= 5 ? 1 : 2] }), linkList([LK("news"), LK("radio"), LK("tv")])] }
   );
   // Fresh words: only offered on today when unseen cards run low; on other days it shows if it was ticked or done then.
   const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
@@ -1421,7 +1507,7 @@ function buildSteps(di, withSetup) {
   return steps;
 }
 function copyPromptButton() {
-  return el("button", { text: "کپی دستورالعمل ثابت", onclick: async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
+  return el("button", { text: "کپی دستورالعمل ثابت", onclick: async () => { try { await navigator.clipboard.writeText(gptPrompt()); toast("کپی شد"); } catch { toast("کپی نشد؛ از بخش گفت‌وگو کپی کن."); } } });
 }
 /* First message of a ChatGPT session for one course day: what has been learned so far, so the partner stays inside it. */
 function lessonExamples(di) {
@@ -1433,7 +1519,7 @@ function sessionPrompt(di) {
   const words = S.cards.filter(c => (c.reps || 0) > 0).map(c => c.front.replace(/\s*\([^)]*\)/g, "")).slice(0, 150);
   const errs = activeErrors().slice(0, 3).map(e => catLabel(e.cat) + ((e.examples || [])[0] ? ` (مثلاً من گفتم «${e.examples[0].mine}» به جای «${e.examples[0].correct}»)` : ""));
   const lines = [
-    `جلسه امروز: هفته ${di.week}، روز ${di.d} دوره هشت‌هفته‌ای سوئدی من. سطح من ${level()} است.`,
+    `جلسه امروز: هفته ${di.week}، روز ${di.d} دوره ${courseWeeks() === 8 ? "هشت" : faNum(courseWeeks())}‌هفته‌ای ${C().name} من. سطح من ${level()} است.`,
     p ? `موضوع مکالمه امروز: ${p.s}.` : "",
     p ? `گرامر این هفته: ${p.g}.` : "",
     topic ? `درس گرامر امروز: ${topic}.` : "",
@@ -1442,10 +1528,10 @@ function sessionPrompt(di) {
     errs.length ? `خطاهای تکراری من: ${errs.join("؛ ")}. سؤال‌هایی بپرس که مجبور شوم همین ساختارها را به کار ببرم.` : "",
     "روال جلسه، حدود ۱۵ دقیقه:",
     `۱. دو سه سؤال گرم‌کردن درباره ${p ? p.s : "زندگی روزمره"}.`,
-    `۲. سؤال‌هایی که جوابشان مجبورم کند گرامر امروز را به کار ببرم${topic ? ` (${topic})` : ""}. مثلاً اگر موضوع ترتیب V2 است، بخواه جمله را با Idag یا Nu شروع کنم.`,
+    `۲. سؤال‌هایی که جوابشان مجبورم کند گرامر امروز را به کار ببرم${topic ? ` (${topic})` : ""}. ${C().tips.drill}`,
     "۳. یک نقش‌آفرینی کوتاه در یک موقعیت واقعی مربوط به موضوع امروز.",
     "در هر نوبت فقط یک سؤال کوتاه بپرس. اگر جوابم خیلی کوتاه بود، سؤال بعدی را طوری بپرس که یک جمله کامل بگویم.",
-    "در کل مکالمه فقط سوئدی حرف بزن، حتی اگر من فارسی بگویم؛ در آن صورت جمله‌ام را به سوئدی ساده بگو و بخواه تکرارش کنم. قانون‌های دستورالعمل ثابت (اصلاح نکردن وسط مکالمه و گزارش فارسی پایان جلسه با گفتن «گزارش») سر جایش است. حالا با اولین سؤال، به سوئدی، شروع کن."
+    `در کل مکالمه فقط ${C().name} حرف بزن، حتی اگر من فارسی بگویم؛ در آن صورت جمله‌ام را به ${C().name} ساده بگو و بخواه تکرارش کنم. قانون‌های دستورالعمل ثابت (اصلاح نکردن وسط مکالمه و گزارش فارسی پایان جلسه با گفتن «گزارش») سر جایش است. حالا با اولین سؤال، به ${C().name}، شروع کن.`
   ];
   return lines.filter(Boolean).join("\n");
 }
@@ -1453,7 +1539,7 @@ function sessionPromptBlock(di) {
   const text = sessionPrompt(di);
   const pre = el("pre", { class: "prompt", text });
   const b = el("button", { class: "primary", text: "کپی پیام شروع امروز", onclick: async () => { try { await navigator.clipboard.writeText(text); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } } });
-  return el("div", { class: "plain" }, el("p", { class: "small", text: "این پیام را در یک گفت‌وگوی تازه، داخل همان Project سوئدی ChatGPT، اول بفرست و بعد حالت صوتی را روشن کن. این پیام به ChatGPT می‌گوید تا امروز چه یاد گرفته‌ای، تا مکالمه در همان محدوده بماند." }), el("div", { class: "row" }, b), el("details", { "data-k": "sessPrompt" }, el("summary", { class: "small", text: "دیدن متن پیام" }), pre));
+  return el("div", { class: "plain" }, el("p", { class: "small", text: `این پیام را در یک گفت‌وگوی تازه، داخل همان Project ${C().name} ChatGPT، اول بفرست و بعد حالت صوتی را روشن کن. این پیام به ChatGPT می‌گوید تا امروز چه یاد گرفته‌ای، تا مکالمه در همان محدوده بماند.` }), el("div", { class: "row" }, b), el("details", { "data-k": "sessPrompt" }, el("summary", { class: "small", text: "دیدن متن پیام" }), pre));
 }
 function stepDone(st, di) { return (st.doneFn && st.doneFn()) || manualOn(di, st.id) || (st.auto && st.detect && st.detect()); }
 /* Completion of a day counts only its own steps, not the one-time setup or the optional fresh-words step. */
@@ -1586,8 +1672,8 @@ function renderLesson() {
   const body = el("section", { class: "block" },
     el("p", { class: "small muted", text: di.d >= 6 ? "امروز مرور کل گرامر هفته است." : `این درس بخش ${faNum(di.d)} از ۵ گرامر این هفته است.` }),
     lessonBlock(di),
-    el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }),
-    linkList([LINKS.hej, LINKS.lexin]));
+    el("p", { class: "small muted", text: C().tips.lesson }),
+    linkList([LK("grammar"), LK("dict")]));
   if (di.rel !== "future") {
     const mark = manualOn(di, "grammar");
     const mb = el("button", { class: mark ? "" : "primary", text: mark ? "برگرداندن به «مانده»" : "درس را خواندم" });
@@ -1656,7 +1742,7 @@ function renderCards() {
       list.replaceChildren(...items.map((c, k) => {
         const open = () => openBrowse(items, k);
         return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": "باز کردن کارت " + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: "sv-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
+          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: TL() + "-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
           el("div", { class: "row", style: "flex:none;gap:6px;flex-wrap:nowrap" },
             (c.llast || 0) >= startOfToday() ? el("span", { class: "pill resolved", title: "امروز در جعبه لایتنر تمرین شد", text: "✓ تمرین شده" }) : null,
             el("span", { class: "small muted", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) })));
@@ -1713,8 +1799,8 @@ Reply with only JSON: {"sv": the ${C().english} sentence, "fa": natural Persian 
 function cardFace(sess, card) {
     const prefs = ttsPrefs();
     const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": "نمایش معنی" },
-      el("div", { class: "sayrow" }, el("div", { class: "front", lang: "sv", text: card.front }), sayBtn(card.front)));
-    if (card.ipa) stage.append(el("div", { class: "ipa", lang: "sv-fonipa", text: "/" + card.ipa.replace(/^\/|\/$/g, "") + "/" }));
+      el("div", { class: "sayrow" }, el("div", { class: "front", lang: TL(), text: card.front }), sayBtn(card.front)));
+    if (card.ipa) stage.append(el("div", { class: "ipa", lang: TL() + "-fonipa", text: "/" + card.ipa.replace(/^\/|\/$/g, "") + "/" }));
     else if (S.sample && pronBusy.has(card.id)) stage.append(el("div", { class: "small muted", text: "در حال آماده کردن آوانویسی…" }));
     if (sess.shown) {
       if (card.pronFa) stage.append(el("div", { class: "pfa", text: "تلفظ تقریبی: " + card.pronFa }));
@@ -1737,8 +1823,8 @@ function cardFace(sess, card) {
     else if (TTS.voicesKnown && !svVoices.length) voiceNote = voiceHelp();
     else if (svVoices.length > 1) {
       const cur = TTS.pick();
-      const selV = el("select", { id: "ttsVoice", dir: "ltr", onchange: e => { setTtsPref("voice", e.target.value); TTS.speak(card.front); } }, ...svVoices.map(v => el("option", { value: v.name, text: v.name.replace(/^Microsoft\s+/, "").replace(/\s*-\s*Swedish.*$/i, ""), selected: cur && v.name === cur.name })));
-      voiceNote = el("label", { for: "ttsVoice", style: "max-width:320px" }, "صدای سوئدی", selV);
+      const selV = el("select", { id: "ttsVoice", dir: "ltr", onchange: e => { setTtsPref("voice", e.target.value); TTS.speak(card.front); } }, ...svVoices.map(v => el("option", { value: v.name, text: v.name.replace(/^Microsoft\s+/, "").replace(new RegExp("\\s*-\\s*" + C().english + ".*$", "i"), ""), selected: cur && v.name === cur.name })));
+      voiceNote = el("label", { for: "ttsVoice", style: "max-width:320px" }, "صدای " + C().name, selV);
     }
     // Auto-play once per card side: the word when it appears, the example sentence when the card is turned.
     const key = sess.i + ":" + (sess.shown ? 1 : 0) + ":" + card.id;
@@ -1762,7 +1848,7 @@ function closeBrowse() {
   if (id) requestAnimationFrame(() => { const n = document.querySelector(`[data-card="${CSS.escape(id)}"]`); if (n) { n.scrollIntoView({ block: "center" }); n.focus({ preventScroll: true }); } });
 }
 function addCardBlock() {
-  const f = el("input", { id: "cFront", lang: "sv", dir: "ltr", placeholder: "en lägenhet" }), b = el("input", { id: "cBack", placeholder: "آپارتمان" }), ex = el("input", { id: "cEx", lang: "sv", dir: "ltr", placeholder: "Vi bor i en lägenhet." });
+  const f = el("input", { id: "cFront", lang: TL(), dir: "ltr", placeholder: C().ph.front }), b = el("input", { id: "cBack", placeholder: C().ph.back }), ex = el("input", { id: "cEx", lang: TL(), dir: "ltr", placeholder: C().ph.ex });
   const btn = el("button", { text: "افزودن کارت" });
   btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast("واژه و معنی را بنویس."); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual"); f.value = b.value = ex.value = ""; toast("کارت اضافه شد"); } catch { toast("افزوده نشد."); } done(); };
   return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: "افزودن کارت دستی" }), el("div", { class: "plain", style: "margin-top:10px" },
@@ -1787,7 +1873,7 @@ function genCardsBlock() {
   if (g.words && g.words.length) {
     const add = el("button", { class: "primary", text: "افزودن انتخاب‌شده‌ها" });
     add.onclick = async () => { const list = g.words.filter((x, i) => g.picks[i]); const d2 = busyButton(add, "…"); g.words = null; try { for (const x of list) await addCard(x.sv, x.fa || "", x.example_sv || "", "generated", x); toast(`${faNum(list.length)} کارت اضافه شد`); } catch { toast("افزوده نشد."); } d2(); render(); };
-    res.append(el("div", null, ...g.words.map((x, i) => { const cb = el("input", { type: "checkbox", checked: g.picks[i], onchange: e => { g.picks[i] = e.target.checked; } }); return el("label", { class: "check" }, cb, el("div", null, sv(x.sv, "b"), " · ", x.fa || "", x.example_sv ? el("div", { class: "sv small muted", lang: "sv", text: x.example_sv }) : null)); })), el("div", { class: "row" }, add));
+    res.append(el("div", null, ...g.words.map((x, i) => { const cb = el("input", { type: "checkbox", checked: g.picks[i], onchange: e => { g.picks[i] = e.target.checked; } }); return el("label", { class: "check" }, cb, el("div", null, sv(x.sv, "b"), " · ", x.fa || "", x.example_sv ? el("div", { class: "sv small muted", lang: TL(), text: x.example_sv }) : null)); })), el("div", { class: "row" }, add));
   } else if (g.words) res.append(el("p", { class: "muted", text: "واژه تازه‌ای پیدا نشد؛ موضوع دیگری امتحان کن." }));
   return el("section", { class: "block" }, el("details", { "data-k": "genCards" }, el("summary", { text: "ساخت کارت برای یک موضوع" }), el("div", { class: "plain", style: "margin-top:10px" },
     aiMissingNote(), el("label", { for: "genTopic" }, "موضوع", topic), el("div", { class: "row" }, btn), res)));
@@ -1800,30 +1886,30 @@ let verbScanTimer = 0, verbScanBusy = false, verbWrites = Promise.resolve();
 function saveVerb(id, data) { verbWrites = verbWrites.then(() => col("verbs").doc(id).set(clean(data))).catch(() => {}); return verbWrites; }
 function scheduleVerbScan() { clearTimeout(verbScanTimer); verbScanTimer = setTimeout(scanVerbs, 3000); }
 async function scanVerbs() {
-  if (verbScanBusy || !S.sample || !S.loaded.verbs || C().code !== "sv") return;
+  if (verbScanBusy || !S.sample || !S.loaded.verbs) return;
   const todo = S.cards.filter(c => c.id && !S.verbs[c.id]).slice(0, 80);
   if (!todo.length) return;
   verbScanBusy = true;
   try {
     for (let i = 0; i < todo.length; i += 40) {
       const part = todo.slice(i, i + 40);
-      let r; try { r = await aiJson(`For each Swedish vocabulary entry below, say whether the entry itself is a verb (a single verb, a verb in some form, or a particle verb like "tycka om"). Phrases that are full sentences, nouns, adjectives and other words are not verbs.
-Reply with only JSON: {"items":[{"i": index, "verb": true or false, "inf": for verbs, the infinitive without att (e.g. "vara"), "fa": for verbs, the Persian meaning of the infinitive}]}
+      let r; try { r = await aiJson(`For each ${C().english} vocabulary entry below, say whether the entry itself is a verb (a single verb, a verb in some form, or a particle verb like "${C().particleEx}"). Phrases that are full sentences, nouns, adjectives and other words are not verbs.
+Reply with only JSON: {"items":[{"i": index, "verb": true or false, "inf": for verbs, ${C().infNote}, "fa": for verbs, the Persian meaning of the infinitive}]}
 ${part.map((c, k) => `${k}: ${c.front} = ${c.back}`).join("\n")}`, { modelTier: "quick", cache: false }); } catch { break; }
       const list = (r && r.items) || [];
       for (let k = 0; k < part.length; k++) {
         const it = list.find(x => x && Number(x.i) === k); if (!it) continue;
-        const data = it.verb && str(it.inf) ? { verb: true, inf: str(it.inf).replace(/^att\s+/i, ""), fa: str(it.fa) || part[k].back, card: part[k].front, created: Date.now() } : { verb: false, card: part[k].front, created: Date.now() };
+        const data = it.verb && str(it.inf) ? { verb: true, inf: str(it.inf).replace(/^(att|to)\s+/i, ""), fa: str(it.fa) || part[k].back, card: part[k].front, created: Date.now() } : { verb: false, card: part[k].front, created: Date.now() };
         S.verbs[part[k].id] = data; await saveVerb(part[k].id, data);
       }
       if (current === "verbs") render();
     }
   } finally { verbScanBusy = false; }
 }
-const VERB_FORMS = [["infinitiv", "مصدر"], ["imperativ", "امر"], ["presens", "حال"], ["preteritum", "گذشته ساده"], ["supinum", "صفت مفعولی (supinum)"], ["perfekt", "ماضی نقلی (حال کامل)"], ["pluskvamperfekt", "ماضی بعید"], ["futurum", "آینده"]];
+const verbForms = () => C().verbForms;
 function verbTablePrompt(inf) {
-  return `Conjugate the Swedish verb "${inf}" for a Persian-speaking learner at CEFR ${level()}.
-Reply with only JSON: {"group": verb group 1-4 or "irregular", "note_fa": one short Persian note on how this verb forms its tenses, "forms": [${VERB_FORMS.map(f => `{"key": "${f[0]}", "form": the form (infinitiv with att, perfekt with har, pluskvamperfekt with hade, futurum with ska and with kommer att, separated by " / "), "example": a short simple example sentence using this form, "example_fa": Persian translation}`).join(", ")}]}`;
+  return `Conjugate the ${C().english} verb "${inf}" for a Persian-speaking learner at CEFR ${level()}.
+Reply with only JSON: {"group": ${C().verbGroup}, "note_fa": one short Persian note on how this verb forms its tenses, "forms": [${verbForms().map(f => `{"key": "${f[0]}", "form": the form (${C().verbRule}; several forms separated by " / "), "example": a short simple example sentence using this form, "example_fa": Persian translation}`).join(", ")}]}`;
 }
 const verbBusy = new Set();
 async function buildVerbTable(id) {
@@ -1841,7 +1927,7 @@ async function buildVerbTable(id) {
 function verbList() {
   const seen = new Map();
   for (const [id, v] of Object.entries(S.verbs)) if (v && v.verb && v.inf && S.cards.some(c => c.id === id)) { const k = norm(v.inf); const cur = seen.get(k); if (!cur || (v.table && !cur[1].table)) seen.set(k, [id, v]); }
-  return [...seen.values()].sort((a, b) => a[1].inf.localeCompare(b[1].inf, "sv"));
+  return [...seen.values()].sort((a, b) => a[1].inf.localeCompare(b[1].inf, C().code));
 }
 function renderVerbs() {
   const out = [], list = verbList(), open = transient.verbOpen && S.verbs[transient.verbOpen] ? transient.verbOpen : null;
@@ -1853,9 +1939,9 @@ function renderVerbs() {
       if (!verbBusy.has(open)) setTimeout(() => buildVerbTable(open), 0);
       box.append(el("p", { class: "muted", text: S.sample ? "Claude در حال ساختن جدول صرف این فعل…" : "دسترسی به Claude در این نما فعال نیست." }));
     } else {
-      box.append(el("p", { class: "small muted", text: [t.group ? "گروه " + t.group : "", t.note_fa].filter(Boolean).join(" · ") }));
+      box.append(el("p", { class: "small muted", text: [t.group ? (C().code === "sv" ? "گروه " + t.group : t.group === "irregular" ? "بی‌قاعده" : t.group === "regular" ? "باقاعده" : t.group) : "", t.note_fa].filter(Boolean).join(" · ") }));
       const rows = el("div", { class: "list" });
-      VERB_FORMS.forEach(([key, label]) => {
+      verbForms().forEach(([key, label]) => {
         const f = t.forms.find(x => x.key === key); if (!f) return;
         rows.append(el("div", { class: "q" },
           el("div", { class: "row", style: "justify-content:space-between" }, el("b", { text: label }), el("span", { class: "row", style: "gap:6px;direction:ltr" }, sayBtn(f.form.split(" / ")[0], { small: true }), svText(f.form, { class: "sv" }, "b"))),
@@ -1915,7 +2001,7 @@ function drillView() {
   box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: "تمرین هدفمند" }), el("button", { class: "ghost", text: "تمرین جدید", onclick: () => { if (!d.results && d.answers.some(a => a.trim()) && !confirm("پاسخ‌های این تمرین هنوز بررسی نشده. تمرین تازه ساخته شود؟")) return; transient.drill = null; saveDrill(null); render(); } })));
   const list = el("div");
   d.items.forEach((it, i) => {
-    const input = el("input", { id: "ans" + i, lang: "sv", dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
+    const input = el("input", { id: "ans" + i, lang: TL(), dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
     const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr" }, `${faNum(i + 1)}. `, ...mixedText(it.instruction_fa || "")), el("span", { class: "pill active", text: catLabel(it.cat) })),
       it.kind === "translate" ? el("div", { lang: "fa" }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"),
       it.kind === "fill" && it.gap_fa ? el("div", { class: "small" }, el("b", { text: "معنی جای خالی: " }), it.gap_fa) : null, input);
@@ -2009,7 +2095,7 @@ RA.say = async function (t, my) {
   await TTS.waitVoices();
   if (my !== this.run) return true;
   const v = TTS.pick();
-  if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر متن را ببین."); render(); return false; }
+  if (!v) { toast(`صدای ${C().name} در دسترس نیست؛ توضیح زیر متن را ببین.`); render(); return false; }
   return await new Promise(res => {
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang; u.rate = this.rate;
@@ -2074,10 +2160,10 @@ function readingView() {
     return box;
   }
   RA.load(r.id || r, r.text);
-  const textEl = el("p", { class: "readtext", lang: "sv" }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
+  const textEl = el("p", { class: "readtext", lang: TL() }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
   RA.textEl = textEl;
   RA.ui = el("div", { class: "player", role: "group", "aria-label": "پخش صوتی متن" });
-  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: "sv", text: r.title || "Text" }), el("button", { class: "ghost", text: "فهرست متن‌ها", onclick: () => { RA.stop(); transient.reading = null; render(); window.scrollTo(0, 0); } })),
+  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { class: "sv", lang: TL(), text: r.title || "Text" }), el("button", { class: "ghost", text: "فهرست متن‌ها", onclick: () => { RA.stop(); transient.reading = null; render(); window.scrollTo(0, 0); } })),
     RA.ui, textEl,
     ...[r.text_fa ? el("details", { "data-k": "readFa" }, el("summary", { class: "small", text: "ترجمه فارسی" }), el("p", { class: "small muted", style: "margin-top:6px", text: r.text_fa })) : null].filter(Boolean));
   RA.paint();
@@ -2115,7 +2201,7 @@ function writingView() {
   const tBtn = el("button", { text: wv.task ? "موضوع دیگر" : "گرفتن موضوع از Claude", disabled: !S.sample });
   tBtn.onclick = async () => { const done = busyButton(tBtn, "…"); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); render(); } catch (e) { done(); toast(aiErrorText(e)); } };
   box.append(taskBox, el("div", { class: "row" }, tBtn));
-  const ta = el("textarea", { id: "wText", lang: "sv", dir: "ltr", placeholder: "Skriv här…", oninput: e => { wv.text = e.target.value; cnt.textContent = faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + " کلمه"; } });
+  const ta = el("textarea", { id: "wText", lang: TL(), dir: "ltr", placeholder: C().ph.write, oninput: e => { wv.text = e.target.value; cnt.textContent = faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + " کلمه"; } });
   ta.value = wv.text;
   const cnt = el("span", { class: "small muted", text: faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + " کلمه" });
   const send = el("button", { class: "primary", text: "اصلاح و تحلیل", disabled: !S.sample }); const msg = el("div");
@@ -2142,12 +2228,12 @@ function renderTalk() {
 function importView() {
   const out = [];
   const copy = el("button", { text: "کپی دستورالعمل" });
-  copy.onclick = async () => { try { await navigator.clipboard.writeText(CHATGPT_PROMPT); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } };
-  const pre = el("pre", { class: "prompt", text: CHATGPT_PROMPT });
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(gptPrompt()); toast("کپی شد"); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("متن انتخاب شد؛ کپی کن."); } };
+  const pre = el("pre", { class: "prompt", text: gptPrompt() });
   const tn = todayN();
   if (tn >= 1 && tn <= totalDays()) out.push(el("section", { class: "block" }, el("h2", { text: "پیام شروع جلسه امروز" }), sessionPromptBlock(dayInfo(tn))));
   out.push(el("section", { class: "block" }, el("details", { "data-k": "prompt" }, el("summary", { text: "دستورالعمل ثابت برای ChatGPT" }),
-    el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: "این را یک بار در دستورالعمل Project سوئدی در ChatGPT بگذار. در پایان هر مکالمه بگو «گزارش»." }), pre, el("div", { class: "row" }, copy)))));
+    el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: `این را یک بار در دستورالعمل یک Project ${C().name} در ChatGPT بگذار. در پایان هر مکالمه بگو «گزارش».` }), pre, el("div", { class: "row" }, copy)))));
   const a = transient.analysis || (transient.analysis = { text: "", minutes: "50", result: null });
   const ta = el("textarea", { id: "repText", placeholder: "گزارش پایان جلسه ChatGPT را اینجا بچسبان…", oninput: e => { a.text = e.target.value; } }); ta.value = a.text;
   const mins = el("input", { id: "repMin", type: "number", min: "1", max: "300", value: a.minutes, inputmode: "numeric", oninput: e => { a.minutes = e.target.value; } });
@@ -2177,11 +2263,11 @@ function roleplayView() {
   }
   const box = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rp.sc.fa }), el("button", { class: "ghost", text: "رها کردن", onclick: () => { rp.ctl && rp.ctl.abort(); transient.roleplay = null; render(); } })));
   const chat = el("div", { class: "chat" });
-  rp.turns.slice(1).forEach(t => chat.append(t.role === "assistant" ? svText(t.content, { class: "bubble ai" }, "div") : el("div", { class: "bubble me", lang: "sv", text: t.content })));
-  if (rp.pending != null) chat.append(el("div", { class: "bubble ai", lang: "sv", text: rp.pending || "…" }));
+  rp.turns.slice(1).forEach(t => chat.append(t.role === "assistant" ? svText(t.content, { class: "bubble ai" }, "div") : el("div", { class: "bubble me", lang: TL(), text: t.content })));
+  if (rp.pending != null) chat.append(el("div", { class: "bubble ai", lang: TL(), text: rp.pending || "…" }));
   box.append(chat);
   if (!rp.result) {
-    const inp = el("textarea", { id: "rpInput", lang: "sv", dir: "ltr", style: "min-height:70px", placeholder: "Skriv ditt svar…", disabled: rp.pending != null });
+    const inp = el("textarea", { id: "rpInput", lang: TL(), dir: "ltr", style: "min-height:70px", placeholder: C().ph.reply, disabled: rp.pending != null });
     inp.value = rp.draft || ""; inp.oninput = e => { rp.draft = e.target.value; };
     const send = el("button", { class: "primary", text: "ارسال", disabled: rp.pending != null });
     const sendIt = () => { const t = (rp.draft || "").trim(); if (!t) return; rp.draft = ""; rp.turns.push({ role: "user", content: t }); rpReply(); };
@@ -2440,6 +2526,67 @@ function settingsBlock() {
       el("label", { for: "setWeeks" }, "طول دوره (هفته)", wk), el("label", { for: "setStart" }, "تاریخ شروع دوره", sd)),
     el("p", { class: "small muted", text: "سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد." }),
     el("div", { class: "row" }, btn));
+}
+
+/* ---------- Courses: each language keeps its own course-<code> document and collections; the profile's
+   activeCourse says which one is open. Switching never deletes anything. ---------- */
+const courseDocs = {};
+function readCourseDocs() {
+  Promise.all(Object.keys(COURSES).map(code => S.db.doc(base() + "/course-" + code).get()
+    .then(sn => { courseDocs[code] = sn.exists ? sn.data() : null; }).catch(() => {})))
+    .then(() => { if (current === "setup") rerenderIfQuiet(); });
+}
+async function switchCourse(code, newCourse) {
+  TTS.stop(); try { Cloud.stopPrefetch(); } catch {} if (RA.state !== "idle") RA.stop();
+  if (newCourse) await S.db.doc(base() + "/course-" + code).set(newCourse);
+  courseDocs[code] = newCourse || courseDocs[code] || null;
+  Object.assign(transient, freshTransient());
+  await S.db.doc(base() + "/profile").update({ activeCourse: code });
+  location.hash = "#plan";
+  toast(`دوره ${COURSES[code].name} باز شد`);
+}
+function newCourseForm(code) {
+  const c = COURSES[code];
+  const f = transient.newCourse || (transient.newCourse = { code, level: "A1", target: "A2", weeks: c.weeks, start: dayKey() });
+  const lv = el("select", { id: "ncLevel", onchange: e => { f.level = e.target.value; if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) f.target = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(f.level) + 2)]; render(); } }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, f.level)));
+  const tg = el("select", { id: "ncTarget", onchange: e => { f.target = e.target.value; } }, ...LEVELS.filter(v => LEVELS.indexOf(v) > LEVELS.indexOf(f.level)).map(v => levelOpt(v, f.target)));
+  const wk = el("input", { id: "ncWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(f.weeks), oninput: e => { f.weeks = e.target.value; } });
+  const sd = el("input", { id: "ncStart", type: "date", value: f.start, oninput: e => { f.start = e.target.value; } });
+  const msg = el("div");
+  const go = el("button", { class: "primary", text: `شروع دوره ${c.name}` });
+  go.onclick = async () => {
+    const weeks = Math.round(Number(f.weeks));
+    if (!(weeks >= 1 && weeks <= 52)) { msg.replaceChildren(el("p", { class: "note", text: "طول دوره باید بین ۱ تا ۵۲ هفته باشد." })); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)) { msg.replaceChildren(el("p", { class: "note", text: "تاریخ شروع را انتخاب کن." })); return; }
+    const done = busyButton(go, "در حال آماده‌سازی…");
+    try { await switchCourse(code, { lang: code, level: f.level, targetLevel: f.target, weeks, startDate: f.start, created: Date.now() }); }
+    catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن." })); }
+  };
+  return el("div", { class: "plain", style: "border-top:1px solid var(--line);padding-top:12px" },
+    el("h3", { text: `دوره تازه: ${c.name}` }),
+    el("div", { class: "sugrid" },
+      el("label", { for: "ncLevel" }, "سطح فعلی", lv), el("label", { for: "ncTarget" }, "سطح هدف", tg),
+      el("label", { for: "ncWeeks" }, "طول دوره (هفته)", wk), el("label", { for: "ncStart" }, "تاریخ شروع", sd)),
+    el("p", { class: "small muted", text: `برنامه آماده ${c.name} ${faNum(c.weeks)} هفته است. دوره فعلی و داده‌هایش سر جایش می‌ماند و هر وقت بخواهی می‌توانی به آن برگردی.` }),
+    msg, el("div", { class: "row" }, go, el("button", { class: "ghost", text: "انصراف", onclick: () => { transient.newCourse = null; render(); } })));
+}
+function coursesBlock() {
+  if (!transient.courseDocsRead) { transient.courseDocsRead = true; readCourseDocs(); }
+  const box = el("section", { class: "block" }, el("h2", { text: "دوره‌ها" }),
+    el("p", { class: "small muted", text: "هر زبان دوره و داده‌های جدای خودش را دارد: کارت‌ها، جعبه لایتنر، خطاها، تکالیف و درس‌ها. رفتن به دوره دیگر چیزی را پاک نمی‌کند." }));
+  const list = el("div", { class: "list" });
+  for (const c of Object.values(COURSES)) {
+    const active = c.code === C().code, doc = active ? S.course : courseDocs[c.code];
+    const info = active ? "دوره فعلی" : doc ? `سطح ${doc.level || "A1"}${doc.targetLevel ? " ← " + doc.targetLevel : ""} · شروع ${doc.startDate || ""}` : doc === null ? "هنوز شروع نشده" : "…";
+    let act = null;
+    if (active) act = el("span", { class: "pill resolved", text: "فعال" });
+    else if (doc) { const b = el("button", { text: "رفتن به این دوره" }); b.onclick = async () => { const done = busyButton(b, "…"); try { await switchCourse(c.code); } catch { done(); toast("عوض نشد؛ دوباره امتحان کن."); } }; act = b; }
+    else if (doc === null) act = el("button", { class: "primary", text: `شروع ${c.name}`, disabled: !!transient.newCourse, onclick: () => { transient.newCourse = null; newCourseForm(c.code); render(); } });
+    list.append(el("div", { class: "li" }, el("div", null, el("b", { text: c.name }), el("div", { class: "small muted", text: info })), act));
+  }
+  box.append(list);
+  if (transient.newCourse && COURSES[transient.newCourse.code]) box.append(newCourseForm(transient.newCourse.code));
+  return box;
 }
 
 /* BACKUP-BEGIN — full backup, restore and reset of the learner's data. Self-contained so tests/backup.test.mjs can run it against a fake store. */
@@ -2748,7 +2895,7 @@ const LEVEL_FA = { A1: "مبتدی", "A1+": "", A2: "پایه", "A2+": "", B1: "
 const levelOpt = (v, sel) => el("option", { value: v, text: v + (LEVEL_FA[v] ? " · " + LEVEL_FA[v] : ""), selected: v === sel });
 const UI_LANGS = [["fa", "فارسی", true], ["en", "English (به‌زودی)", false], ["sv", "Svenska (به‌زودی)", false]];
 function setupView() {
-  const f = transient.setup || (transient.setup = { ui: "fa", lang: "sv", level: "A1", target: "A2", weeks: 8, start: dayKey() });
+  const f = transient.setup || (transient.setup = { ui: "fa", lang: TL(), level: "A1", target: "A2", weeks: 8, start: dayKey() });
   const ui = el("select", { id: "suUi", onchange: e => { f.ui = e.target.value; } }, ...UI_LANGS.map(([v, t, on]) => el("option", { value: v, text: t, disabled: !on, selected: v === f.ui })));
   const lang = el("select", { id: "suLang", onchange: e => { f.lang = e.target.value; f.weeks = COURSES[f.lang].weeks; render(); } }, ...Object.values(COURSES).map(c => el("option", { value: c.code, text: c.name, selected: c.code === f.lang })));
   const lv = el("select", { id: "suLevel", onchange: e => { f.level = e.target.value; if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) f.target = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(f.level) + 2)]; render(); } }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, f.level)));
