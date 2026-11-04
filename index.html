@@ -217,6 +217,13 @@ pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radiu
 .lbox button.due{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .lbox button.done{background:var(--good-soft)}
 @media (max-width:520px){.lbox{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.modal{position:fixed;inset:0;z-index:20;background:color-mix(in srgb, var(--ink) 45%, transparent);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+button.danger{background:var(--lingon);border-color:var(--lingon);color:#fff}
+.dangerzone{border-color:color-mix(in srgb, var(--lingon) 45%, var(--line))}
+.sugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.sugrid{grid-template-columns:1fr}}
+body.gated nav.tabs{display:none}
 .tiny{font-size:11.5px;line-height:1.5}
 .exfa{text-align:center}
 .moreex{width:100%;align-items:center;gap:8px}
@@ -586,7 +593,9 @@ function sayBtn(text, opts = {}) {
 
 /* ---------- State ---------- */
 const S = { verbs: {}, db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
-const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"];
+const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"] || COURSES.sv;
+/* Course length chosen at setup; older courses use the course plan's length. */
+const courseWeeks = () => { const w = Math.round(Number(S.course && S.course.weeks)); return w >= 1 && w <= 52 ? w : C().weeks; };
 const catLabel = k => (C().categories.find(c => c[0] === k) || [k, k])[1];
 const base = () => "data/users/" + S.uid;
 const courseRef = () => S.db.doc(base() + "/course-" + C().code);
@@ -595,7 +604,7 @@ const col = name => courseRef().collection(name);
 function weekInfo() {
   const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00");
   const days = Math.floor((Date.now() - start.getTime()) / DAY);
-  const week = Math.min(C().weeks, Math.max(1, Math.floor(Math.max(days, 0) / 7) + 1));
+  const week = Math.min(courseWeeks(), Math.max(1, Math.floor(Math.max(days, 0) / 7) + 1));
   return { day: Math.max(days + 1, 0), week, started: days >= 0, plan: C().weekPlan[week - 1] || null };
 }
 const level = () => (S.course && S.course.level) || "A1";
@@ -1114,9 +1123,10 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [settingsBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
-const transient = { planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
+const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
+const transient = freshTransient();
 
 function route() {
   let h = (location.hash || "#plan").slice(1);
@@ -1133,10 +1143,17 @@ function render() {
   hideWordPop();
   const v = $("#view");
   const w = weekInfo();
-  $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی";
-  $("#hdrSub").textContent = `${C().name} · سطح ${level()}`;
+  $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(courseWeeks())}` : "شروع دوره به‌زودی";
+  $("#hdrSub").textContent = `${C().name} · سطح ${level()}` + (S.course && S.course.targetLevel ? ` ← ${S.course.targetLevel}` : "");
   if (!S.db) { v.replaceChildren(el("div", { class: "empty" }, S.dbChecked ? "برای ذخیره پیشرفت باید با حساب claude.ai وارد شده باشی و این صفحه را داخل claude.ai باز کنی." : "در حال اتصال به دیتابیس…")); return; }
   if (!S.uid) { v.replaceChildren(el("div", { class: "empty", text: "حساب کاربری شناسایی نشد. وارد claude.ai شو و صفحه را دوباره باز کن." })); return; }
+  const gate = S.maint ? "maint" : S.needSetup ? "setup" : !S.loaded.profile ? "wait" : "";
+  document.body.classList.toggle("gated", !!gate);
+  if (gate) {
+    $("#hdrWeek").textContent = gate === "setup" ? "راه‌اندازی" : "…"; $("#hdrSub").textContent = "";
+    v.replaceChildren(...(gate === "maint" ? maintView() : gate === "setup" ? setupView() : [el("div", { class: "empty", text: "در حال اتصال به دیتابیس…" })]));
+    return;
+  }
   const open = new Set([...v.querySelectorAll("details[open][data-k]")].map(d => d.dataset.k));
   const parts = [].concat(VIEWS[current]()).filter(Boolean);
   if (transient.fromPlan && current !== "plan") parts.unshift(el("div", { class: "backbar" }, el("span", { text: "در حال انجام تکلیف امروز" }), el("a", { href: "#plan", text: "بازگشت به تکلیف" })));
@@ -1147,7 +1164,7 @@ function render() {
 let renderPending = false;
 function rerenderIfQuiet() {
   const quietView = current === "plan" || current === "lesson" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
-  if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
+  if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(courseWeeks())}` : "شروع دوره به‌زودی"; return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
   render();
@@ -1158,7 +1175,7 @@ function renderHome() {
   const w = weekInfo(), due = dueCards(), act = activeErrors(), mins = weekMinutes();
   const out = [];
   const plan = el("section", { class: "block" },
-    el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: w.plan ? w.plan.t : "برنامه این هفته" }), el("span", { class: "small muted", text: w.started ? `روز ${faNum(w.day)} از ${faNum(C().weeks * 7)}` : "" })));
+    el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: w.plan ? w.plan.t : "برنامه این هفته" }), el("span", { class: "small muted", text: w.started ? `روز ${faNum(w.day)} از ${faNum(courseWeeks() * 7)}` : "" })));
   if (w.plan) plan.append(
     el("p", { class: "small" }, el("b", { text: "گرامر: " }), w.plan.g),
     el("p", { class: "small" }, el("b", { text: "مکالمه: " }), w.plan.s),
@@ -1208,7 +1225,7 @@ function logTimeBlock() {
    Manual ticks live in days/<YYYY-MM-DD>; grammar lessons are kept in lessons/w<week>-d<part> so they can be reread. */
 function dayKey(t = Date.now()) { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
-const totalDays = () => C().weeks * 7;
+const totalDays = () => courseWeeks() * 7;
 function courseStartDate() { return new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00"); }
 /* Course day n (1-based): its date, week, part of the week and where it sits relative to today. */
 function dayInfo(n) {
@@ -1268,7 +1285,7 @@ function lessonBlock(di) {
   const box = el("div", { class: "plain" });
   const btn = el("button", { class: text ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : text ? "نوشتن دوباره درس" : "نوشتن درس این روز", disabled: L.busy || !S.sample });
   btn.onclick = async () => {
-    if (text && !confirm("درس فعلی با درس تازه جایگزین شود؟")) return;
+    if (text && !(await askConfirm({ title: "نوشتن دوباره درس", text: "درس فعلی با درس تازه جایگزین شود؟", ok: "جایگزین کن" }))) return;
     const refresh = !!text; L.busy = true; L.error = ""; L.text = ""; render();
     try {
       const r = await ai(lessonPrompt(di, Math.min(di.d, 6)), { cache: { gcTime: 864e5, refresh }, onText: ({ text }) => { L.text = text; const out = document.querySelector("#lessonOut"); if (out) fillLesson(out, text); } });
@@ -1300,7 +1317,7 @@ function pronBlock(di) {
   const box = el("div", { class: "plain" });
   const btn = el("button", { class: saved ? "" : "primary", text: L.busy ? "Claude در حال نوشتن…" : saved ? "متن تازه" : "ساختن متن سایه‌خوانی", disabled: L.busy || !S.sample });
   btn.onclick = async () => {
-    if (saved && !confirm("متن فعلی با متن تازه جایگزین شود؟")) return;
+    if (saved && !(await askConfirm({ title: "متن تازه", text: "متن فعلی با متن تازه جایگزین شود؟", ok: "جایگزین کن" }))) return;
     L.busy = true; L.error = ""; render();
     try {
       const r = await aiJson(pronPrompt2(di), { cache: false });
@@ -2385,7 +2402,7 @@ function heatStyle(v) { if (v == null) return ""; const p = Math.max(0, Math.min
 function scoresBlock() {
   const w = weekInfo();
   const box = el("section", { class: "block" }, el("h2", { text: "نمره‌های هفتگی" }), el("p", { class: "small muted", text: "در پایان هر هفته بعد از آزمون، به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف همان هفته." }));
-  const wk = el("select", { id: "scWeek" }, ...Array.from({ length: C().weeks }, (_, i) => el("option", { value: String(i + 1), text: "هفته " + faNum(i + 1), selected: i + 1 === w.week })));
+  const wk = el("select", { id: "scWeek" }, ...Array.from({ length: courseWeeks() }, (_, i) => el("option", { value: String(i + 1), text: "هفته " + faNum(i + 1), selected: i + 1 === w.week })));
   const fields = SKILLS.map(([k, l]) => { const s = el("select", { id: "sc_" + k }, el("option", { value: "", text: "–" }), ...["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"].map(v => el("option", { value: v, text: faNum(v) }))); return [k, l, s]; });
   const fill = () => { const d = S.scores.find(x => x.week === Number(wk.value)) || {}; fields.forEach(([k, , s]) => { s.value = d[k] != null ? String(d[k]) : ""; }); };
   wk.onchange = fill; fill();
@@ -2403,23 +2420,374 @@ function scoresBlock() {
 }
 function settingsBlock() {
   const c = S.course || {};
-  const lv = el("select", { id: "setLevel" }, ...["A1", "A1+", "A2", "A2+", "B1"].map(v => el("option", { value: v, text: v, selected: v === level() })));
+  const lv = el("select", { id: "setLevel" }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, level())));
+  const tg = el("select", { id: "setTarget" }, el("option", { value: "", text: "—", selected: !c.targetLevel }), ...LEVELS.slice(1).map(v => levelOpt(v, c.targetLevel)));
+  const wk = el("input", { id: "setWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(courseWeeks()) });
   const sd = el("input", { id: "setStart", type: "date", value: c.startDate || C().defaultStart });
-  const btn = el("button", { text: "ذخیره تنظیمات" });
-  btn.onclick = async () => { const done = busyButton(btn, "…"); try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, startDate: sd.value || C().defaultStart, updated: Date.now() })); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); } done(); };
-  const exp = el("button", { text: "خروجی JSON" }); const expMsg = el("div");
-  exp.onclick = async () => {
-    const data = { exportedAt: new Date().toISOString(), version: 1, profile: S.profile, course: { lang: C().code, ...S.course }, errors: [...S.errors.values()], cards: S.cards, sessions: S.sessions, scores: S.scores, readings: S.readings, verbs: Object.entries(S.verbs).map(([id, v]) => ({ id, ...v })) };
-    const json = JSON.stringify(data, null, 2);
-    const dl = await claude.use("downloads").catch(() => null);
-    if (dl) { try { await dl.save({ filename: `language-notebook-${C().code}-${new Date().toISOString().slice(0, 10)}.json`, data: json }); toast("فایل آماده شد"); return; } catch (e) { if (e && e.code === "declined") return; } }
-    const ta = el("textarea", { readonly: true, dir: "ltr" }); ta.value = json;
-    expMsg.replaceChildren(el("p", { class: "small muted", text: "دانلود ممکن نشد؛ متن زیر را کپی کن." }), ta);
+  const btn = el("button", { class: "primary", text: "ذخیره" });
+  btn.onclick = async () => {
+    const weeks = Math.round(Number(wk.value));
+    if (!(weeks >= 1 && weeks <= 52)) return toast("طول دوره باید بین ۱ تا ۵۲ هفته باشد.");
+    if (tg.value && LEVELS.indexOf(tg.value) <= LEVELS.indexOf(lv.value)) return toast("سطح هدف باید بالاتر از سطح فعلی باشد.");
+    const done = busyButton(btn, "…");
+    try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, targetLevel: tg.value || null, weeks, startDate: sd.value || C().defaultStart, updated: Date.now() })); toast("ذخیره شد"); } catch { toast("ذخیره نشد."); }
+    done();
   };
-  return el("section", { class: "block" }, el("h2", { text: "تنظیمات و پشتیبان" }),
-    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "setLevel", style: "max-width:140px" }, "سطح فعلی", lv), el("label", { for: "setStart", style: "max-width:200px" }, "تاریخ شروع دوره", sd), btn),
-    el("p", { class: "small muted", text: "سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد. خروجی JSON برای پشتیبان و انتقال به نسخه اپلیکیشن است." }),
-    el("div", { class: "row" }, exp), expMsg);
+  return el("section", { class: "block" }, el("h2", { text: "تنظیمات دوره" }),
+    el("p", { class: "small" }, el("b", { text: "زبان: " }), C().name, " · ", el("b", { text: "زبان برنامه: " }), "فارسی"),
+    el("div", { class: "sugrid" },
+      el("label", { for: "setLevel" }, "سطح فعلی", lv), el("label", { for: "setTarget" }, "سطح هدف", tg),
+      el("label", { for: "setWeeks" }, "طول دوره (هفته)", wk), el("label", { for: "setStart" }, "تاریخ شروع دوره", sd)),
+    el("p", { class: "small muted", text: "سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد." }),
+    el("div", { class: "row" }, btn));
+}
+
+/* BACKUP-BEGIN — full backup, restore and reset of the learner's data. Self-contained so tests/backup.test.mjs can run it against a fake store. */
+const Backup = (() => {
+  const FORMAT = "language-notebook-backup", VERSION = 2;
+  /* Every collection the app keeps under course-<code>. A new collection must be added here, or backup and reset miss it. */
+  const SUBS = ["errors", "cards", "sessions", "readings", "scores", "days", "lessons", "verbs", "drills", "lookups", "audio"];
+  const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+  const PAGE = 1000, POOL = 4;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+  /* Busy or flaky store: wait and try again; anything else fails at once. */
+  async function retry(fn, tries = 6) {
+    for (let k = 0; ; k++) {
+      try { return await fn(); }
+      catch (e) { const c = e && e.code; if (k >= tries - 1 || (c !== "resource_exhausted" && c !== "unavailable")) throw e; await sleep(Backup.backoff * (k + 1) * (k + 1)); }
+    }
+  }
+  /* A few writes at a time; each document is written once. */
+  async function pool(items, fn, onStep) {
+    let i = 0, done = 0;
+    const worker = async () => { while (i < items.length) { const it = items[i++]; await fn(it); done++; if (onStep) onStep(done, items.length); } };
+    await Promise.all(Array.from({ length: Math.min(POOL, items.length) }, worker));
+  }
+  /* Read a whole collection. Past 1000 documents it pages on a timestamp field, so large collections (lookups, audio) are read in full. */
+  async function readAll(colRef) {
+    const out = new Map();
+    const first = await retry(() => colRef.limit(PAGE).get());
+    first.docs.forEach(d => out.set(d.id, d.data()));
+    if (first.size < PAGE) return out;
+    for (const f of ["created", "date", "updated", "firstSeen"]) {
+      let last = -1e15; // a number the store can send as JSON (timestamps are all positive)
+      for (let guard = 0; guard < 200; guard++) {
+        const q = await retry(() => colRef.where(f, ">=", last).orderBy(f).limit(PAGE).get());
+        let added = 0, max = last;
+        for (const d of q.docs) { if (!out.has(d.id)) { out.set(d.id, d.data()); added++; } const v = d.data()[f]; if (typeof v === "number" && v > max) max = v; }
+        if (q.size < PAGE || (!added && max === last)) break;
+        last = max === last ? last + 1e-6 : max;
+      }
+    }
+    return out;
+  }
+  /* Everything under the learner's root, as relative path → body. */
+  async function dump(db, root, codes, onProgress) {
+    const docs = {};
+    const p = await retry(() => db.doc(root + "/profile").get());
+    if (p.exists) docs["profile"] = p.data();
+    let step = 0; const total = codes.length * (SUBS.length + 1);
+    for (const code of codes) {
+      const base = "course-" + code;
+      const c = await retry(() => db.doc(root + "/" + base).get());
+      if (c.exists) docs[base] = c.data();
+      if (onProgress) onProgress(++step, total);
+      for (const sub of SUBS) {
+        const all = await readAll(db.doc(root + "/" + base).collection(sub));
+        for (const [id, body] of all) docs[base + "/" + sub + "/" + id] = body;
+        if (onProgress) onProgress(++step, total);
+      }
+    }
+    return { format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), counts: count(docs), docs: JSON.parse(JSON.stringify(docs)) };
+  }
+  function count(docs) {
+    const c = {};
+    for (const k of Object.keys(docs)) { const parts = k.split("/"); const key = parts.length === 1 ? parts[0] : parts[0] + "/" + parts[1]; c[key] = (c[key] || 0) + 1; }
+    return c;
+  }
+  /* Only paths this app writes are accepted, so a file can never write outside the learner's own data. */
+  function pathOk(k, codes) {
+    const parts = k.split("/");
+    if (parts.length === 1) return k === "profile" || codes.some(c => k === "course-" + c);
+    if (parts.length !== 3) return false;
+    return codes.some(c => parts[0] === "course-" + c) && SUBS.includes(parts[1]) && SEG.test(parts[2]) && parts[2] !== "." && parts[2] !== "..";
+  }
+  /* The first export format (version 1) kept only some collections; it is turned into paths here. */
+  function fromLegacy(d) {
+    const code = (d.course && d.course.lang) || (d.profile && d.profile.activeCourse) || "sv";
+    const base = "course-" + code, docs = {};
+    const strip = (x, ...keys) => { const o = { ...x }; keys.forEach(k => delete o[k]); return o; };
+    if (isObj(d.profile)) docs.profile = d.profile;
+    if (isObj(d.course)) docs[base] = d.course;
+    (d.errors || []).forEach(e => { if (isObj(e) && e.cat) docs[`${base}/errors/${e.cat}`] = e; });
+    for (const sub of ["cards", "sessions", "readings", "verbs"]) (d[sub] || []).forEach(x => { if (isObj(x) && x.id) docs[`${base}/${sub}/${x.id}`] = strip(x, "id"); });
+    (d.scores || []).forEach(x => { if (isObj(x) && x.week) docs[`${base}/scores/w${x.week}`] = x; });
+    return docs;
+  }
+  /* Checks a parsed file. Returns {ok, docs, counts} or {ok:false, error}. */
+  function validate(data, codes) {
+    if (!isObj(data)) return { ok: false, error: "فایل پشتیبان معتبر نیست." };
+    let docs;
+    if (data.format === FORMAT && isObj(data.docs)) docs = data.docs;
+    else if (data.version === 1 && (Array.isArray(data.cards) || isObj(data.course))) docs = fromLegacy(data);
+    else return { ok: false, error: "این فایل، پشتیبان دفتر زبان نیست." };
+    const keys = Object.keys(docs);
+    if (!keys.length) return { ok: false, error: "فایل پشتیبان خالی است." };
+    const bad = keys.find(k => !pathOk(k, codes) || !isObj(docs[k]));
+    if (bad) return { ok: false, error: "فایل بخشی دارد که به این برنامه تعلق ندارد: " + bad };
+    if (!docs.profile) return { ok: false, error: "در فایل پشتیبان، تنظیمات کاربر (profile) نیست." };
+    return { ok: true, docs, counts: count(docs) };
+  }
+  /* Deletes every document the app keeps for this learner. Returns how many were deleted. */
+  async function wipe(db, root, codes, onProgress) {
+    let n = 0;
+    for (const code of codes) {
+      const cref = db.doc(root + "/course-" + code);
+      for (const sub of SUBS) {
+        const colRef = cref.collection(sub);
+        for (let guard = 0; guard < 500; guard++) {
+          const q = await retry(() => colRef.limit(PAGE).get());
+          if (!q.size) break;
+          await pool(q.docs, d => retry(() => colRef.doc(d.id).delete()));
+          n += q.size; if (onProgress) onProgress(n);
+        }
+      }
+      const c = await retry(() => cref.get());
+      if (c.exists) { await retry(() => cref.delete()); n++; }
+    }
+    const p = await retry(() => db.doc(root + "/profile").get());
+    if (p.exists) { await retry(() => db.doc(root + "/profile").delete()); n++; }
+    if (onProgress) onProgress(n);
+    return n;
+  }
+  /* Full restore: empties the store, then writes every document of the file. Course data first, the profile last,
+     so the app only leaves its setup page once everything is back. */
+  async function restore(db, root, docs, codes, onProgress) {
+    await wipe(db, root, codes, n => onProgress && onProgress("wipe", n));
+    const keys = Object.keys(docs);
+    const children = keys.filter(k => k.includes("/")), courses = keys.filter(k => k.startsWith("course-") && !k.includes("/"));
+    await pool(children, k => retry(() => db.doc(root + "/" + k).set(docs[k])), (d, t) => onProgress && onProgress("write", d, keys.length));
+    for (const k of courses) await retry(() => db.doc(root + "/" + k).set(docs[k]));
+    await retry(() => db.doc(root + "/profile").set(docs.profile));
+    if (onProgress) onProgress("write", keys.length, keys.length);
+    return keys.length;
+  }
+  return { FORMAT, VERSION, SUBS, backoff: 400, dump, validate, wipe, restore, fromLegacy, count };
+})();
+/* BACKUP-END */
+
+/* ---------- Live data ----------
+   The profile says which course is active; the course's listeners are (re)opened whenever that changes.
+   No profile means a new or emptied store: the setup page is shown. */
+let courseUnsubs = [], subCode = null, profileUnsub = null;
+function clearCourseState() {
+  Object.assign(S, { verbs: {}, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {} });
+  S.loaded = { profile: S.loaded.profile };
+  lookMem.clear(); lookByWord.clear();
+  try { Cloud.mem.clear(); } catch {}
+}
+function stopCourseListeners() { courseUnsubs.forEach(u => { try { u(); } catch {} }); courseUnsubs = []; subCode = null; }
+function startProfileListener() {
+  if (profileUnsub) try { profileUnsub(); } catch {}
+  profileUnsub = S.db.doc(base() + "/profile").onSnapshot(snap => {
+    if (S.maint) return;
+    if (!snap.exists) {
+      if (snap.metadata.fromCache) return;
+      S.profile = null; S.needSetup = true; S.loaded.profile = true;
+      stopCourseListeners(); clearCourseState(); render(); return;
+    }
+    S.profile = snap.data() || null; S.needSetup = false; S.loaded.profile = true;
+    if (subCode !== C().code) startCourseListeners();
+    rerenderIfQuiet();
+  }, () => {});
+}
+function startCourseListeners() {
+  stopCourseListeners(); clearCourseState();
+  subCode = C().code;
+  const on = u => courseUnsubs.push(u);
+  const slow = setTimeout(() => { if (!S.loaded.course) toast("اتصال به دیتابیس کند است…"); }, 10000);
+  on(() => clearTimeout(slow));
+  on(courseRef().onSnapshot(async snap => {
+    clearTimeout(slow); S.loaded.course = true;
+    if (!snap.exists && !snap.metadata.fromCache) {
+      // A profile without its course document (an older setup): create the course with defaults once.
+      if (!S.maint && S.profile) { try { await courseRef().set({ lang: C().code, level: "A1", startDate: C().defaultStart, created: Date.now() }); } catch {} }
+      return;
+    }
+    S.course = snap.data() || null; rerenderIfQuiet();
+  }, () => {}));
+  on(col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) rememberLookup(d.id, x); } S.loaded.lookups = true; }, () => {}));
+  on(col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {}));
+  on(col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
+  on(col("verbs").onSnapshot(q => { S.verbs = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.verbs = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
+  on(col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
+  const code = subCode;
+  col("drills").doc("current").get().then(snap => {
+    if (subCode !== code) return;
+    const x = snap.exists ? snap.data() : null;
+    if (x && (x.items || []).length && !transient.drill) { transient.drill = { items: x.items, answers: x.answers || x.items.map(() => ""), results: x.results || null, t0: x.t0 || Date.now() }; if (current === "drill") render(); }
+  }).catch(() => {});
+  on(col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
+  on(col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {}));
+  on(col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
+  on(col("lessons").onSnapshot(q => { S.lessons = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
+}
+
+/* ---------- In-page confirmation (the viewer blocks window.confirm) ---------- */
+function askConfirm({ title, text, ok = "تأیید", cancel = "انصراف", danger = false, typeWord = "" }) {
+  return new Promise(resolve => {
+    const prev = document.activeElement;
+    const inp = typeWord ? el("input", { id: "cfType", dir: "rtl", autocomplete: "off", placeholder: typeWord }) : null;
+    const okB = el("button", { class: danger ? "danger" : "primary", text: ok, disabled: !!typeWord });
+    const noB = el("button", { text: cancel });
+    const box = el("div", { class: "modal", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "cfTitle" },
+      el("div", { class: "modal-card" }, el("h2", { id: "cfTitle", text: title }), ...(Array.isArray(text) ? text : [text]).map(t => typeof t === "string" ? el("p", { text: t }) : t),
+        inp ? el("label", { for: "cfType" }, `برای تأیید بنویس «${typeWord}»`, inp) : null,
+        el("div", { class: "row", style: "justify-content:flex-end" }, noB, okB)));
+    const close = v => { box.remove(); document.removeEventListener("keydown", onKey, true); try { prev && prev.focus(); } catch {} resolve(v); };
+    const onKey = e => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+    if (inp) inp.oninput = () => { okB.disabled = inp.value.trim() !== typeWord; };
+    okB.onclick = () => close(true); noB.onclick = () => close(false);
+    box.onclick = e => { if (e.target === box) close(false); };
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(box);
+    (inp || noB).focus();
+  });
+}
+
+/* ---------- Backup, restore and reset (UI) ---------- */
+const allCodes = () => Object.keys(COURSES);
+function maintView() {
+  const m = S.maint;
+  const pct = m.total ? Math.round(m.done / m.total * 100) : null;
+  return [el("section", { class: "block" }, el("h2", { text: m.title }), el("p", { text: m.text || "" }),
+    pct != null ? el("div", { class: "bar" }, el("i", { style: `width:${pct}%` })) : null,
+    el("p", { class: "small muted", text: m.note || "تا پایان کار این صفحه را نبند." }))];
+}
+let maintTick = 0;
+function setMaint(patch) { S.maint = { ...(S.maint || {}), ...patch }; const t = Date.now(); if (t - maintTick > 150 || patch.force) { maintTick = t; render(); } }
+async function saveBackupFile(btn) {
+  const done = busyButton(btn, "در حال جمع‌آوری…");
+  try {
+    const data = await Backup.dump(S.db, base(), allCodes());
+    const json = JSON.stringify(data);
+    const name = `language-notebook-backup-${dayKey()}.json`;
+    const dl = await claude.use("downloads").catch(() => null);
+    if (dl) { try { await dl.save({ filename: name, data: json }); toast(`پشتیبان ذخیره شد (${faNum(Object.keys(data.docs).length)} سند)`); done(); return; } catch (e) { if (e && e.code === "declined") { done(); return; } } }
+    transient.backupText = json; toast("ذخیره فایل ممکن نشد؛ متن پشتیبان پایین صفحه است.");
+  } catch (e) { toast("پشتیبان ساخته نشد. اتصال را بررسی کن و دوباره امتحان کن."); }
+  done(); render();
+}
+const countsText = c => {
+  const n = (k) => Object.entries(c).filter(([p]) => p.endsWith("/" + k)).reduce((a, [, v]) => a + v, 0);
+  return `${faNum(n("cards"))} کارت، ${faNum(n("days"))} روز تکلیف، ${faNum(n("sessions"))} جلسه، ${faNum(n("lessons"))} درس، ${faNum(n("audio"))} صدای ذخیره‌شده، ${faNum(n("lookups"))} معنی واژه`;
+};
+function readFileText(file) {
+  if (file.text) return file.text();
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsText(file); });
+}
+async function restoreFromFile(file) {
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await readFileText(file)); } catch { toast("این فایل JSON معتبر نیست."); return; }
+  const v = Backup.validate(data, allCodes());
+  if (!v.ok) { toast(v.error); return; }
+  const when = data.exportedAt ? fmtLongDate(Date.parse(data.exportedAt)) : "نامعلوم";
+  const ok = await askConfirm({ title: "بازیابی از فایل", danger: true, ok: "بازیابی کن",
+    text: [`پشتیبان تاریخ ${when}: ${countsText(v.counts)}.`, "همه داده‌های فعلی این برنامه پاک می‌شود و داده‌های فایل جای آن را می‌گیرد. کارهایی که بعد از ساختن این پشتیبان انجام داده‌ای از بین می‌رود."] });
+  if (!ok) return;
+  await runMaint("بازیابی از فایل", async () => {
+    await Backup.restore(S.db, base(), v.docs, allCodes(), (phase, d, t) => setMaint(phase === "wipe" ? { text: `پاک کردن داده‌های فعلی… ${faNum(d)} سند` } : { text: `نوشتن داده‌های فایل… ${faNum(d)} از ${faNum(t)}`, done: d, total: t }));
+  }, "بازیابی کامل شد", "بازیابی کامل نشد. برای جلوگیری از داده ناقص، دوباره همان فایل را بازیابی کن.");
+}
+async function startOver() {
+  const ok = await askConfirm({ title: "شروع دوباره", danger: true, ok: "همه را پاک کن", typeWord: "پاک کن",
+    text: ["همه داده‌های این برنامه پاک می‌شود: کارت‌ها، جعبه لایتنر، تکالیف انجام‌شده، درس‌ها، خطاها، جلسه‌ها، صداهای ذخیره‌شده و تنظیمات.", "اگر ممکن است بعداً لازم شود، اول «ذخیره تنظیمات در فایل» را بزن. این کار برگشت ندارد."] });
+  if (!ok) return;
+  await runMaint("شروع دوباره", async () => {
+    await Backup.wipe(S.db, base(), allCodes(), n => setMaint({ text: `پاک کردن… ${faNum(n)} سند` }));
+  }, "همه داده‌ها پاک شد", "پاک کردن کامل نشد. دوباره «شروع دوباره» را بزن.");
+}
+/* Runs a whole-store job with the listeners closed, then reopens them from the stored state. */
+async function runMaint(title, job, okMsg, failMsg) {
+  TTS.stop(); try { Cloud.stopPrefetch(); } catch {}
+  stopCourseListeners();
+  S.maint = { title, text: "آماده‌سازی…", done: 0, total: 0 }; render();
+  let failed = false;
+  try { await job(); } catch (e) { failed = true; }
+  S.maint = null;
+  clearCourseState();
+  Object.assign(transient, freshTransient());
+  S.profile = null; S.needSetup = false; S.loaded = {};
+  startProfileListener();
+  location.hash = "#plan";
+  render();
+  toast(failed ? failMsg : okMsg);
+}
+function backupBlock() {
+  const save = el("button", { class: "primary", text: "ذخیره تنظیمات در فایل" });
+  save.onclick = () => saveBackupFile(save);
+  const fileIn = el("input", { id: "restoreFile", type: "file", accept: ".json,application/json", hidden: true, onchange: e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; restoreFromFile(f); } });
+  const rest = el("button", { text: "بازیابی تنظیمات از فایل", onclick: () => fileIn.click() });
+  const out = el("section", { class: "block" }, el("h2", { text: "پشتیبان" }),
+    el("p", { class: "small muted", text: "«ذخیره تنظیمات در فایل» همه داده‌های برنامه را در یک فایل می‌گذارد: تنظیمات، کارت‌ها و جعبه لایتنر، تکالیف و روزهای انجام‌شده، درس‌ها، خطاها، جلسه‌ها، متن‌های خواندن، صرف فعل‌ها، معنی واژه‌ها و صداهای ذخیره‌شده. «بازیابی» همه داده‌های فعلی را با محتوای فایل عوض می‌کند." }),
+    el("div", { class: "row" }, save, rest, fileIn));
+  if (transient.backupText) { const ta = el("textarea", { id: "backupText", readonly: true, dir: "ltr" }); ta.value = transient.backupText; out.append(el("p", { class: "small muted", text: "ذخیره فایل در این نما ممکن نشد. این متن را کپی کن و در یک فایل .json نگه دار." }), ta); }
+  return out;
+}
+function dangerBlock() {
+  return el("section", { class: "block dangerzone" }, el("h2", { text: "شروع دوباره" }),
+    el("p", { class: "small muted", text: "دیتابیس این برنامه را کامل خالی می‌کند و صفحه راه‌اندازی را نشان می‌دهد." }),
+    el("div", { class: "row" }, el("button", { class: "danger", text: "شروع دوباره", onclick: startOver })));
+}
+
+/* ---------- Setup page (empty store) ---------- */
+const LEVELS = ["A1", "A1+", "A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
+const LEVEL_FA = { A1: "مبتدی", "A1+": "", A2: "پایه", "A2+": "", B1: "متوسط", "B1+": "", B2: "بالاتر از متوسط", "B2+": "", C1: "پیشرفته" };
+const levelOpt = (v, sel) => el("option", { value: v, text: v + (LEVEL_FA[v] ? " · " + LEVEL_FA[v] : ""), selected: v === sel });
+const UI_LANGS = [["fa", "فارسی", true], ["en", "English (به‌زودی)", false], ["sv", "Svenska (به‌زودی)", false]];
+function setupView() {
+  const f = transient.setup || (transient.setup = { ui: "fa", lang: "sv", level: "A1", target: "A2", weeks: 8, start: dayKey() });
+  const ui = el("select", { id: "suUi", onchange: e => { f.ui = e.target.value; } }, ...UI_LANGS.map(([v, t, on]) => el("option", { value: v, text: t, disabled: !on, selected: v === f.ui })));
+  const lang = el("select", { id: "suLang", onchange: e => { f.lang = e.target.value; f.weeks = COURSES[f.lang].weeks; render(); } }, ...Object.values(COURSES).map(c => el("option", { value: c.code, text: c.name, selected: c.code === f.lang })));
+  const lv = el("select", { id: "suLevel", onchange: e => { f.level = e.target.value; if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) f.target = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(f.level) + 2)]; render(); } }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, f.level)));
+  const tg = el("select", { id: "suTarget", onchange: e => { f.target = e.target.value; } }, ...LEVELS.filter(v => LEVELS.indexOf(v) > LEVELS.indexOf(f.level)).map(v => levelOpt(v, f.target)));
+  const wk = el("input", { id: "suWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(f.weeks), oninput: e => { f.weeks = e.target.value; } });
+  const sd = el("input", { id: "suStart", type: "date", value: f.start, oninput: e => { f.start = e.target.value; } });
+  const go = el("button", { class: "primary", text: "شروع یادگیری" });
+  const msg = el("div");
+  go.onclick = async () => {
+    const weeks = Math.round(Number(f.weeks));
+    if (!(weeks >= 1 && weeks <= 52)) { msg.replaceChildren(el("p", { class: "note", text: "طول دوره باید بین ۱ تا ۵۲ هفته باشد." })); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)) { msg.replaceChildren(el("p", { class: "note", text: "تاریخ شروع را انتخاب کن." })); return; }
+    if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) { msg.replaceChildren(el("p", { class: "note", text: "سطح هدف باید بالاتر از سطح فعلی باشد." })); return; }
+    const done = busyButton(go, "در حال آماده‌سازی…");
+    try {
+      const now = Date.now();
+      // The course first, the profile last: the profile is what moves the app off this page.
+      await S.db.doc(base() + "/course-" + f.lang).set({ lang: f.lang, level: f.level, targetLevel: f.target, weeks, startDate: f.start, created: now });
+      await S.db.doc(base() + "/profile").set({ activeCourse: f.lang, nativeLang: f.ui, uiLang: f.ui, created: now });
+      transient.setup = null; location.hash = "#plan";
+    } catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن." })); }
+  };
+  const fileIn = el("input", { id: "suRestore", type: "file", accept: ".json,application/json", hidden: true, onchange: e => { const fl = e.target.files && e.target.files[0]; e.target.value = ""; restoreFromFile(fl); } });
+  const c = COURSES[f.lang];
+  return [el("section", { class: "block setup" },
+    el("h2", { text: "راه‌اندازی دفتر زبان" }),
+    el("p", { class: "muted", text: "چند سؤال کوتاه تا برنامه برای تو آماده شود. بعداً هم از تب «تنظیمات» می‌توانی سطح و تاریخ را عوض کنی." }),
+    el("div", { class: "sugrid" },
+      el("label", { for: "suUi" }, "زبان مادری و زبان برنامه", ui),
+      el("label", { for: "suLang" }, "زبانی که می‌خواهی یاد بگیری", lang),
+      el("label", { for: "suLevel" }, "سطح فعلی", lv),
+      el("label", { for: "suTarget" }, "سطح هدف", tg),
+      el("label", { for: "suWeeks" }, "طول دوره (هفته)", wk),
+      el("label", { for: "suStart" }, "تاریخ شروع", sd)),
+    el("p", { class: "small muted", text: `برنامه آماده ${c.name} ${faNum(c.weeks)} هفته است. اگر دوره را بلندتر کنی، هفته‌های بعد از آن به مرور و تمرین آزاد می‌گذرند.` }),
+    msg,
+    el("div", { class: "row" }, go)),
+    el("section", { class: "block" }, el("h3", { text: "پشتیبان داری؟" }), el("p", { class: "small muted", text: "اگر قبلاً «ذخیره تنظیمات در فایل» را زده‌ای، همه چیز را از همان فایل برگردان." }),
+      el("div", { class: "row" }, el("button", { text: "بازیابی تنظیمات از فایل", onclick: () => fileIn.click() }), fileIn))];
 }
 
 /* ---------- Boot ---------- */
@@ -2435,29 +2803,7 @@ route();
   S.uid = await user.id();
   if (!S.uid) { render(); return; }
   Cloud.init();
-  const slow = setTimeout(() => { if (!S.loaded.course) toast("اتصال به دیتابیس کند است…"); }, 10000);
-  S.db.doc(base() + "/profile").onSnapshot(async snap => {
-    if (!snap.exists && !snap.metadata.fromCache) { try { await S.db.doc(base() + "/profile").set({ activeCourse: "sv", nativeLang: "fa", created: Date.now() }); } catch {} return; }
-    S.profile = snap.data() || null; rerenderIfQuiet();
-  }, () => {});
-  courseRef().onSnapshot(async snap => {
-    clearTimeout(slow); S.loaded.course = true;
-    if (!snap.exists && !snap.metadata.fromCache) { try { await courseRef().set({ lang: "sv", level: "A1", startDate: C().defaultStart, created: Date.now() }); } catch {} return; }
-    S.course = snap.data() || null; rerenderIfQuiet();
-  }, () => {});
-  col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) rememberLookup(d.id, x); } S.loaded.lookups = true; }, () => {});
-  col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {});
-  col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); scheduleVerbScan(); rerenderIfQuiet(); }, () => {});
-  col("verbs").onSnapshot(q => { S.verbs = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.verbs = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {});
-  col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
-  col("drills").doc("current").get().then(snap => {
-    const x = snap.exists ? snap.data() : null;
-    if (x && (x.items || []).length && !transient.drill) { transient.drill = { items: x.items, answers: x.answers || x.items.map(() => ""), results: x.results || null, t0: x.t0 || Date.now() }; if (current === "drill") render(); }
-  }).catch(() => {});
-  col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {});
-  col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {});
-  col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {});
-  col("lessons").onSnapshot(q => { S.lessons = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {});
+  startProfileListener();
   /* At midnight the plan moves to the new day, unless another day was picked on purpose. */
   let lastKey = dayKey();
   setInterval(() => { if (lastKey !== dayKey()) { lastKey = dayKey(); if (transient.selDay == null) transient.planIdx = null; rerenderIfQuiet(); } }, 60e3);

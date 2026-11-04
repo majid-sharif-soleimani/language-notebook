@@ -88,7 +88,8 @@ The old `#practice` link opens the last practice page used.
 - **Role-play:** six ready scenarios (café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview for a backend developer role) or a custom one. Claude plays the other person in simple Swedish, never corrects mid-conversation, and the whole transcript is analysed at the end.
 
 ### Settings (`#setup`)
-- Settings and backup: current level (which sets the difficulty of everything Claude generates), course start date, and JSON export of all data.
+- Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length and start date.
+- Backup: save to file, restore from file, start over (see Backup format).
 - The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
 
 ## Daily workflow
@@ -187,8 +188,8 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 
 | Path | Type | Fields |
 |---|---|---|
-| `profile` | document | `activeCourse`, `nativeLang`, `created` |
-| `course-<lang>` | document | `lang`, `level`, `startDate`, `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
+| `profile` | document | `activeCourse`, `nativeLang`, `uiLang`, `tts`, `created` |
+| `course-<lang>` | document | `lang`, `level`, `targetLevel`, `weeks`, `startDate`, `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source`, `ipa`, `pronFa`, `exampleFa`, `examples[]` (`sv`, `fa`, `created`); Leitner: `lbox` (1..n, n+1 = learned), `ldue`, `llearned`, `lstart`, `llast` |
 | `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `leitner`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
@@ -235,21 +236,31 @@ Each day the app also builds a **session start message** to send first in a new 
 
 The first AI action asks for permission to let the page use Claude. AI calls count against the viewer's own Claude usage.
 
-## Export format
+## Backup format
+
+**Save to file** (ذخیره تنظیمات در فایل, in Settings) writes the whole store of the learner, every course and every collection, as one file. **Restore from file** (بازیابی تنظیمات از فایل) asks for confirmation, empties the store and writes the file back, so the store ends up exactly as it was when the file was made. **Start over** (شروع دوباره) asks for a typed confirmation and empties the store; the app then shows the setup page. Restore is also offered on the setup page.
 
 ```json
 {
-  "exportedAt": "2026-11-02T19:00:00.000Z",
-  "version": 1,
-  "profile": { "activeCourse": "sv", "nativeLang": "fa" },
-  "course": { "lang": "sv", "level": "A1", "startDate": "2026-11-03" },
-  "errors": [ { "cat": "v2", "count": 5, "examples": [ { "mine": "...", "correct": "..." } ] } ],
-  "cards": [ { "front": "en lägenhet", "back": "آپارتمان", "due": 0 } ],
-  "sessions": [ { "kind": "chatgpt", "minutes": 50 } ],
-  "scores": [ { "week": 1, "speaking": 2.5 } ],
-  "readings": [ { "title": "En dag i Kista", "text": "...", "reads": 1, "lastScore": 75 } ]
+  "format": "language-notebook-backup",
+  "version": 2,
+  "exportedAt": "2026-11-05T09:00:00.000Z",
+  "counts": { "profile": 1, "course-sv": 1, "course-sv/cards": 312 },
+  "docs": {
+    "profile": { "activeCourse": "sv", "nativeLang": "fa", "tts": { "auto": false, "slow": true } },
+    "course-sv": { "lang": "sv", "level": "A1", "targetLevel": "A2", "weeks": 8, "startDate": "2026-11-03", "leitner": { "boxes": [ { "n": 1, "u": "d" } ], "newPerDay": 20 } },
+    "course-sv/cards/<id>": { "front": "snäll", "back": "مهربان", "lbox": 3, "examples": [ { "sv": "...", "fa": "..." } ] },
+    "course-sv/days/2026-11-04": { "date": "2026-11-04", "done": { "grammar": 1793833850000 } },
+    "course-sv/audio/<key>": { "text": "snäll", "mime": "audio/mpeg", "b64": "..." }
+  }
 }
 ```
+
+Keys are paths relative to `data/users/<id>`. Collections covered: `errors`, `cards`, `sessions`, `readings`, `scores`, `days`, `lessons`, `verbs`, `drills`, `lookups`, `audio` (the list is `Backup.SUBS` in `index.html`; a new collection must be added there). Restore accepts only these paths, so a file can never write elsewhere. Collections over 1000 documents are read in pages on their timestamp field. The order is: delete everything, write course data, write the course documents, write the profile last, so the app leaves the setup page only when everything is back. Busy-store errors are retried with backoff. Files from the first export format (`version: 1`) can still be restored.
+
+## Setup page
+
+An empty store (first visit, or after **Start over**) shows a setup page instead of the tabs. It asks for the native and interface language (Persian for now), the language to learn (Swedish or English), current level, target level, course length in weeks (1-52) and start date. It writes `course-<lang>` first and `profile` last. Course length, level and target level can be changed later in Settings. When the course is longer than the built-in plan, the extra weeks have no new plan and are used for review.
 
 ## Limitations
 
@@ -278,6 +289,8 @@ The first AI action asks for permission to let the page use Claude. AI calls cou
 ## Development
 
 There is nothing to build. Edit `index.html` and republish it to the same artifact URL to keep the data. The page only works inside claude.ai, because it depends on the artifact runtime (`window.claude.use(...)`); opened elsewhere it shows a sign-in message.
+
+Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over and restore from the setup page. Run them before publishing a change that touches data.
 
 Conventions:
 - UI text is Persian and right-to-left; target-language text is wrapped with `lang="sv"` and set left-to-right in a serif face.

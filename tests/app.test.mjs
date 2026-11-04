@@ -1,0 +1,184 @@
+// End-to-end tests of the setup page, backup, restore and reset, running the real index.html
+// in jsdom against the in-memory store. Run with: npm test
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
+import { createFakeDb } from "./fake-db.mjs";
+
+const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+const UID = "u1", ROOT = "data/users/" + UID;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(fn, what, ms = 4000) {
+  const t0 = Date.now();
+  for (;;) { const v = fn(); if (v) return v; if (Date.now() - t0 > ms) throw new Error("timed out waiting for " + what); await sleep(10); }
+}
+const userPaths = db => [...db._store.keys()].filter(k => k.startsWith(ROOT + "/")).map(k => k.slice(ROOT.length + 1)).sort();
+const userData = db => Object.fromEntries(userPaths(db).map(p => [p, db._store.get(ROOT + "/" + p)]));
+
+const open = [];
+after(() => { for (const a of open) a.close(); });
+function boot(db) {
+  const saved = [];
+  const dom = new JSDOM(html, {
+    url: "https://example.test/#plan", runScripts: "dangerously", pretendToBeVisual: true,
+    beforeParse(w) {
+      w.scrollTo = () => {};
+      w.claude = { use: async name => name === "db" ? db : name === "user" ? { id: async () => UID } : name === "downloads" ? { save: async f => { saved.push(f); } } : null };
+    },
+  });
+  const w = dom.window, doc = w.document;
+  const text = () => doc.querySelector("#view").textContent;
+  const button = label => [...doc.querySelectorAll("button")].find(b => b.textContent.trim() === label);
+  const click = async label => { const b = await until(() => button(label), "button " + label); assert.ok(!b.disabled, label + " is disabled"); b.click(); };
+  const app = { dom, w, doc, text, button, click, saved, close: () => { db._listeners.clear(); w.close(); } };
+  open.push(app);
+  return app;
+}
+async function setUp(app) {
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  await app.click("شروع یادگیری");
+  await until(() => app.text().includes("تکالیف روز"), "plan after setup");
+}
+
+test("an empty store shows the setup page, and setup creates profile and course", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  assert.ok(app.doc.body.classList.contains("gated"), "tab bar hidden on setup page");
+  const sel = app.doc.querySelector("#suTarget"); sel.value = "B1"; sel.dispatchEvent(new app.w.Event("change"));
+  const wk = app.doc.querySelector("#suWeeks"); wk.value = "10"; wk.dispatchEvent(new app.w.Event("input"));
+  await app.click("شروع یادگیری");
+  await until(() => app.text().includes("تکالیف روز"), "plan after setup");
+  assert.equal(app.doc.body.classList.contains("gated"), false);
+  const p = db._store.get(ROOT + "/profile"), c = db._store.get(ROOT + "/course-sv");
+  assert.equal(p.activeCourse, "sv"); assert.equal(p.nativeLang, "fa");
+  assert.equal(c.level, "A1"); assert.equal(c.targetLevel, "B1"); assert.equal(c.weeks, 10);
+  assert.match(app.doc.querySelector("#hdrWeek").textContent, /۱۰/);
+  app.close();
+});
+
+test("setup rejects a course length outside 1-52 weeks", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  const wk = app.doc.querySelector("#suWeeks"); wk.value = "0"; wk.dispatchEvent(new app.w.Event("input"));
+  await app.click("شروع یادگیری");
+  await until(() => app.text().includes("بین ۱ تا ۵۲"), "validation note");
+  assert.equal(db._store.has(ROOT + "/profile"), false);
+  app.close();
+});
+
+test("an existing learner skips the setup page", async () => {
+  const db = createFakeDb();
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: "2026-11-03" });
+  const app = boot(db);
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  assert.equal(app.text().includes("راه‌اندازی دفتر زبان"), false);
+  app.close();
+});
+
+test("save to file, then restore from file, gives back the whole store", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  await db.doc(ROOT + "/course-sv/cards/c1").set({ front: "snäll", back: "مهربان", due: 1, lbox: 3, examples: [{ sv: "Du är snäll.", fa: "تو مهربانی." }] });
+  await db.doc(ROOT + "/course-sv/days/2026-11-04").set({ date: "2026-11-04", done: { grammar: 5 } });
+  await db.doc(ROOT + "/course-sv/audio/azs-1-5").set({ text: "snäll", b64: "QUJD", mime: "audio/mpeg", created: 2 });
+  await db.doc(ROOT + "/course-sv/lessons/w1-d1").set({ week: 1, part: 1, text: "درس", created: 3 });
+  const before = structuredClone(userData(db));
+  app.w.location.hash = "#setup";
+  await app.click("ذخیره تنظیمات در فایل");
+  await until(() => app.saved.length, "download");
+  const file = JSON.parse(app.saved[0].data);
+  assert.match(app.saved[0].filename, /^language-notebook-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.deepEqual(file.docs, before);
+
+  // Change things after the backup.
+  await db.doc(ROOT + "/course-sv/cards/c1").delete();
+  await db.doc(ROOT + "/course-sv/cards/c2").set({ front: "ny", back: "تازه" });
+  await db.doc(ROOT + "/course-sv").update({ level: "B1" });
+
+  // Restore: pick the file, confirm.
+  const input = app.doc.querySelector("#restoreFile");
+  const f = new app.w.File([JSON.stringify(file)], "backup.json", { type: "application/json" });
+  Object.defineProperty(input, "files", { value: [f], configurable: true });
+  input.dispatchEvent(new app.w.Event("change"));
+  await until(() => app.doc.querySelector(".modal"), "confirmation dialog");
+  assert.match(app.doc.querySelector(".modal").textContent, /۱ کارت/);
+  await app.click("بازیابی کن");
+  await until(() => !app.doc.querySelector(".modal") && app.text().includes("تکالیف روز"), "plan after restore", 8000);
+  assert.deepEqual(userData(db), before);
+  app.close();
+});
+
+test("cancelling a restore changes nothing", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  const backup = { format: "language-notebook-backup", version: 2, docs: { profile: { activeCourse: "sv" }, "course-sv": { lang: "sv", level: "B2" } } };
+  const before = structuredClone(userData(db));
+  app.w.location.hash = "#setup";
+  const input = await until(() => app.doc.querySelector("#restoreFile"), "restore input");
+  Object.defineProperty(input, "files", { value: [new app.w.File([JSON.stringify(backup)], "b.json")], configurable: true });
+  input.dispatchEvent(new app.w.Event("change"));
+  await until(() => app.doc.querySelector(".modal"), "dialog");
+  await app.click("انصراف");
+  await sleep(50);
+  assert.equal(app.doc.querySelector(".modal"), null);
+  assert.deepEqual(userData(db), before);
+  app.close();
+});
+
+test("a file that is not a backup is refused without touching the store", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  const before = structuredClone(userData(db));
+  app.w.location.hash = "#setup";
+  const input = await until(() => app.doc.querySelector("#restoreFile"), "restore input");
+  Object.defineProperty(input, "files", { value: [new app.w.File(["{\"hello\":1}"], "x.json")], configurable: true });
+  input.dispatchEvent(new app.w.Event("change"));
+  await until(() => app.doc.querySelector(".toast") && app.doc.querySelector(".toast").textContent.includes("پشتیبان"), "error toast");
+  assert.equal(app.doc.querySelector(".modal"), null);
+  assert.deepEqual(userData(db), before);
+  app.close();
+});
+
+test("start over needs the typed confirmation, empties the store and shows setup again", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  await db.doc(ROOT + "/course-sv/cards/c1").set({ front: "hej", back: "سلام" });
+  await db.doc("shared/keep").set({ x: 1 });
+  app.w.location.hash = "#setup";
+  await app.click("شروع دوباره");
+  await until(() => app.doc.querySelector(".modal"), "dialog");
+  const ok = app.button("همه را پاک کن");
+  assert.equal(ok.disabled, true, "disabled until the word is typed");
+  const inp = app.doc.querySelector("#cfType"); inp.value = "پاک کن"; inp.dispatchEvent(new app.w.Event("input"));
+  assert.equal(ok.disabled, false);
+  ok.click();
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page after reset", 8000);
+  assert.deepEqual(userPaths(db), []);
+  assert.ok(db._store.has("shared/keep"));
+  // And the app can be set up again from there.
+  await app.click("شروع یادگیری");
+  await until(() => app.text().includes("تکالیف روز"), "plan after second setup");
+  assert.ok(db._store.has(ROOT + "/profile"));
+  app.close();
+});
+
+test("restoring from the setup page brings a wiped learner back", async () => {
+  const src = createFakeDb();
+  await src.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await src.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A2", startDate: "2026-11-03" });
+  await src.doc(ROOT + "/course-sv/cards/c9").set({ front: "bok", back: "کتاب" });
+  const file = { format: "language-notebook-backup", version: 2, docs: userData(src) };
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  const input = app.doc.querySelector("#suRestore");
+  Object.defineProperty(input, "files", { value: [new app.w.File([JSON.stringify(file)], "b.json")], configurable: true });
+  input.dispatchEvent(new app.w.Event("change"));
+  await until(() => app.doc.querySelector(".modal"), "dialog");
+  await app.click("بازیابی کن");
+  await until(() => app.text().includes("تکالیف روز"), "plan after restore", 8000);
+  assert.deepEqual(userData(db), file.docs);
+  app.close();
+});

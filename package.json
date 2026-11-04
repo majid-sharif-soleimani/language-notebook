@@ -1,0 +1,12 @@
+{
+  "name": "language-notebook",
+  "private": true,
+  "description": "Tests for the v1 artifact (index.html). The app itself has no build step and no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}

@@ -21,6 +21,7 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 |---|---|
 | `index.html` | The whole v1 app; course content is in the `COURSES` object |
 | `README.md` | Features, data model, progress rules, prompts, limitations, roadmap |
+| `tests/` | Unit tests for backup/restore/reset and jsdom tests of the page (`npm test`) |
 | `docs/swedish-8-week-plan.md` | Majid's original 8-week Swedish plan (Persian) |
 | `docs/claude-project/project-instructions.md` | Instructions for the claude.ai Project (Persian) |
 
@@ -32,7 +33,8 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 - UI text is Persian, right-to-left. Target-language text uses `lang="sv"`, left-to-right, serif face.
 - Colours come from the theme tokens in `:root` (light and dark).
 - Database writes are awaited one at a time, never from render code or snapshot callbacks.
-- Don't change document paths or field names without a migration for existing data. The JSON export mirrors the data model.
+- Don't change document paths or field names without a migration for existing data. A new collection must be added to `Backup.SUBS`, or backup, restore and reset miss it.
+- Run `npm test` before publishing any change that touches data, setup, backup or reset.
 - Course content (week plan, error categories, scenarios, starter deck) lives in the `COURSES` object.
 - Keep v1 small and stable: the main risk of this project is that building the tool eats the time meant for learning Swedish.
 
