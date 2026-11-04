@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>دفتر زبان</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,7 +61,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(9,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(10,1fr)}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -70,6 +71,21 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .step-title{font-size:21px;font-weight:800}
 .navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 /* Course calendar: one row per week, one chip per day. */
+.calline{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;padding:8px 6px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
+.calline .dchip{flex:none;width:46px;scroll-snap-align:center}
+.calline .wkmark{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;border-inline-start:1px solid var(--line);margin-inline-start:4px;white-space:nowrap}
+.calline .wkmark:first-child{border:0;margin:0}
+.calline .wkmark.cur{color:var(--accent)}
+.task{border-top:1px solid var(--line);padding:10px 0}
+.task:first-of-type{border-top:0;padding-top:0}
+.task>summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:600}
+.task>summary::-webkit-details-marker{display:none}
+.task>summary .tk{flex:none;width:22px;height:22px;border-radius:999px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.task.isdone>summary .tk{background:var(--good);border-color:var(--good)}
+.task.isdone>summary .tt{color:var(--muted)}
+.task>summary .tt{flex:1;min-width:0}
+.task>summary .tm{flex:none;font-size:12.5px;font-weight:400;color:var(--muted)}
+.task .tbody{display:flex;flex-direction:column;gap:10px;padding:10px 0 2px 0;padding-inline-start:32px}
 .cal{display:flex;flex-direction:column;gap:6px}
 .cal .wk{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px;align-items:center}
 .cal .wk > span{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
@@ -99,7 +115,7 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
-@media (max-width:520px){nav.tabs a{font-size:10.5px;padding-inline:0}nav.tabs a svg{width:20px;height:20px}}
+@media (max-width:520px){nav.tabs a{font-size:9.5px;padding-inline:0}nav.tabs a svg{width:20px;height:20px}}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
 nav.tabs a{position:relative;border-radius:10px}
 nav.tabs a[aria-current="page"]{color:var(--accent);font-weight:800;background:var(--accent-soft)}
@@ -194,8 +210,18 @@ pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radiu
 .wpop .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Segoe UI","Lucida Sans Unicode",var(--f-sv);font-size:15px;color:var(--muted);direction:ltr;unicode-bidi:isolate;text-align:right}
 .wpop .wfa{font-weight:600;font-size:15.5px}
 .wpop button.primary{width:100%}
+.lbox{display:grid;grid-template-columns:repeat(var(--lbc,6),minmax(0,1fr));gap:6px}
+.lbox button{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px;min-height:78px;line-height:1.3}
+.lbox button b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.lbox button small{font-size:11px;font-weight:400;color:var(--muted)}
+.lbox button.due{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.lbox button.done{background:var(--good-soft)}
+@media (max-width:520px){.lbox{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tiny{font-size:11.5px;line-height:1.5}
 .exfa{text-align:center}
+.moreex{width:100%;align-items:center;gap:8px}
+.moreex .exitem{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:8px;border-top:1px dashed var(--line);width:100%;max-width:560px}
+.moreex .exbtn{min-height:34px;padding:4px 12px;font-size:13px;color:var(--accent)}
 @media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px}.stat b{font-size:20px}.grade{gap:5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -210,14 +236,15 @@ pre.prompt{white-space:pre-wrap;background:var(--sunk);padding:12px;border-radiu
 
 <nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in">
   <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>تکلیف</a>
-  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>خلاصه</a>
+  <a href="#lesson" data-tab="lesson"><svg viewBox="0 0 24 24"><path d="M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z"/><path d="M12 6v14"/></svg>درس گرامر</a>
   <a href="#cards" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>واژه‌ها</a>
   <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین هدفمند</a>
   <a href="#reading" data-tab="reading"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/><path d="M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg>تمرین خواندن</a>
   <a href="#writing" data-tab="writing"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین نوشتن</a>
-  <a href="#verbs" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg>صرف فعل</a>
   <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
-  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>پیشرفت</a>
+  <a href="#leitner" data-tab="leitner"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 13h6"/></svg>جعبه لایتنر</a>
+  <a href="#verbs" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg>صرف فعل</a>
+  <a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تنظیمات</a>
 </div></nav>
 
 <script>
@@ -285,7 +312,7 @@ const COURSES = {
   }
 };
 const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
-const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", log:"ثبت زمان" };
+const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", leitner:"جعبه لایتنر", log:"ثبت زمان" };
 const CHATGPT_PROMPT = `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
 در شروع هر گفت‌وگو پیامی می‌فرستم که می‌گوید تا امروز چه واژه‌ها و گرامری یاد گرفته‌ام و موضوع امروز چیست. مکالمه را در همان محدوده نگه دار.
 قانون مهم زبان: در طول مکالمه همیشه و فقط سوئدی ساده حرف بزن، حتی اگر من فارسی یا انگلیسی حرف بزنم یا از تو بخواهم فارسی جواب بدهی. هیچ‌وقت در طول مکالمه به فارسی یا انگلیسی جواب نده.
@@ -391,7 +418,7 @@ const TTS = {
     await this.waitVoices();
     if (my !== this.seq) return;
     const v = this.pick();
-    if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین."); if (current === "cards") render(); return; }
+    if (!v) { toast("صدای سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین."); if (current === "cards" || current === "leitner") render(); return; }
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = ttsPrefs().slow ? 0.7 : 0.92;
@@ -426,7 +453,7 @@ const TTS = {
 const Cloud = {
   mcp: null, ready: false, disabled: "", mem: new Map(), pending: new Map(), skipDb: new Set(),
   PROVIDER: "azure", VOICE: "sv-SE-SofieNeural",
-  async init() { try { this.mcp = await claude.use("mcp"); } catch { this.mcp = null; } this.ready = true; if (current === "cards") render(); },
+  async init() { try { this.mcp = await claude.use("mcp"); } catch { this.mcp = null; } this.ready = true; if (current === "cards" || current === "leitner") render(); },
   usable() { return !!this.mcp && !this.disabled && C().code === "sv"; },
   key(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return "azs-" + h.toString(36) + "-" + t.length; },
   forget(t) { const k = this.key(t); this.mem.delete(k); this.skipDb.add(k); },
@@ -438,7 +465,7 @@ const Cloud = {
     else if (c === "play_failed") { /* stored copy unplayable here: next tap fetches a fresh one */ }
     else if (c === "tool_error") toast("Speko صدا نساخت (شاید اعتبار تمام شده)؛ از صدای دستگاه استفاده می‌شود.");
     else toast("صدای ابری فعلاً در دسترس نیست؛ از صدای دستگاه استفاده می‌شود.");
-    if (current === "cards") render();
+    if (current === "cards" || current === "leitner") render();
   },
   async get(t, opts = {}) {
     const store = opts.store !== false;
@@ -582,8 +609,10 @@ function errStatus(e) {
 const STATUS_FA = { active: "فعال", improving: "در حال رفع", resolved: "رفع‌شده" };
 function errScore(e) { const age = (Date.now() - (e.lastSeen || 0)) / DAY; return (e.count || 0) * Math.exp(-age / 10); }
 function activeErrors() { return [...S.errors.values()].filter(e => errStatus(e) !== "resolved").sort((a, b) => errScore(b) - errScore(a)); }
-function dueCards() { const now = Date.now(); return S.cards.filter(c => (c.due || 0) <= now); }
-/* Extra review when nothing is due: the cards coming up soonest. Grading them does not move their schedule, except «دوباره». */
+/* A card seen once today (in «واژه‌ها» or in the Leitner box) is not asked again the same day. */
+const seenToday = c => Math.max(c.last || 0, c.llast || 0) >= startOfToday();
+function dueCards() { const now = Date.now(); return S.cards.filter(c => (c.due || 0) <= now && !seenToday(c)); }
+/* Extra review when nothing is due: the cards coming up soonest. Grading them does not move their schedule. */
 function extraCards() { return S.cards.slice().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 20); }
 function nextDueText() { const n = S.cards.reduce((m, c) => Math.min(m, c.due || 0), Infinity); return isFinite(n) ? `کارت بعدی ${fmtDate(n)} ساعت ${new Date(n).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })} آماده می‌شود.` : ""; }
 function reviewButton(after) {
@@ -1085,15 +1114,17 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, home: renderHome, cards: renderCards, verbs: renderVerbs, drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, progress: renderProgress };
-let current = "home";
-const transient = { planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [settingsBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+let current = "plan";
+const transient = { planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null };
 
 function route() {
   let h = (location.hash || "#plan").slice(1);
+  if (h === "home") { h = "plan"; history.replaceState(null, "", "#plan"); }
+  if (h === "progress") { h = "setup"; history.replaceState(null, "", "#setup"); }
   if (h === "practice") { h = transient.practiceTab || "drill"; history.replaceState(null, "", "#" + h); }
   current = VIEWS[h] ? h : "plan";
-  if (current === "plan") transient.fromPlan = false;
+  if (current === "plan" || current === "lesson") transient.fromPlan = false;
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === current ? "page" : "false"));
   render();
   window.scrollTo(0, 0);
@@ -1115,7 +1146,7 @@ function render() {
 }
 let renderPending = false;
 function rerenderIfQuiet() {
-  const quietView = current === "plan" || current === "home" || current === "progress" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "reading" && !transient.reading);
+  const quietView = current === "plan" || current === "lesson" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? `هفته ${faNum(w.week)} از ${faNum(C().weeks)}` : "شروع دوره به‌زودی"; return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -1138,7 +1169,7 @@ function renderHome() {
   out.push(el("div", { class: "stats" },
     el("a", { class: "stat", href: "#cards", style: "text-decoration:none;color:inherit" }, el("b", { text: faNum(due.length) }), el("span", { text: "کارت برای مرور" })),
     el("div", { class: "stat" }, el("b", { text: faNum(Math.round(mins / 60 * 10) / 10) }), el("span", { text: "ساعت این هفته" }), el("div", { class: "bar", title: "هدف ۲۴ ساعت" }, el("i", { style: `width:${Math.min(100, mins / target * 100)}%` }))),
-    el("a", { class: "stat", href: "#progress", style: "text-decoration:none;color:inherit" }, el("b", { text: faNum(act.length) }), el("span", { text: "نوع خطای فعال" }))));
+    el("a", { class: "stat", href: "#plan", style: "text-decoration:none;color:inherit" }, el("b", { text: faNum(act.length) }), el("span", { text: "نوع خطای فعال" }))));
   const focus = el("section", { class: "block" }, el("h2", { text: "تمرکز امروز" }));
   if (!act.length) focus.append(el("p", { class: "muted", text: "هنوز خطایی ثبت نشده. بعد از اولین مکالمه، گزارش ChatGPT را در بخش «گفت‌وگو» وارد کن تا خطاهای تکراری‌ات اینجا بیاید." }), el("div", { class: "row" }, el("a", { class: "btn primary", href: "#talk", style: "text-decoration:none;background:var(--accent);color:var(--accent-ink)" }, "وارد کردن گزارش")));
   else {
@@ -1245,7 +1276,7 @@ function lessonBlock(di) {
       try { await col("lessons").doc(id).set({ week: di.week, part: Math.min(di.d, 6), level: level(), text: r.text, created: Date.now() }); S.lessons[id] = { text: r.text }; }
       catch (e) { toast(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است؛ درس ذخیره نشد." : "درس ذخیره نشد."); }
     } catch (e) { L.error = aiErrorText(e); if (e && e.text) L.text = e.text; }
-    L.busy = false; if (current === "plan") render();
+    L.busy = false; if (current === "plan" || current === "lesson") render();
   };
   box.append(el("div", { class: "row" }, btn, saved && saved.created && !L.busy ? el("span", { class: "small muted", text: "نوشته‌شده در " + fmtDate(saved.created) + (saved.level ? " · سطح " + saved.level : "") }) : null));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
@@ -1279,7 +1310,7 @@ function pronBlock(di) {
       try { await col("lessons").doc(id).set(doc); } catch (e) { toast("متن ذخیره نشد."); }
       S.lessons[id] = doc;
     } catch (e) { L.error = aiErrorText(e); }
-    L.busy = false; if (current === "plan") render();
+    L.busy = false; if (current === "plan" || current === "lesson") render();
   };
   box.append(el("p", { class: "small", text: "روش کار: هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ و سرعت تکرار کن. برای هر جمله از بلندگوی کنارش استفاده کن و بعد از شنیدن، خودت تکرار کن. در پایان، کل متن را یک بار با صدای اصلی هم‌زمان بخوان." }), el("div", { class: "row" }, btn));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
@@ -1322,16 +1353,16 @@ function buildSteps(di, withSetup) {
     steps.push({ id: "setup-course", title: "تنظیم دوره", minutes: 2, setup: true, auto: false, doneFn: () => Object.values(S.days).some(x => x && x.done && x.done["setup-course"]),
       why: "سطح و تاریخ شروع، دشواری همه تمرین‌ها و هفته‌ای را که در آن هستی تعیین می‌کند.",
       body: () => { const c = S.course || {}; return [el("p", { class: "small" }, `تاریخ شروع فعلی: ${c.startDate || C().defaultStart} · سطح: ${level()}`), el("p", { class: "small muted", text: "اگر درست است، «انجام شد» را بزن. برای تغییر، به تنظیمات برو." })]; },
-      actions: () => [el("button", { text: "باز کردن تنظیمات", onclick: () => goTo("#progress") })] });
+      actions: () => [el("button", { text: "باز کردن تنظیمات", onclick: () => goTo("#setup") })] });
     steps.push({ id: "setup-starter", title: "ساختن بسته واژه پایه", minutes: 3, setup: true, auto: true, detect: () => !starterBusy && (S.cards.some(c => c.source === "starter") || !starterMissing().length),
       why: `مرور فاصله‌دار از همین بسته شروع می‌شود: ${faNum(C().starter.length)} واژه پرکاربرد هفته اول، هر کدام با جمله نمونه. این کار فقط یک بار لازم است.`,
       body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: "بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو." })]; },
       actions: () => [starterButton(m => m === C().starter.length ? "افزودن واژه‌های پایه" : `افزودن ${faNum(m)} واژه پایه باقی‌مانده`)].filter(Boolean) });
   }
-  steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didOn(di, "cards") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
+  steps.push({ id: "cards", title: "مرور کارت‌ها", minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.",
-    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: "کارت‌های آن روز همان روز معلوم می‌شوند." })] : (dueCards().length || !S.cards.length ? [el("p", { text: `الان ${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «آسان» بزن، و اگر یادت نیامد «دوباره»." })]
-      : [el("p", { text: "الان کارتی سررسید نیست. " + nextDueText() }), el("p", { class: "small muted", text: "با «مرور دوباره» می‌توانی کارت‌های نزدیک را باز هم مرور کنی. این مرور زمان‌بندی را عوض نمی‌کند، مگر «دوباره» بزنی." })]),
+    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: "کارت‌های آن روز همان روز معلوم می‌شوند." })] : (dueCards().length || !S.cards.length ? [el("p", { text: `الان ${faNum(dueCards().length)} کارت آماده مرور است.` }), el("p", { class: "small muted", text: "واژه‌ای را که کاملاً بلدی «بلد بودم» بزن تا به آموخته‌های جعبه لایتنر برود. واژه‌هایی را که یادت نمی‌آید در «جعبه لایتنر» تمرین کن." })]
+      : [el("p", { text: "الان کارتی سررسید نیست. " + nextDueText() }), el("p", { class: "small muted", text: "با «مرور دوباره» می‌توانی کارت‌های نزدیک را باز هم مرور کنی. این مرور زمان‌بندی را عوض نمی‌کند." })]),
     actions: () => di.rel === "future" ? [] : [reviewButton(f => goTo("#cards", f))].filter(Boolean) });
   if (d === 7) {
     steps.push(
@@ -1339,14 +1370,15 @@ function buildSteps(di, withSetup) {
       { id: "test-write", title: "آزمون نوشتن", minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.", actions: () => [el("button", { class: "primary", text: "شروع نوشتن", onclick: () => goTo("#writing") })] },
       { id: "test-speak", title: "آزمون صحبت", minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.", actions: () => [el("button", { class: "primary", text: "نقش‌آفرینی", onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: "گزارش ChatGPT", onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
       { id: "test-listen", title: "آزمون شنیدار", minutes: 15, auto: false, logMinutes: true, why: "یک خبر از 8 Sidor یا Klartext را دو بار گوش بده و در سه جمله بنویس چه شنیدی. بعد متن خبر را بخوان و ببین چقدر درست فهمیده بودی.", body: () => [linkList([LINKS.sidor, LINKS.klartext])] },
-      { id: "test-score", title: "ثبت نمره‌های هفته", minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: "به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند.", actions: () => [el("button", { class: "primary", text: "ثبت نمره", onclick: () => goTo("#progress") })] }
+      { id: "test-score", title: "ثبت نمره‌های هفته", minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: "به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند.", body: () => [scoresBlock()] }
     );
     return steps;
   }
   steps.push(
     { id: "grammar", title: "درس گرامر", minutes: 40, auto: false, logMinutes: true,
       why: w.plan ? `گرامر این هفته: ${w.plan.g}. ${d >= 6 ? "امروز مرور کل گرامر هفته است." : `این روز بخش ${faNum(d)} از ۵ است.`}` : "مرور گرامر.",
-      body: () => [lessonBlock(di), el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }), linkList([LINKS.hej, LINKS.lexin])] },
+      body: () => { const t = lessonTopic(di); return t ? [el("p", { class: "small" }, el("b", { text: "موضوع: " }), t)] : []; },
+      actions: () => [el("button", { class: "primary", text: "باز کردن درس گرامر", onclick: () => goTo("#lesson") })] },
     { id: "drill", title: "تمرین هدفمند", minutes: 25, auto: true, detect: () => didOn(di, "practice"),
       why: activeErrors().length ? "روی خطاهایی که بیشتر تکرار می‌کنی: " + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join("، ") + "." : "روی گرامر این هفته، چون هنوز خطایی ثبت نشده.",
       actions: () => [el("button", { class: "primary", text: "شروع تمرین", onclick: () => goTo("#drill") })] },
@@ -1415,35 +1447,31 @@ function dayStatus(di) {
 }
 const REL_FA = { today: "امروز", past: "گذشته", future: "آینده" };
 
-function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); }
+function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); if (current === "lesson") window.scrollTo(0, 0); }
 function calendarBlock(di, tn) {
-  const rows = [];
-  for (let wk = 1; wk <= C().weeks; wk++) {
-    const chips = [];
-    for (let d = 1; d <= 7; d++) {
-      const x = dayInfo((wk - 1) * 7 + d), st = x.rel === "future" ? null : dayStatus(x);
-      const date = new Date(x.t0), dom = date.getDate();
-      const mk = st && st.complete ? el("span", { class: "mk done", text: "✓" }) : x.rel === "past" && st ? el("span", { class: "mk " + (st.done ? "part" : "miss"), text: "!" }) : null;
-      const desc = `${x.test ? "آزمون هفته " + faNum(wk) : "هفته " + faNum(wk) + " روز " + faNum(d)}، ${fmtLongDate(x.t0)}، ${REL_FA[x.rel]}${st ? (st.complete ? "، کامل شد" : `، ${faNum(st.done)} از ${faNum(st.total)} مرحله`) : ""}`;
-      chips.push(el("button", { class: `dchip ${x.rel}${x.test ? " test" : ""}${x.n === di.n ? " sel" : ""}`, "aria-pressed": String(x.n === di.n), "aria-label": desc, title: desc, onclick: () => selectDay(x.n) },
-        mk, faNum(dom), el("small", { text: x.test ? "آزمون" : dom === 1 || x.n === 1 ? new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { month: "short" }).format(date) : " " })));
-    }
-    const cur = tn >= (wk - 1) * 7 + 1 && tn <= wk * 7;
-    rows.push(el("div", { class: "wk" + (cur ? " curwk" : "") }, el("span", { text: "هفته " + faNum(wk) }), ...chips));
+  const chips = [];
+  for (let n = 1; n <= totalDays(); n++) {
+    const x = dayInfo(n), st = x.rel === "future" ? null : dayStatus(x);
+    const date = new Date(x.t0), dom = date.getDate();
+    const mk = st && st.complete ? el("span", { class: "mk done", text: "✓" }) : x.rel === "past" && st ? el("span", { class: "mk " + (st.done ? "part" : "miss"), text: "!" }) : null;
+    const desc = `${x.test ? "آزمون هفته " + faNum(x.week) : "هفته " + faNum(x.week) + " روز " + faNum(x.d)}، ${fmtLongDate(x.t0)}، ${REL_FA[x.rel]}${st ? (st.complete ? "، کامل شد" : `، ${faNum(st.done)} از ${faNum(st.total)} تکلیف`) : ""}`;
+    if (x.d === 1) chips.push(el("span", { class: "wkmark" + (tn >= n && tn < n + 7 ? " cur" : ""), "aria-hidden": "true", text: "هفته " + faNum(x.week) }));
+    chips.push(el("button", { class: `dchip ${x.rel}${x.test ? " test" : ""}${x.n === di.n ? " sel" : ""}`, "data-n": String(x.n), "aria-pressed": String(x.n === di.n), "aria-label": desc, title: desc, onclick: () => selectDay(x.n) },
+      mk, faNum(dom), el("small", { text: x.test ? "آزمون" : new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { weekday: "short" }).format(date) })));
   }
-  const open = transient.calOpen != null ? transient.calOpen : true;
-  const det = el("details", { open, ontoggle: e => { transient.calOpen = e.target.open; } },
-    el("summary", { text: "همه روزهای دوره" }),
-    el("div", { class: "plain", style: "margin-top:10px;gap:10px" },
-      el("div", { class: "cal", role: "group", "aria-label": "روزهای دوره" }, ...rows),
-      el("div", { class: "legend" },
-        el("span", null, el("i", { style: "background:var(--accent);border-color:var(--accent)" }), "امروز"),
-        el("span", null, el("i", { style: "outline:2px solid var(--warn)" }), "روز انتخاب‌شده"),
-        el("span", null, el("i", { style: "background:var(--good);border-color:var(--good)" }), "کامل شد"),
-        el("span", null, el("i", { style: "background:var(--sunk)" }), "گذشته"),
-        el("span", null, el("i", { style: "background:var(--lingon);border-color:var(--lingon)" }), "گذشته و ناتمام"),
-        el("span", null, el("i", { style: "border-style:dashed" }), "آینده"))));
-  return el("section", { class: "block" }, det);
+  const strip = el("div", { class: "calline", role: "group", "aria-label": "روزهای دوره" }, ...chips);
+  // Keep the selected day in view without moving the page itself.
+  requestAnimationFrame(() => { const c = strip.querySelector(".dchip.sel"); if (!c) return; const r = strip.getBoundingClientRect(), b = c.getBoundingClientRect(); strip.scrollLeft += (b.left + b.width / 2) - (r.left + r.width / 2); });
+  return el("section", { class: "block", style: "gap:8px" },
+    el("div", { class: "step-meta" }, el("h3", { text: "روزهای دوره" }),
+      el("span", { class: "small muted", text: "به چپ و راست بکش" })),
+    strip,
+    el("div", { class: "legend" },
+      el("span", null, el("i", { style: "background:var(--accent);border-color:var(--accent)" }), "امروز"),
+      el("span", null, el("i", { style: "outline:2px solid var(--warn)" }), "انتخاب‌شده"),
+      el("span", null, el("i", { style: "background:var(--good);border-color:var(--good)" }), "کامل"),
+      el("span", null, el("i", { style: "background:var(--lingon);border-color:var(--lingon)" }), "ناتمام"),
+      el("span", null, el("i", { style: "border-style:dashed" }), "آینده")));
 }
 function dayHeader(di, tn, st) {
   const status = st && st.complete ? ["resolved", "کامل شد ✓"] : di.rel === "today" ? ["improving", "امروز"] : di.rel === "future" ? ["", di.n === tn + 1 ? "فردا" : "آینده"] : ["active", st && st.done ? "گذشته، ناتمام" : "گذشته، انجام نشده"];
@@ -1458,7 +1486,7 @@ function dayHeader(di, tn, st) {
     el("div", { class: "when", text: `${fmtLongDate(di.t0)} · روز ${faNum(di.n)} از ${faNum(totalDays())}` }),
     di.plan ? el("p", { class: "small" }, el("b", { text: di.plan.t }), di.test ? " · آزمون پایان هفته" : di.d >= 6 ? " · مرور گرامر هفته" : "") : null,
     topic ? el("p", { class: "small" }, el("b", { text: "درس: " }), topic) : null,
-    di.rel === "future" ? el("p", { class: "note info", text: "این روز هنوز نرسیده. درس و برنامه‌اش را می‌توانی از قبل ببینی؛ تیک زدن مرحله‌ها از خود همان روز ممکن است." }) : null,
+    di.rel === "future" ? el("p", { class: "note info", text: "این روز هنوز نرسیده. درس و برنامه‌اش را می‌توانی از قبل ببینی؛ تیک زدن تکالیف از خود همان روز ممکن است." }) : null,
     di.rel === "past" && !(st && st.complete) ? el("p", { class: "small muted", text: "این روز گذشته است. می‌توانی درس را دوباره بخوانی، کارهای مانده را انجام دهی و تیک بزنی." }) : null,
     nav);
 }
@@ -1478,51 +1506,78 @@ function dayRecord(di) {
   return box;
 }
 
-function renderPlan() {
+function currentDay() {
   const tn = todayN(), total = totalDays();
   // selDay stays null while following today, so the view moves on by itself at midnight or when the start date changes.
-  const di = dayInfo(transient.selDay != null ? transient.selDay : Math.max(1, Math.min(tn || 1, total)));
+  return dayInfo(transient.selDay != null ? transient.selDay : Math.max(1, Math.min(tn || 1, total)));
+}
+function taskItem(step, isDone, di, steps) {
+  const det = el("details", { class: "task" + (isDone ? " isdone step-done" : ""), "data-k": "task-" + di.n + "-" + step.id, open: transient.planIdx === step.id,
+    ontoggle: e => { if (!e.target.open && transient.planIdx === step.id) transient.planIdx = ""; } },
+    el("summary", null, el("span", { class: "tk", "aria-hidden": "true", text: isDone ? "✓" : "" }), el("span", { class: "tt", text: step.title }),
+      el("span", { class: "tm", text: (isDone ? "انجام شد · " : "") + "حدود " + faNum(step.minutes) + " دقیقه" })));
+  const body = el("div", { class: "tbody" }, step.why ? el("p", { text: step.why }) : null, ...(step.body ? step.body() : []));
+  const acts = step.actions ? step.actions() : [];
+  if (acts.length) body.append(el("div", { class: "row" }, ...acts));
+  const canMark = di.rel !== "future" || step.setup;
+  if (canMark && !step.doneFn && (!step.auto || !isDone)) {
+    const mark = manualOn(di, step.id);
+    const mb = el("button", { class: step.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? "برگرداندن به «مانده»" : step.auto ? "انجام‌شده بزن" : "انجام شد" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); if (!mark) { const nxt = steps.find(x => x.id !== step.id && !stepDone(x, di)); transient.planIdx = nxt ? nxt.id : ""; } } catch { toast("ذخیره نشد."); } done(); render(); };
+    body.append(el("div", { class: "row" }, mb));
+    if (step.auto && !isDone) body.append(el("p", { class: "small muted", text: di.rel === "today" ? "این تکلیف با انجام کار در برنامه خودکار تیک می‌خورد." : "تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند." }));
+  } else if (step.doneFn && !isDone && canMark) {
+    const mb = el("button", { class: "primary", text: "انجام شد" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, true, di); } catch { toast("ذخیره نشد."); } done(); render(); };
+    body.append(el("div", { class: "row" }, mb));
+  }
+  det.append(body);
+  return det;
+}
+function renderPlan() {
+  const tn = todayN(), di = currentDay();
   // Setup steps belong to today, or to day 1 while the course has not started yet.
   const withSetup = isSetup() && (di.rel === "today" || (tn < 1 && di.n === 1));
   const steps = buildSteps(di, withSetup);
   const doneFlags = steps.map(s => stepDone(s, di));
   const st = di.rel === "future" ? null : dayStatus(di);
-  if (transient.planIdx == null || transient.planIdx >= steps.length) {
-    // Another day opens on its lesson; today opens on the first step still to do.
-    const g = steps.findIndex(x => x.id === "grammar"), f = doneFlags.indexOf(false);
-    transient.planIdx = di.rel !== "today" && g >= 0 ? g : f < 0 ? 0 : f;
-  }
-  const i = transient.planIdx, step = steps[i], isDone = doneFlags[i];
+  // The first task still to do opens by itself, once per day shown.
+  if (transient.planIdx == null) { const f = doneFlags.indexOf(false); transient.planIdx = f < 0 ? "" : steps[f].id; }
   const totalMin = steps.reduce((a, x) => a + x.minutes, 0), doneMin = steps.reduce((a, x, k) => a + (doneFlags[k] ? x.minutes : 0), 0);
-  const prog = el("section", { class: "block" },
-    el("div", { class: "step-meta" }, el("h3", { text: "مرحله‌های این روز" }), el("span", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` })),
-    el("div", { class: "steps-bar", role: "group", "aria-label": "مرحله‌ها" }, ...steps.map((x, k) => el("button", { class: (doneFlags[k] ? "done " : "") + (k === i ? "cur" : ""), "aria-label": `${faNum(k + 1)}. ${x.title}${doneFlags[k] ? " (انجام شد)" : ""}`, title: x.title, onclick: () => { transient.planIdx = k; render(); } }))));
-  const card = el("section", { class: "block" + (isDone ? " step-done" : "") },
-    el("div", { class: "step-meta" }, el("span", { class: "small muted", text: `مرحله ${faNum(i + 1)} از ${faNum(steps.length)} · حدود ${faNum(step.minutes)} دقیقه` }), el("span", { class: "pill " + (isDone ? "resolved" : "improving"), text: isDone ? "انجام شد" : "مانده" })),
-    el("div", { class: "step-title", text: step.title }),
-    step.why ? el("p", { text: step.why }) : null,
-    ...(step.body ? step.body() : []));
-  const acts = step.actions ? step.actions() : [];
-  if (acts.length) card.append(el("div", { class: "row" }, ...acts));
-  const canMark = di.rel !== "future" || step.setup;
-  if (canMark && !step.doneFn && (!step.auto || !isDone)) {
-    const mark = manualOn(di, step.id);
-    const mb = el("button", { class: step.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? "برگرداندن به «مانده»" : step.auto ? "این مرحله را انجام‌شده بزن" : "انجام شد" });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); if (!mark) { const nxt = steps.findIndex((x, k) => k > i && !stepDone(x, di)); if (nxt >= 0) transient.planIdx = nxt; } } catch { toast("ذخیره نشد."); } done(); render(); };
-    card.append(el("div", { class: "row" }, mb));
-    if (step.auto && !isDone) card.append(el("p", { class: "small muted", text: di.rel === "today" ? "این مرحله با انجام کار در برنامه خودکار تیک می‌خورد." : "تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند." }));
-  } else if (step.doneFn && !isDone && canMark) {
-    const mb = el("button", { class: "primary", text: "انجام شد" });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, true, di); } catch { toast("ذخیره نشد."); } done(); render(); };
-    card.append(el("div", { class: "row" }, mb));
-  }
-  const nav = el("div", { class: "navrow" },
-    el("button", { text: "مرحله قبلی", disabled: i === 0, onclick: () => { transient.planIdx = i - 1; render(); } }),
-    el("button", { class: i < steps.length - 1 ? "primary" : "", text: i < steps.length - 1 ? "مرحله بعدی" : "پایان", disabled: i === steps.length - 1, onclick: () => { transient.planIdx = i + 1; render(); } }));
-  const out = [dayHeader(di, tn, st), calendarBlock(di, tn), prog, card, nav];
-  if (st && st.complete) out.push(el("p", { class: "note info", text: di.rel === "today" ? "همه تکلیف‌های امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید." : "همه مرحله‌های این روز انجام شده بود." }));
-  out.push(dayRecord(di));
+  const tasks = el("section", { class: "block" },
+    el("div", { class: "step-meta" }, el("h2", { text: "تکالیف روز" }), el("span", { class: "small muted", text: `${faNum(doneFlags.filter(Boolean).length)} از ${faNum(steps.length)} · ${faNum(doneMin)} از ${faNum(totalMin)} دقیقه` })),
+    el("div", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${steps.length ? Math.round(doneFlags.filter(Boolean).length / steps.length * 100) : 0}%` })),
+    el("div", { class: "plain", style: "gap:0" }, ...steps.map((x, k) => taskItem(x, doneFlags[k], di, steps))));
+  const out = [dayHeader(di, tn, st), calendarBlock(di, tn), tasks];
+  if (st && st.complete) out.push(el("p", { class: "note info", text: di.rel === "today" ? "همه تکالیف امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید." : "همه تکالیف این روز انجام شده بود." }));
   return out;
+}
+/* Grammar lesson of the selected course day, on its own tab. */
+function renderLesson() {
+  const tn = todayN(), di = currentDay();
+  const step = { id: "grammar", title: "درس گرامر", minutes: 40, logMinutes: true };
+  const head = el("section", { class: "block dayhead" },
+    el("div", { class: "step-meta" }, el("h2", { text: "درس گرامر" }), el("span", { class: "chip", text: di.test ? `آزمون هفته ${faNum(di.week)}` : `هفته ${faNum(di.week)} · روز ${faNum(di.d)}` })),
+    el("div", { class: "when", text: fmtLongDate(di.t0) + (di.rel === "today" ? " · امروز" : "") }),
+    di.plan ? el("p", { class: "small" }, el("b", { text: "گرامر این هفته: " }), di.plan.g) : null,
+    el("div", { class: "nav" },
+      el("button", { text: "→ روز قبل", disabled: di.n <= 1, onclick: () => selectDay(di.n - 1) }),
+      tn >= 1 && tn <= totalDays() && di.n !== tn ? el("button", { class: "primary", text: "درس امروز", onclick: () => selectDay(tn) }) : null,
+      el("button", { text: "روز بعد ←", disabled: di.n >= totalDays(), onclick: () => selectDay(di.n + 1) })));
+  if (di.test) return [head, el("section", { class: "block" }, el("p", { class: "note info", text: "این روز آزمون پایان هفته است و درس تازه ندارد. برای مرور، درس روز ۶ همین هفته را باز کن." }),
+    el("div", { class: "row" }, el("button", { text: "درس مرور هفته (روز ۶)", onclick: () => selectDay(di.n - 1) })))];
+  const body = el("section", { class: "block" },
+    el("p", { class: "small muted", text: di.d >= 6 ? "امروز مرور کل گرامر هفته است." : `این درس بخش ${faNum(di.d)} از ۵ گرامر این هفته است.` }),
+    lessonBlock(di),
+    el("p", { class: "small muted", text: "بعد از درس، همان موضوع را در Hej svenska یا کتاب Rivstart مرور کن و چند جمله خودت بساز." }),
+    linkList([LINKS.hej, LINKS.lexin]));
+  if (di.rel !== "future") {
+    const mark = manualOn(di, "grammar");
+    const mb = el("button", { class: mark ? "" : "primary", text: mark ? "برگرداندن به «مانده»" : "درس را خواندم" });
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); toast(mark ? "برگشت به مانده" : "در تکالیف روز تیک خورد"); } catch { toast("ذخیره نشد."); } done(); render(); };
+    body.append(el("div", { class: "row" }, mb, mark ? el("span", { class: "pill resolved", text: "انجام شد" }) : null));
+  }
+  return [head, body];
 }
 
 /* Cards */
@@ -1534,6 +1589,111 @@ function renderCards() {
     if (!card && sess.browse) { closeBrowse(); return []; }
     if (sess.browse) { ensurePron([card], n => { if (n && current === "cards") render(); }); ensureExampleFa([card], n => { if (n && current === "cards") render(); }); }
     if (!card) { Cloud.stopPrefetch(); transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + " کارت" }).catch(() => {}); toast("مرور تمام شد"); return renderCards(); }
+    const { stage, toggles, voiceNote } = cardFace(sess, card);
+    out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? "کارت" : "مرور" }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })), stage,
+      sess.browse ? el("p", { class: "small muted", text: "مرور بعدی: " + ((card.due || 0) <= Date.now() ? "امروز" : fmtDate(card.due)) + (card.llast ? " · آخرین تمرین در لایتنر: " + ((card.llast >= startOfToday()) ? "امروز" : fmtDate(card.llast)) + (lbBox(card) > lbCount() ? " (آموخته)" : " (" + lbName(Math.min(lbBox(card), lbCount())) + ")") : "") + " · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد." }) : null,
+      toggles, voiceNote));
+    if (sess.browse) {
+      const step = k => { TTS.stop(); sess.i += k; sess.shown = false; render(); };
+      out.push(el("div", { class: "navrow" },
+        el("button", { text: "قبلی", disabled: sess.i === 0, onclick: () => step(-1) }),
+        el("button", { class: "primary", text: "بعدی", disabled: sess.i >= sess.queue.length - 1, onclick: () => step(1) })));
+      out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "بازگشت به فهرست", onclick: closeBrowse })));
+      return out;
+    }
+    if (sess.shown) {
+      const nb = lbCount();
+      /* Each grade also places the word in the Leitner box: سخت → box 1, خوب → box 3, بلد بودم → learned. */
+      const labels = [[1, "سخت", 1], [2, "خوب", Math.min(3, nb)], [3, "بلد بودم", nb + 1]];
+      out.push(el("div", { class: "grade", style: "grid-template-columns:repeat(3,1fr)" }, ...labels.map(([g, l, box]) => el("button", { class: g === 2 ? "primary" : "", onclick: async () => {
+        try { if (!sess.extra) await gradeCard(card, g); await setLeitnerBox(card, box); } catch { toast("ذخیره نشد."); }
+        sess.done++; sess.i++; sess.shown = false; render();
+      } }, l, el("small", { style: g === 2 ? "color:inherit;opacity:.85" : "", text: box > nb ? "به آموخته‌ها" : "به " + lbName(box) })))));
+    }
+    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان مرور", onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
+    return out;
+  }
+  const due = dueCards();
+  const fresh = S.cards.filter(c => !c.reps).length, mature = S.cards.filter(c => (c.interval || 0) >= 21).length;
+  const head = el("section", { class: "block" },
+    el("h2", { text: "مرور فاصله‌دار" }),
+    el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: "آماده مرور" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: "همه کارت‌ها" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: "تثبیت‌شده" }))));
+  const start = reviewButton(f => { f(); render(); });
+  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: "کارتی سررسید نیست. " + nextDueText() + " «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن." }), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` }),
+    lbPracticedToday() ? el("p", { class: "note info", text: `امروز ${faNum(lbPracticedToday())} واژه در جعبه لایتنر تمرین شده و در فهرست زیر علامت «تمرین شده» دارد.` }) : null].filter(Boolean));
+  out.push(head);
+  if ((!S.cards.length || starterBusy) && C().starter.length) {
+    const b = starterButton(m => `افزودن ${faNum(m)} واژه پایه A1`);
+    if (b) out.push(el("section", { class: "block" }, el("h2", { text: "شروع سریع" }), el("p", { class: "small muted", text: "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه." }), el("div", { class: "row" }, b)));
+  }
+  out.push(addCardBlock(), genCardsBlock());
+  if (S.cards.length) {
+    const q = el("input", { id: "cardSearch", type: "search", placeholder: "جست‌وجو…" });
+    q.value = transient.cardSearch || "";
+    const list = el("div", { class: "list" });
+    const draw = () => {
+      const t = norm(q.value);
+      const items = S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60);
+      list.replaceChildren(...items.map((c, k) => {
+        const open = () => openBrowse(items, k);
+        return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": "باز کردن کارت " + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
+          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: "sv-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
+          el("div", { class: "row", style: "flex:none;gap:6px;flex-wrap:nowrap" },
+            (c.llast || 0) >= startOfToday() ? el("span", { class: "pill resolved", title: "امروز در جعبه لایتنر تمرین شد", text: "✓ تمرین شده" }) : null,
+            el("span", { class: "small muted", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) })));
+      }));
+    };
+    q.oninput = () => { transient.cardSearch = q.value; draw(); }; draw();
+    const missing = S.cards.filter(c => !c.ipa).length;
+    let fillRow = null;
+    if (missing && S.sample) {
+      const fb = el("button", { text: `افزودن آوانویسی به ${faNum(missing)} کارت` });
+      fb.onclick = async () => { const done = busyButton(fb, "Claude در حال آوانویسی…"); let total = 0; for (let k = 0; k < 4; k++) { const left = S.cards.filter(c => !c.ipa); if (!left.length) break; const n = await ensurePron(left); total += n; if (!n) break; } done(); toast(total ? `آوانویسی ${faNum(total)} کارت اضافه شد` : "آوانویسی انجام نشد؛ دوباره امتحان کن."); };
+      fillRow = el("div", { class: "row" }, fb);
+    }
+    const listOpen = !!transient.cardListOpen; transient.cardListOpen = false;
+    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList", open: listOpen }, el("summary", { text: "فهرست کارت‌ها" }), el("div", { class: "plain", style: "margin-top:10px" }, fillRow, el("p", { class: "small muted", text: "روی هر واژه بزن تا کارتش باز شود." }), q, list))));
+  }
+  return out;
+}
+/* Extra example sentences for a card, saved on the card (examples: [{sv, fa}]) so they come back on every review. */
+const exMoreBusy = new Set(), EX_MAX = 12;
+function moreExamples(card) {
+  const list = Array.isArray(card.examples) ? card.examples.filter(x => x && x.sv) : [];
+  const box = el("div", { class: "plain moreex", onclick: e => e.stopPropagation() });
+  list.forEach((x, k) => box.append(el("div", { class: "exitem" },
+    el("div", { class: "sayrow" }, svText(x.sv, { class: "ex" }, "div"), sayBtn(x.sv, { small: true })),
+    x.fa ? el("div", { class: "small muted exfa", text: x.fa }) : null)));
+  const busy = exMoreBusy.has(card.id);
+  const btn = el("button", { type: "button", class: "ghost exbtn", disabled: busy || !S.sample || list.length >= EX_MAX,
+    text: busy ? "Claude در حال نوشتن مثال…" : list.length ? "یک مثال دیگر" : "مثال دیگر" });
+  btn.onclick = async e => {
+    e.stopPropagation();
+    if (exMoreBusy.has(card.id)) return;
+    exMoreBusy.add(card.id); render();
+    try {
+      const have = [card.example, ...list.map(x => x.sv)].filter(Boolean);
+      const r = await aiJson(`Write ONE new short example sentence in ${C().english} for a Persian-speaking learner at CEFR ${level()}.
+The sentence must use this word or phrase: "${card.front}" (meaning in Persian: ${card.back}). Use an everyday situation, at most 12 words.
+It must be clearly different from these sentences:
+${have.map(x => "- " + x).join("\n") || "- (none)"}
+Reply with only JSON: {"sv": the ${C().english} sentence, "fa": natural Persian translation}`, { modelTier: "quick", cache: false });
+      const sv = str(r && r.sv), fa = str(r && r.fa);
+      if (!sv) throw 0;
+      const next = [...list, clean({ sv, fa, created: Date.now() })];
+      card.examples = next;
+      const live = S.cards.find(c => c.id === card.id); if (live && live !== card) live.examples = next;
+      await col("cards").doc(card.id).update({ examples: next });
+    } catch (err) { toast(err && err.code ? aiErrorText(err) : "مثال تازه ساخته نشد؛ دوباره امتحان کن."); }
+    exMoreBusy.delete(card.id); render();
+  };
+  if (S.sample) box.append(el("div", { class: "row", style: "justify-content:center" }, btn));
+  return box;
+}
+/* Shared card face (word, pronunciation, meaning, example, voice controls) for the review page and the Leitner box. */
+function cardFace(sess, card) {
     const prefs = ttsPrefs();
     const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": "نمایش معنی" },
       el("div", { class: "sayrow" }, el("div", { class: "front", lang: "sv", text: card.front }), sayBtn(card.front)));
@@ -1544,6 +1704,7 @@ function renderCards() {
       stage.append(el("div", { class: "back", text: card.back }));
       if (card.example) stage.append(el("div", { class: "sayrow" }, svText(card.example, { class: "ex" }, "div"), sayBtn(card.example, { small: true })),
         ...[card.exampleFa ? el("div", { class: "small muted exfa", text: card.exampleFa }) : S.sample && exFaBusy.has(card.id) ? el("div", { class: "tiny muted", text: "در حال ترجمه…" }) : null].filter(Boolean));
+      stage.append(moreExamples(card));
     }
     else if (!sess.browse) stage.append(el("div", { class: "small muted", text: "برای دیدن معنی بزن" }));
     const reveal = () => { if (!sess.shown) { sess.shown = true; render(); } };
@@ -1562,9 +1723,6 @@ function renderCards() {
       const selV = el("select", { id: "ttsVoice", dir: "ltr", onchange: e => { setTtsPref("voice", e.target.value); TTS.speak(card.front); } }, ...svVoices.map(v => el("option", { value: v.name, text: v.name.replace(/^Microsoft\s+/, "").replace(/\s*-\s*Swedish.*$/i, ""), selected: cur && v.name === cur.name })));
       voiceNote = el("label", { for: "ttsVoice", style: "max-width:320px" }, "صدای سوئدی", selV);
     }
-    out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? "کارت" : "مرور" }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })), stage,
-      sess.browse ? el("p", { class: "small muted", text: "مرور بعدی: " + ((card.due || 0) <= Date.now() ? "امروز" : fmtDate(card.due)) + " · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد." }) : null,
-      toggles, voiceNote));
     // Auto-play once per card side: the word when it appears, the example sentence when the card is turned.
     const key = sess.i + ":" + (sess.shown ? 1 : 0) + ":" + card.id;
     if (prefs.auto && sess.spoken !== key && (Cloud.usable() || !TTS.voicesKnown || svVoices.length)) {
@@ -1572,66 +1730,7 @@ function renderCards() {
       const text = sess.shown ? card.example : card.front;
       if (text) setTimeout(() => TTS.speak(text, stage.querySelectorAll(".say")[sess.shown ? 1 : 0]), 120);
     }
-    if (sess.browse) {
-      const step = k => { TTS.stop(); sess.i += k; sess.shown = false; render(); };
-      out.push(el("div", { class: "navrow" },
-        el("button", { text: "قبلی", disabled: sess.i === 0, onclick: () => step(-1) }),
-        el("button", { class: "primary", text: "بعدی", disabled: sess.i >= sess.queue.length - 1, onclick: () => step(1) })));
-      out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "بازگشت به فهرست", onclick: closeBrowse })));
-      return out;
-    }
-    if (sess.shown) {
-      const labels = [["دوباره", "۱۰ دقیقه"], ["سخت", ""], ["خوب", ""], ["آسان", ""]];
-      out.push(el("div", { class: "grade" }, ...labels.map((l, g) => el("button", { class: g === 2 ? "primary" : "", onclick: async () => {
-        if (!sess.extra || g === 0) { try { await gradeCard(card, g); } catch { toast("ذخیره نشد."); } }
-        if (g === 0) sess.queue.push(card);
-        sess.done++; sess.i++; sess.shown = false; render();
-      } }, l[0], l[1] ? el("small", { text: l[1] }) : null))));
-    }
-    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان مرور", onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
-    return out;
-  }
-  const due = dueCards();
-  const fresh = S.cards.filter(c => !c.reps).length, mature = S.cards.filter(c => (c.interval || 0) >= 21).length;
-  const head = el("section", { class: "block" },
-    el("h2", { text: "مرور فاصله‌دار" }),
-    el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: "آماده مرور" })),
-      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: "همه کارت‌ها" })),
-      el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: "تثبیت‌شده" }))));
-  const start = reviewButton(f => { f(); render(); });
-  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: "کارتی سررسید نیست. " + nextDueText() + " «مرور دوباره» زمان‌بندی را عوض نمی‌کند، مگر «دوباره» بزنی." }), el("p", { class: "small muted", text: `${faNum(fresh)} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.` })].filter(Boolean));
-  out.push(head);
-  if ((!S.cards.length || starterBusy) && C().starter.length) {
-    const b = starterButton(m => `افزودن ${faNum(m)} واژه پایه A1`);
-    if (b) out.push(el("section", { class: "block" }, el("h2", { text: "شروع سریع" }), el("p", { class: "small muted", text: "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه." }), el("div", { class: "row" }, b)));
-  }
-  out.push(addCardBlock(), genCardsBlock());
-  if (S.cards.length) {
-    const q = el("input", { id: "cardSearch", type: "search", placeholder: "جست‌وجو…" });
-    q.value = transient.cardSearch || "";
-    const list = el("div", { class: "list" });
-    const draw = () => {
-      const t = norm(q.value);
-      const items = S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60);
-      list.replaceChildren(...items.map((c, k) => {
-        const open = () => openBrowse(items, k);
-        return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": "باز کردن کارت " + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: "sv-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
-          el("span", { class: "small muted", style: "flex:none", text: (c.due || 0) <= Date.now() ? "امروز" : fmtDate(c.due) }));
-      }));
-    };
-    q.oninput = () => { transient.cardSearch = q.value; draw(); }; draw();
-    const missing = S.cards.filter(c => !c.ipa).length;
-    let fillRow = null;
-    if (missing && S.sample) {
-      const fb = el("button", { text: `افزودن آوانویسی به ${faNum(missing)} کارت` });
-      fb.onclick = async () => { const done = busyButton(fb, "Claude در حال آوانویسی…"); let total = 0; for (let k = 0; k < 4; k++) { const left = S.cards.filter(c => !c.ipa); if (!left.length) break; const n = await ensurePron(left); total += n; if (!n) break; } done(); toast(total ? `آوانویسی ${faNum(total)} کارت اضافه شد` : "آوانویسی انجام نشد؛ دوباره امتحان کن."); };
-      fillRow = el("div", { class: "row" }, fb);
-    }
-    const listOpen = !!transient.cardListOpen; transient.cardListOpen = false;
-    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList", open: listOpen }, el("summary", { text: "فهرست کارت‌ها" }), el("div", { class: "plain", style: "margin-top:10px" }, fillRow, el("p", { class: "small muted", text: "روی هر واژه بزن تا کارتش باز شود." }), q, list))));
-  }
-  return out;
+    return { stage, toggles, voiceNote };
 }
 /* Open a card from the list in the review view, without grading, so learned words stay reachable. */
 function openBrowse(items, k) {
@@ -1772,9 +1871,9 @@ function practicePage(tab) {
   transient.practiceTab = tab;
   const out = [];
   const miss = aiMissingNote(); if (miss) out.push(miss);
-  if (transient.practiceTab === "drill") out.push(drillView());
-  if (transient.practiceTab === "reading") out.push(readingView());
-  if (transient.practiceTab === "writing") out.push(writingView());
+  if (transient.practiceTab === "drill") out.push(...[].concat(drillView()));
+  if (transient.practiceTab === "reading") out.push(...[].concat(readingView()));
+  if (transient.practiceTab === "writing") out.push(...[].concat(writingView()));
   return out;
 }
 function drillView() {
@@ -2098,6 +2197,170 @@ async function rpReply() {
 }
 
 /* Progress */
+/* ---------- Leitner box ----------
+   Boxes and their review intervals are the learner's own settings, saved on the course (course.leitner) so they follow every device.
+   Each card keeps lbox (1..n) and ldue (time it is due); llearned marks a card that passed the last box.
+   Right answer moves a card one box up; «دوباره» sends it back to box 1 and repeats it in the same session.
+   Day intervals land at the start of the day; minute and hour intervals count from the moment of the answer.
+   Cards never seen in the box enter box 1, a limited number of new ones per day. */
+const LB_UNITS = { m: ["دقیقه", 60e3], h: ["ساعت", 36e5], d: ["روز", DAY] };
+const LB_PRESETS = [
+  ["کلاسیک", [[1, "d"], [2, "d"], [4, "d"], [8, "d"], [16, "d"]]],
+  ["فشرده", [[10, "m"], [1, "h"], [1, "d"], [3, "d"], [7, "d"]]],
+  ["خیلی فشرده", [[1, "m"], [10, "m"], [1, "h"], [6, "h"], [1, "d"]]],
+  ["بلندمدت", [[1, "d"], [3, "d"], [7, "d"], [14, "d"], [30, "d"], [60, "d"]]]
+];
+const LB_MAX = 9, LB_MIN = 2;
+function lbConf() {
+  const c = (S.course && S.course.leitner) || {};
+  const ok = Array.isArray(c.boxes) && c.boxes.length >= LB_MIN && c.boxes.every(b => b && b.n > 0 && LB_UNITS[b.u]);
+  let np = Number(c.newPerDay);
+  if (!(np >= 0)) { try { np = Number(localStorage.getItem("lbNew")); } catch {} if (!(np > 0)) np = 20; }
+  return { boxes: ok ? c.boxes.slice(0, LB_MAX) : LB_PRESETS[0][1].map(([n, u]) => ({ n, u })), newPerDay: np };
+}
+const lbCount = () => lbConf().boxes.length;
+const lbName = k => "جعبه " + faNum(k);
+const lbEvery = b => b.u === "d" && b.n === 1 ? "هر روز" : "هر " + faNum(b.n) + " " + LB_UNITS[b.u][0];
+const lbLearned = c => !!c.llearned || (c.lbox || 0) > lbCount();
+/* 0 = not in the box yet, 1..n = its box, n+1 = learned */
+const lbBox = c => !c.lbox ? 0 : lbLearned(c) ? lbCount() + 1 : c.lbox;
+function lbNextDue(box) {
+  const b = lbConf().boxes[box - 1];
+  return b.u === "d" ? startOfToday() + b.n * DAY : Date.now() + b.n * LB_UNITS[b.u][1];
+}
+function lbDue() { const now = Date.now(), n = lbCount(); return S.cards.filter(c => { const b = lbBox(c); return b >= 1 && b <= n && (c.ldue || 0) <= now; }); }
+function lbPracticedToday() { const t0 = startOfToday(); return S.cards.filter(c => (c.llast || 0) >= t0).length; }
+function lbNewToday() { const t0 = startOfToday(); return S.cards.filter(c => (c.lstart || 0) >= t0).length; }
+function lbFresh() { return S.cards.filter(c => !lbBox(c)).sort((a, b) => (a.created || 0) - (b.created || 0)); }
+function lbTodayQueue() {
+  const due = lbDue().sort((a, b) => lbBox(a) - lbBox(b) || (a.ldue || 0) - (b.ldue || 0));
+  const room = Math.max(0, lbConf().newPerDay - lbNewToday());
+  return [...due, ...lbFresh().slice(0, room)];
+}
+function lbNextText() {
+  const n = lbCount();
+  const t = S.cards.reduce((m, c) => { const b = lbBox(c); return b >= 1 && b <= n ? Math.min(m, c.ldue || 0) : m; }, Infinity);
+  if (!isFinite(t)) return "";
+  const hm = new Date(t).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  return t < startOfToday() + DAY ? `کارت بعدی امروز ساعت ${hm} آماده می‌شود.` : `کارت بعدی ${fmtDate(t)} ساعت ${hm} آماده می‌شود.`;
+}
+function startLeitner(queue, label) {
+  TTS.stop();
+  transient.leitner = { queue: queue.slice(), i: 0, shown: false, done: 0, right: 0, wrong: 0, t0: Date.now(), spoken: "", label };
+  Cloud.prefetch(queue);
+  ensurePron(queue, n => { if (n && current === "leitner") render(); });
+  ensureExampleFa(queue, n => { if (n && current === "leitner") render(); });
+  render(); window.scrollTo(0, 0);
+}
+async function setLeitnerBox(card, box) {
+  const n = lbCount();
+  const upd = box > n ? { lbox: n + 1, llearned: true, ldue: 0, llast: Date.now() } : { lbox: box, llearned: false, ldue: lbNextDue(box), llast: Date.now() };
+  if (!card.lstart) upd.lstart = Date.now();
+  Object.assign(card, upd);
+  await col("cards").doc(card.id).update(upd);
+}
+async function gradeLeitner(card, knew) {
+  const n = lbCount(), from = Math.min(lbBox(card) || 1, n);
+  const box = knew ? from + 1 : 1;
+  const upd = box > n ? { lbox: n + 1, llearned: true, ldue: 0, llast: Date.now() } : { lbox: box, llearned: false, ldue: lbNextDue(box), llast: Date.now() };
+  if (!card.lstart) upd.lstart = Date.now();
+  Object.assign(card, upd);
+  await col("cards").doc(card.id).update(upd);
+}
+async function saveLbConf(conf) {
+  await courseRef().update({ leitner: clean({ boxes: conf.boxes.map(b => ({ n: Number(b.n), u: b.u })), newPerDay: Number(conf.newPerDay) || 0 }) });
+}
+function lbSettingsBlock() {
+  const d = transient.lbDraft || (transient.lbDraft = JSON.parse(JSON.stringify(lbConf())));
+  const rows = el("div", { class: "plain", style: "gap:8px" }, ...d.boxes.map((b, k) => {
+    const num = el("input", { id: "lbN" + k, type: "number", min: "1", max: "999", dir: "ltr", value: String(b.n), style: "max-width:90px", oninput: e => { b.n = Math.max(1, Math.round(Number(e.target.value) || 1)); } });
+    const unit = el("select", { id: "lbU" + k, style: "max-width:120px", onchange: e => { b.u = e.target.value; } }, ...Object.entries(LB_UNITS).map(([u, [fa]]) => el("option", { value: u, text: fa, selected: b.u === u })));
+    return el("div", { class: "row", style: "flex-wrap:nowrap;gap:8px" }, el("span", { style: "min-width:64px;font-weight:600", text: lbName(k + 1) }), el("span", { class: "small muted", text: "هر" }), num, unit);
+  }));
+  const np = el("input", { id: "lbNew", type: "number", min: "0", max: "500", dir: "ltr", value: String(d.newPerDay), style: "max-width:110px", oninput: e => { d.newPerDay = Math.max(0, Math.round(Number(e.target.value) || 0)); } });
+  const presets = el("div", { class: "row", style: "gap:6px" }, ...LB_PRESETS.map(([name, bx]) => el("button", { type: "button", text: name, onclick: () => { d.boxes = bx.map(([n, u]) => ({ n, u })); transient.lbSetOpen = true; render(); } })));
+  const add = el("button", { type: "button", text: "افزودن جعبه", disabled: d.boxes.length >= LB_MAX, onclick: () => { const last = d.boxes[d.boxes.length - 1]; d.boxes.push({ n: last.n * 2, u: last.u }); transient.lbSetOpen = true; render(); } });
+  const del = el("button", { type: "button", text: "حذف آخرین جعبه", disabled: d.boxes.length <= LB_MIN, onclick: () => { d.boxes.pop(); transient.lbSetOpen = true; render(); } });
+  const save = el("button", { class: "primary", text: "ذخیره تنظیمات" });
+  save.onclick = async () => {
+    const done = busyButton(save, "…");
+    try { await saveLbConf(d); transient.lbDraft = null; toast("تنظیمات جعبه‌ها ذخیره شد"); } catch { toast("ذخیره نشد."); }
+    done(); transient.lbSetOpen = true; render();
+  };
+  const reset = el("button", { class: "ghost", type: "button", text: "لغو تغییرها", onclick: () => { transient.lbDraft = null; transient.lbSetOpen = true; render(); } });
+  const open = !!transient.lbSetOpen; transient.lbSetOpen = false;
+  return el("section", { class: "block" }, el("details", { "data-k": "lbSet", open }, el("summary", { text: "تنظیمات جعبه‌ها" }),
+    el("div", { class: "plain", style: "margin-top:10px" },
+      el("p", { class: "small muted", text: "برای هر جعبه بگو کارت‌هایش چند وقت یک بار دوباره بیایند. واحد را دقیقه، ساعت یا روز بگذار." }),
+      el("div", { class: "plain", style: "gap:6px" }, el("span", { class: "small muted", text: "الگوهای آماده" }), presets),
+      rows,
+      el("div", { class: "row" }, add, del),
+      el("label", { for: "lbNew", style: "flex:none" }, "واژه تازه در روز", np),
+      el("p", { class: "small muted", text: "فاصله‌های روزی از اول همان روز حساب می‌شوند؛ فاصله‌های دقیقه‌ای و ساعتی از لحظه جواب. اگر تعداد جعبه‌ها را کم کنی، کارت‌های جعبه‌های حذف‌شده در آخرین جعبه می‌مانند. هر تمرین در جعبه، در بخش «واژه‌ها» هم ثبت می‌شود: «بلد بودم» برای کارتی که آنجا سررسید است مثل «خوب» حساب می‌شود و «دوباره» آن را برای مرور دوباره در «واژه‌ها» هم آماده می‌کند." }),
+      el("div", { class: "row" }, save, reset))));
+}
+function renderLeitner() {
+  const out = [];
+  const sess = transient.leitner;
+  const conf = lbConf(), n = conf.boxes.length;
+  if (sess) {
+    const card = sess.queue[sess.i];
+    if (!card) {
+      Cloud.stopPrefetch(); transient.leitner = null;
+      addSession({ kind: "leitner", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: `${faNum(sess.right)} درست · ${faNum(sess.wrong)} دوباره` }).catch(() => {});
+      toast("تمرین جعبه تمام شد"); return renderLeitner();
+    }
+    const { stage, toggles, voiceNote } = cardFace(sess, card);
+    const cb = lbBox(card), b = Math.min(cb || 1, n);
+    out.push(el("section", { class: "block" },
+      el("div", { class: "row", style: "justify-content:space-between" },
+        el("div", { class: "row", style: "gap:10px" }, el("h2", { text: "جعبه لایتنر" }), el("span", { class: "chip", text: !cb ? "واژه تازه" : cb > n ? "آموخته" : lbName(cb) })),
+        el("span", { class: "small muted", text: `${faNum(sess.i + 1)} از ${faNum(sess.queue.length)}` })),
+      stage, toggles, voiceNote));
+    if (sess.shown) {
+      const next = b + 1;
+      const go = async knew => {
+        TTS.stop();
+        const wasDue = (card.due || 0) <= Date.now();
+        try { await gradeLeitner(card, knew); if (!knew) await gradeCard(card, 0); else if (wasDue) await gradeCard(card, 2); } catch { toast("ذخیره نشد."); }
+        if (knew) sess.right++; else { sess.wrong++; sess.queue.push(card); }
+        sess.done++; sess.i++; sess.shown = false; render();
+      };
+      out.push(el("div", { class: "grade", style: "grid-template-columns:repeat(2,1fr)" },
+        el("button", { onclick: () => go(false) }, "دوباره", el("small", { text: "برگشت به جعبه ۱" })),
+        el("button", { class: "primary", onclick: () => go(true) }, "بلد بودم", el("small", { style: "color:inherit;opacity:.85", text: next > n ? "به آموخته‌ها" : "به " + lbName(next) + " · " + lbEvery(conf.boxes[next - 1]) }))));
+    } else {
+      out.push(el("div", { class: "row" }, el("button", { class: "primary", text: "نمایش معنی", onclick: () => { sess.shown = true; render(); } })));
+    }
+    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: "پایان تمرین", onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
+    return out;
+  }
+  const counts = Array(n + 1).fill(0), dueBy = Array(n).fill(0), now = Date.now();
+  for (const c of S.cards) { const b = lbBox(c); if (!b) continue; counts[b - 1]++; if (b <= n && (c.ldue || 0) <= now) dueBy[b - 1]++; }
+  const fresh = lbFresh().length, queue = lbTodayQueue();
+  const head = el("section", { class: "block" },
+    el("h2", { text: "جعبه لایتنر" }),
+    el("p", { class: "small muted", text: "همه واژه‌های همه درس‌ها اینجا هستند. هر واژه‌ای که بلد باشی یک جعبه جلو می‌رود و دیرتر برمی‌گردد؛ هر واژه‌ای را که بلد نباشی «دوباره» بزن تا به جعبه ۱ برگردد و در همین جلسه تکرار شود." }),
+    el("div", { class: "lbox", style: `--lbc:${Math.min(n + 1, 6)}` }, ...counts.map((cnt, k) => {
+      const learned = k === n;
+      const inBox = S.cards.filter(c => lbBox(c) === k + 1);
+      return el("button", { class: !learned && dueBy[k] ? "due" : learned ? "done" : "", disabled: !inBox.length, "aria-label": (learned ? "آموخته" : lbName(k + 1)) + "، " + faNum(cnt) + " کارت",
+        onclick: () => startLeitner(inBox.sort((a, b) => (a.ldue || 0) - (b.ldue || 0)), learned ? "آموخته" : lbName(k + 1)) },
+        el("span", { class: "small", text: learned ? "آموخته" : lbName(k + 1) }), el("b", { text: faNum(cnt) }),
+        el("small", { text: learned ? "تمام" : dueBy[k] ? faNum(dueBy[k]) + " آماده" : lbEvery(conf.boxes[k]) }));
+    })),
+    el("div", { class: "stats" },
+      el("div", { class: "stat" }, el("b", { text: faNum(queue.length) }), el("span", { text: "آماده تمرین" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(fresh) }), el("span", { text: "هنوز وارد جعبه نشده" })),
+      el("div", { class: "stat" }, el("b", { text: faNum(counts[n]) }), el("span", { text: "آموخته" }))));
+  if (!S.cards.length) head.append(el("p", { class: "empty", text: "هنوز واژه‌ای نداری. از بخش «واژه‌ها» کارت اضافه کن." }));
+  else if (queue.length) head.append(el("div", { class: "row" }, el("button", { class: "primary", text: `شروع تمرین (${faNum(queue.length)} کارت)`, onclick: () => startLeitner(queue, "امروز") })));
+  else head.append(el("p", { class: "note info", text: "الان کارتی آماده نیست. " + lbNextText() + " می‌توانی روی یکی از جعبه‌ها بزنی و همان را تمرین کنی." }));
+  out.push(head, lbSettingsBlock());
+  return out;
+}
+/* Short intervals: refresh the box counts while the page is open. */
+setInterval(() => { if (current === "leitner" && !transient.leitner) rerenderIfQuiet(); }, 30e3);
 function renderProgress() {
   const out = [];
   const all = [...S.errors.values()].sort((a, b) => errScore(b) - errScore(a));
@@ -2160,9 +2423,9 @@ function settingsBlock() {
 }
 
 /* ---------- Boot ---------- */
-if (TTS.ok) { TTS.waitVoices(2500).then(() => { if (current === "cards") render(); }); try { speechSynthesis.addEventListener("voiceschanged", () => { TTS.voices(); if (current === "cards" && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }); } catch {} }
+if (TTS.ok) { TTS.waitVoices(2500).then(() => { if (current === "cards" || current === "leitner") render(); }); try { speechSynthesis.addEventListener("voiceschanged", () => { TTS.voices(); if (current === "cards" && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }); } catch {} }
 window.addEventListener("hashchange", route);
-document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => { if (a.dataset.tab === current) { transient.cardSession = null; render(); } }));
+document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => { if (a.dataset.tab === current) { transient.cardSession = null; transient.leitner = null; render(); } }));
 route();
 (async () => {
   if (!window.claude || !claude.use) { S.dbChecked = true; render(); return; }
@@ -2202,3 +2465,5 @@ route();
 })();
 </script>
 
+
+</body></html>

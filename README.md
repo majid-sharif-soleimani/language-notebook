@@ -8,7 +8,7 @@ Version 1 is a single-page app that runs as a **claude.ai artifact** and is used
 
 ## خلاصه فارسی
 
-«دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، بر اساس همان خطاها تمرین هدفمند می‌سازد، واژه‌ها را با مرور فاصله‌دار زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
+«دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، بر اساس همان خطاها تمرین هدفمند می‌سازد، واژه‌ها را با مرور فاصله‌دار و جعبه لایتنر زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
 
 - **نسخه اول:** یک صفحه روی claude.ai با دیتابیس داخلی و دسترسی مستقیم به Claude، برای یادگیری سوئدی از A1 تا A2.
 - **مکالمه:** مکالمه صوتی در ChatGPT انجام می‌شود و گزارش پایان جلسه در این برنامه وارد و خودکار تحلیل می‌شود. نقش‌آفرینی متنی هم داخل خود برنامه با Claude انجام می‌شود.
@@ -47,28 +47,30 @@ This app is that record. The AI is used for what it is good at (analysis, genera
 ## Features
 
 ### Today's assignment (`#plan`, the start page)
-The app decides what to do now; the learner just follows it, one step at a time, with **Previous** and **Next**.
+The app decides what to do now. All of the day's tasks (**تکالیف روز**) are shown as one list; each task opens in place, and the first task still to do opens by itself. Every course day sits in a single horizontal strip (one row, scrolled sideways, with a label at the start of each week); the selected day is kept in view.
 
 - **Setup day** (until there are cards and a first conversation): check course settings, add the starter deck, first review, first ChatGPT conversation and report import.
 - **Study days 1-6 of each week:** card review (20 min), grammar lesson (40), targeted drill (25), pronunciation and shadowing (20), conversation (50), reading on odd days or writing on even days (30), listening (40), plus new words when fewer than 10 unseen cards remain.
 - **Day 7:** weekly test in reading, writing, speaking and listening, then the weekly scores.
 - Steps done inside the app tick themselves (a review, drill, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
-- The grammar step has a lesson written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. The pronunciation step has its own shadowing text, written by Claude for the week's sound focus: eight short sentences with Persian translation and sound tips, read aloud sentence by sentence with the same player as reading texts. Reading texts and shadowing texts have a small speaker beside each sentence to replay just that sentence. Word meanings are looked up in the background as soon as a page is drawn (one entry per word form, 25 per quick Claude call) and kept in `lookups`; a word already looked up in another sentence shows at once, and a hovered word that is still unknown pauses the background batch so it is answered first. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts. Selecting a few words (a phrase) opens the same card for the whole phrase, which can also be added to the cards.
+- The grammar task only shows the day's topic and a button to the separate **Grammar lesson** tab (`#lesson`), which shows the lesson of the day selected in the plan, with previous/next day buttons and a «I read the lesson» button that ticks the task. The lesson is written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. The pronunciation step has its own shadowing text, written by Claude for the week's sound focus: eight short sentences with Persian translation and sound tips, read aloud sentence by sentence with the same player as reading texts. Reading texts and shadowing texts have a small speaker beside each sentence to replay just that sentence. Word meanings are looked up in the background as soon as a page is drawn (one entry per word form, 25 per quick Claude call) and kept in `lookups`; a word already looked up in another sentence shows at once, and a hovered word that is still unknown pauses the background batch so it is answered first. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts. Selecting a few words (a phrase) opens the same card for the whole phrase, which can also be added to the cards.
+- The card-review task is complete once every card due that day has been seen once (in Vocabulary or in the Leitner box); a card seen once today is not asked again until tomorrow.
+- On the weekly test day, the weekly scores are entered inside the score task itself.
 - Completion is stored per day under `course-<lang>/days/<YYYY-MM-DD>`.
 
-### Summary (`#home`)
-- Current course week and day, with the week's grammar, conversation and pronunciation focus.
-- Cards due for review, study hours this week against a 24-hour target, and the number of active error types.
-- **Today's focus:** the three error types that matter most right now, each with a real example of the learner's mistake and its correction.
-- Quick time logging for study done outside the app (podcasts, textbook, SFI class).
-- Recent sessions.
-
 ### Vocabulary (`#cards`)
-- Spaced-repetition review with four grades: again, hard, good, easy.
+- Spaced-repetition review with three grades: hard, good and «I knew it» (بلد بودم). Each grade also places the word in the Leitner box: hard → box 1, good → box 3, «I knew it» → learned. «Again» lives only in the Leitner box.
+- A card seen once today (here or in the Leitner box) is not due again the same day. Cards practised in the Leitner box today carry a «practised» badge in the card list.
+- «Another example» on the back of a card asks Claude for a new short sentence with the word, with Persian translation, and saves it on the card (`examples[]`, up to 12), so it comes back on every later review; more can be added.
 - A starter deck of 46 high-frequency A1 Swedish words, each with a Persian meaning and an example sentence. It is added once: words already in the cards are skipped, so the button never creates duplicates, it shows progress while adding, and it disappears once every starter word is in the cards.
 - Manual card entry.
 - Topic-based card generation with Claude (12 words per topic, with en/ett and example sentences), with a checklist before anything is saved.
 - Searchable card list with due dates.
+
+### Leitner box (`#leitner`)
+- Every word from every lesson goes through a Leitner box. «I knew it» moves a card one box up; «Again» sends it back to box 1 and repeats it in the same session. After the last box a card is *learned*.
+- The boxes are the learner's own settings: how many boxes (2-9) and, for each, how often its cards come back, in minutes, hours or days. Four presets (classic 1-2-4-8-16 days, intensive, very intensive, long-term) fill the form. Day intervals land at the start of the day; minute and hour intervals count from the answer. New cards enter box 1, a set number per day (default 20). Settings are saved on the course document (`leitner`) so they follow every device.
+- Tapping a box practises just that box. Each Leitner answer is also recorded in Vocabulary: «I knew it» counts as *good* for a card due there, «Again» makes it due there again.
 
 ### Verb conjugation (`#verbs`)
 - Every card is checked once in the background (40 entries per quick Claude call); verbs appear on this page automatically, so a verb added to the cards shows up here by itself.
@@ -85,12 +87,9 @@ The old `#practice` link opens the last practice page used.
 - **ChatGPT report import:** the standing instruction for ChatGPT, with a copy button, and a box to paste the end-of-session report. Claude extracts the learner's errors and new words; the learner unticks anything wrong before saving.
 - **Role-play:** six ready scenarios (café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview for a backend developer role) or a custom one. Claude plays the other person in simple Swedish, never corrects mid-conversation, and the whole transcript is analysed at the end.
 
-### Progress (`#progress`)
-- Every error type with its status (active, improving, resolved), count, last seen date, practice accuracy and examples.
-- Weekly 1-5 scores per skill (listening, reading, writing, speaking, grammar, vocabulary), shown as a heat grid.
-- Session history.
-- Settings: current level (which sets the difficulty of everything Claude generates) and course start date.
-- JSON export of all data.
+### Settings (`#setup`)
+- Settings and backup: current level (which sets the difficulty of everything Claude generates), course start date, and JSON export of all data.
+- The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
 
 ## Daily workflow
 
@@ -153,16 +152,15 @@ Cards use a simplified SM-2 schedule:
 
 | Grade | Effect |
 |---|---|
-| Again | Back in 10 minutes, ease −0.20 (minimum 1.3), lapse counted |
+| Again (only from the Leitner box) | Back in 10 minutes, ease −0.20 (minimum 1.3), lapse counted |
 | Hard | Interval × 1.2, ease −0.15 |
 | Good | 1 day, then 3 days, then interval × ease |
-| Easy | 3 days, then interval × ease × 1.3, ease +0.15 |
+| I knew it | 3 days, then interval × ease × 1.3, ease +0.15 |
 
 A card counts as *established* when its interval reaches 21 days.
 
-When no card is due, the learner can still start an extra review of the 20 cards coming up soonest. In an extra review only *Again* changes a card's schedule; the other grades leave it as it was, so reviewing early never pushes a card further out. The page also says when the next card becomes due.
+When no card is due, the learner can still start an extra review of the 20 cards coming up soonest. In an extra review the grades leave the card's schedule as it was, so reviewing early never pushes a card further out; the Leitner box is still updated. The page also says when the next card becomes due.
 
-In the daily steps bar, steps still to do are drawn in the strong accent colour and finished steps in a faint green, so the eye goes to what is left.
 
 ### Weekly scores
 
@@ -179,7 +177,7 @@ The whole app is one file, `index.html`, with no build step and no external libr
 | `sample` | Calls to Claude on the viewer's own account: analysis, exercise generation, grading, reading texts, card generation, role-play. |
 | `downloads` | Saving the JSON export as a file. |
 
-Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Vocabulary, Progress) when data changes, while views with work in progress (drills, writing, role-play) keep their state until the learner acts. Open sections and focused inputs are preserved across re-renders.
+Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Vocabulary, Leitner box, Settings) when data changes, while views with work in progress (drills, writing, role-play) keep their state until the learner acts. Open sections and focused inputs are preserved across re-renders.
 
 Course content (the 8-week plan, error categories, role-play scenarios, starter deck) is defined in the `COURSES` object at the top of the script. Adding a language means adding an entry there.
 
@@ -190,10 +188,10 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | Path | Type | Fields |
 |---|---|---|
 | `profile` | document | `activeCourse`, `nativeLang`, `created` |
-| `course-<lang>` | document | `lang`, `level`, `startDate`, `created`, `updated` |
+| `course-<lang>` | document | `lang`, `level`, `startDate`, `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
-| `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source` |
-| `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
+| `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source`, `ipa`, `pronFa`, `exampleFa`, `examples[]` (`sv`, `fa`, `created`); Leitner: `lbox` (1..n, n+1 = learned), `ldue`, `llearned`, `lstart`, `llast` |
+| `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `leitner`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
 | `course-<lang>/readings/<id>` | collection | `date`, `title`, `text`, `text_fa`, `glossary[]` (`sv`, `fa`), `questions[]` (`q`, `options[]`, `correct`, `explain_fa`), `level`, `week`, `reads`, `lastScore`, `lastRead` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
 | `course-<lang>/days/<YYYY-MM-DD>` | collection | `date`, `done` (step id → timestamp), `updated` |
@@ -232,8 +230,8 @@ Each day the app also builds a **session start message** to send first in a new 
 2. **Vocabulary:** add the starter deck, then review daily.
 3. **Conversation:** copy the standing instruction into a ChatGPT project. After each conversation, paste the report and save the analysis.
 4. **Practice:** run a targeted drill on the errors shown on the Today page; add reading and writing during the week.
-5. **Progress:** enter weekly scores after each weekly test.
-6. Export a JSON backup now and then from Progress > Settings.
+5. **Weekly test day:** enter the weekly scores in the score task.
+6. Export a JSON backup now and then from the Settings tab.
 
 The first AI action asks for permission to let the page use Claude. AI calls count against the viewer's own Claude usage.
 
