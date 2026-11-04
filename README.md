@@ -2,7 +2,7 @@
 
 A personal, AI-assisted language-learning notebook for Persian speakers. It tracks the mistakes a learner actually makes, turns them into targeted practice, schedules vocabulary with spaced repetition, and keeps a measurable record of progress over a structured course.
 
-Version 1 is a single-page app that runs as a **claude.ai artifact** and is used for an intensive 8-week Swedish course (A1 to A2). Version 2 will be a standalone app (ASP.NET Core + PostgreSQL) with separate learner profiles, including English for a teenage learner and a read-only parent view.
+Version 1 is a single-page app that runs as a **claude.ai artifact** and is used for an intensive 8-week Swedish course (A1 to A2). It has a Swedish and an English course, each with its own data, and a Persian or English interface. Version 2 will be a standalone app (ASP.NET Core + PostgreSQL) with separate learner profiles, including English for a teenage learner and a read-only parent view.
 
 ---
 
@@ -11,6 +11,7 @@ Version 1 is a single-page app that runs as a **claude.ai artifact** and is used
 «دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، بر اساس همان خطاها تمرین هدفمند می‌سازد، واژه‌ها را با مرور فاصله‌دار و جعبه لایتنر زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
 
 - **نسخه اول:** یک صفحه روی claude.ai با دیتابیس داخلی و دسترسی مستقیم به Claude، برای یادگیری سوئدی از A1 تا A2.
+- **زبان‌ها:** دوره سوئدی و دوره انگلیسی، هر کدام با داده‌های جدا، و رابط فارسی یا انگلیسی.
 - **مکالمه:** مکالمه صوتی در ChatGPT انجام می‌شود و گزارش پایان جلسه در این برنامه وارد و خودکار تحلیل می‌شود. نقش‌آفرینی متنی هم داخل خود برنامه با Claude انجام می‌شود.
 - **نسخه دوم:** اپلیکیشن مستقل با ASP.NET Core و PostgreSQL، پروفایل جدا برای هر زبان‌آموز (از جمله انگلیسی برای پسرم) و نمای ناظر برای والد.
 
@@ -88,6 +89,8 @@ The old `#practice` link opens the last practice page used.
 - **Role-play:** six ready scenarios (café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview for a backend developer role) or a custom one. Claude plays the other person in simple Swedish, never corrects mid-conversation, and the whole transcript is analysed at the end.
 
 ### Settings (`#setup`)
+- Courses: the Swedish and English courses, each with its own data. A course not started yet can be started here (level, target, length, start date); switching courses changes `profile.activeCourse` and deletes nothing.
+- Interface language: Persian (right-to-left) or English (left-to-right). It is also the learner's own language: meanings, translations and Claude's explanations are written in it. Cards and lessons made earlier stay as they were.
 - Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length and start date.
 - Backup: save to file, restore from file, start over (see Backup format).
 - The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
@@ -169,7 +172,7 @@ At the end of each week, after the weekly test, the learner scores each skill fr
 
 ## Architecture (v1)
 
-The whole app is one file, `index.html`, with no build step and no external libraries. It relies on four claude.ai artifact runtime capabilities:
+The whole app is one file, `index.html`, with no build step and no external libraries. It relies on these claude.ai artifact runtime capabilities:
 
 | Capability | Used for |
 |---|---|
@@ -177,10 +180,19 @@ The whole app is one file, `index.html`, with no build step and no external libr
 | `user` | The viewer's opaque id, used to address that private subtree. |
 | `sample` | Calls to Claude on the viewer's own account: analysis, exercise generation, grading, reading texts, card generation, role-play. |
 | `downloads` | Saving the JSON export as a file. |
+| `mcp` | The Speko connector's `audio.synthesize`, for the cloud Swedish voice (Azure `sv-SE-SofieNeural`). English uses the device's own English voice. |
 
 Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Vocabulary, Leitner box, Settings) when data changes, while views with work in progress (drills, writing, role-play) keep their state until the learner acts. Open sections and focused inputs are preserved across re-renders.
 
-Course content (the 8-week plan, error categories, role-play scenarios, starter deck) is defined in the `COURSES` object at the top of the script. Adding a language means adding an entry there.
+Course content (the 8-week plan, error categories, role-play scenarios, starter deck, links, tips, verb forms, the ChatGPT instruction) is defined in the `COURSES` and `GPT_PROMPTS` objects at the top of the script. Adding a language means adding an entry there.
+
+### Interface language
+
+Every Persian text in the code goes through `tx("…")`. In the Persian interface it is returned unchanged, so the Persian interface is exactly what it was. In the English interface it is looked up in `UI_EN` (Persian text → English, near the end of the script); `{0}`, `{1}` are filled from the arguments. A text with no entry falls back to Persian and is listed in `tx.missing`. Course content in `COURSES` is translated where it is shown (`cName()`, `catLabel()`, `tPlan()`, `LK()`).
+
+The interface language sets the page direction (`dir` on `.wrap`, the tab bar and the word popup), number and date formats, and `NL()`, the learner's own language in every prompt. In a non-Persian interface, prompts ask Claude to wrap course-language text inside explanations in ⟦…⟧, so it stays pointable for word lookup (`markedText`). Lessons are written with English or Persian section labels and both are read back.
+
+**When you add or change a Persian text, add its English entry to `UI_EN` in the same change.** `tests/ui-en.test.mjs` opens every view in the English interface and fails on any Persian text or missing entry.
 
 ## Data model
 
@@ -221,13 +233,13 @@ The analysis prompt only looks at the learner's own sentences and is told not to
 
 ### ChatGPT standing instruction
 
-The app includes this instruction (in Persian) for a ChatGPT project used for voice conversation. In short: speak only simple Swedish, even when the learner switches to Persian or English (then say the meant sentence in simple Swedish and ask the learner to repeat it), ask one question per turn, never correct mid-conversation, and when the learner says «گزارش», return a report with the date, topic, duration, the learner's sentences exactly as heard, an error table, unknown words, strengths and focus points, and a CEFR estimate.
+The app includes this instruction for a ChatGPT project used for voice conversation, per course and per interface language (`GPT_PROMPTS` in Persian, `GPT_PROMPTS_EN` in English). In short: speak only simple Swedish (or English in the English course), even when the learner switches to Persian or English (then say the meant sentence in simple Swedish and ask the learner to repeat it), ask one question per turn, never correct mid-conversation, and when the learner says «گزارش», return a report with the date, topic, duration, the learner's sentences exactly as heard, an error table, unknown words, strengths and focus points, and a CEFR estimate.
 
 Each day the app also builds a **session start message** to send first in a new ChatGPT chat: the course week and day, today's topic, this week's grammar, today's lesson topic and example sentences, the words reviewed so far (the partner should stay within them and add at most three new ones), the learner's top recurring errors, and a 15-minute plan (warm-up, questions that force today's grammar, a short role-play). It is shown in the conversation step and on the Conversation page.
 
 ## Using the app
 
-1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit creates the profile and the Swedish course.
+1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit shows the setup page (interface language, course language, level, dates).
 2. **Vocabulary:** add the starter deck, then review daily.
 3. **Conversation:** copy the standing instruction into a ChatGPT project. After each conversation, paste the report and save the analysis.
 4. **Practice:** run a targeted drill on the errors shown on the Today page; add reading and writing during the week.
@@ -260,7 +272,7 @@ Keys are paths relative to `data/users/<id>`. Collections covered: `errors`, `ca
 
 ## Setup page
 
-An empty store (first visit, or after **Start over**) shows a setup page instead of the tabs. It asks for the native and interface language (Persian for now), the language to learn (Swedish or English), current level, target level, course length in weeks (1-52) and start date. It writes `course-<lang>` first and `profile` last. Course length, level and target level can be changed later in Settings. When the course is longer than the built-in plan, the extra weeks have no new plan and are used for review.
+An empty store (first visit, or after **Start over**) shows a setup page instead of the tabs. It asks for the native and interface language (Persian or English; the page switches as soon as one is chosen), the language to learn (Swedish or English), current level, target level, course length in weeks (1-52) and start date. It writes `course-<lang>` first and `profile` last. Course length, level and target level can be changed later in Settings. When the course is longer than the built-in plan, the extra weeks have no new plan and are used for review.
 
 ## Limitations
 
@@ -290,9 +302,9 @@ An empty store (first visit, or after **Start over**) shows a setup page instead
 
 There is nothing to build. Edit `index.html` and republish it to the same artifact URL to keep the data. The page only works inside claude.ai, because it depends on the artifact runtime (`window.claude.use(...)`); opened elsewhere it shows a sign-in message.
 
-Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over and restore from the setup page. Run them before publishing a change that touches data.
+Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over, restore from the setup page, an English course and switching courses. `tests/ui-en.test.mjs` opens every view in the English interface (both courses) with the store from `tests/fixture.mjs` and fails on Persian text or a missing translation. Run them before publishing a change that touches data.
 
 Conventions:
-- UI text is Persian and right-to-left; target-language text is wrapped with `lang="sv"` and set left-to-right in a serif face.
+- UI text is Persian and right-to-left by default, or English and left-to-right; every UI text goes through `tx()`. Target-language text carries `lang` of the course (`TL()`) and is set left-to-right in a serif face.
 - Colours are theme tokens with light and dark values.
 - Database writes are awaited one at a time and never happen during rendering.

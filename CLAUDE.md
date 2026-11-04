@@ -12,7 +12,7 @@ When replying in Persian: every line, including the first item of every list and
 
 Language Notebook (دفتر زبان): a personal, AI-assisted language-learning notebook for Persian speakers. See README.md for features, data model, prompts and progress rules.
 
-- **v1 (live):** `index.html`, published as a claude.ai artifact at https://claude.ai/artifact/K6tMWajbY7WPgEMfQDLGeM with capabilities `db`, `user`, `sample`, `downloads`. Swedish only, Majid only.
+- **v1 (live):** `index.html`, published as a claude.ai artifact at https://claude.ai/artifact/K6tMWajbY7WPgEMfQDLGeM with capabilities `db`, `user`, `sample`, `downloads`, `mcp` (Speko voice). Swedish and English courses, Persian or English interface; used by Majid.
 - **v2 (planned):** standalone cloud app, ASP.NET Core + PostgreSQL + PWA, Google sign-in, `Microsoft.Extensions.AI` with Claude as default, in-app voice conversation, profiles per learner (Majid: Swedish; his teenage son: English) with a read-only parent view, content filtering for teenagers, import of the v1 JSON export. Budget about 20 USD a month for AI and hosting.
 
 ## Files
@@ -30,8 +30,10 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 - Always republish to the **same artifact URL** so learner data is kept. Never publish a new artifact for the app.
 - **The repo and the live artifact must always be identical.** Every publish is followed by a commit of the same `index.html` to `main`, and nothing is committed to `index.html` that is not also published. Before starting work, check that `index.html` on `main` matches the live page byte for byte; if not, stop and resolve it first.
 - Read the current `index.html` before editing.
+- `index.html` in the repo is the page exactly as the artifact service returns it (with its `<!doctype html>…<body>` wrapper). To publish, send only what is between `<body>` and `</body></html>`, without the one newline right after `<body>` and the one right before `</body>`: the service adds both back. Then read the page back and check it is byte-identical to `index.html`.
 - Keep it a single file with no build step and no external libraries (Google Fonts only).
-- UI text is Persian, right-to-left. Target-language text uses `lang="sv"`, left-to-right, serif face.
+- UI text is Persian, right-to-left, and goes through `tx("…")`; every new or changed Persian text needs its English entry in `UI_EN` (the English interface, left-to-right). `npm test` fails on a missing one. Target-language text uses `lang` of the course (`TL()`), left-to-right, serif face.
+- The Persian interface must stay exactly as it is when the English one changes: `tx()` returns Persian keys unchanged.
 - Colours come from the theme tokens in `:root` (light and dark).
 - Database writes are awaited one at a time, never from render code or snapshot callbacks.
 - Don't change document paths or field names without a migration for existing data. A new collection must be added to `Backup.SUBS`, or backup, restore and reset miss it.
