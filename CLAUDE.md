@@ -28,6 +28,7 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 ## Rules for changes to v1
 
 - Always republish to the **same artifact URL** so learner data is kept. Never publish a new artifact for the app.
+- **The repo and the live artifact must always be identical.** Every publish is followed by a commit of the same `index.html` to `main`, and nothing is committed to `index.html` that is not also published. Before starting work, check that `index.html` on `main` matches the live page byte for byte; if not, stop and resolve it first.
 - Read the current `index.html` before editing.
 - Keep it a single file with no build step and no external libraries (Google Fonts only).
 - UI text is Persian, right-to-left. Target-language text uses `lang="sv"`, left-to-right, serif face.
