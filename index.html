@@ -62,7 +62,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(10,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(11,1fr)}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -233,6 +233,14 @@ body.gated nav.tabs{display:none}
 .moreex{width:100%;align-items:center;gap:8px}
 .moreex .exitem{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:8px;border-top:1px dashed var(--line);width:100%;max-width:560px}
 .moreex .exbtn{min-height:34px;padding:4px 12px;font-size:13px;color:var(--accent)}
+.q.child{padding-inline-start:14px;border-inline-start:2px solid var(--accent-soft)}
+.q .exacts{display:flex;gap:6px;flex-wrap:wrap}
+.q .exacts button{min-height:32px;padding:2px 10px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.q .given{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--lingon)}
+.kinds{display:flex;gap:6px;flex-wrap:wrap}
+.kinds button{min-height:34px;padding:3px 12px;font-size:13px;font-weight:600;border-radius:999px;color:var(--muted)}
+.kinds button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px}.stat b{font-size:20px}.grade{gap:5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -249,10 +257,11 @@ body.gated nav.tabs{display:none}
   <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>تکلیف</a>
   <a href="#lesson" data-tab="lesson"><svg viewBox="0 0 24 24"><path d="M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z"/><path d="M12 6v14"/></svg>درس گرامر</a>
   <a href="#cards" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>واژه‌ها</a>
-  <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین هدفمند</a>
+  <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین روز</a>
   <a href="#reading" data-tab="reading"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/><path d="M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg>تمرین خواندن</a>
   <a href="#writing" data-tab="writing"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین نوشتن</a>
   <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
+  <a href="#exercises" data-tab="exercises"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg>همه تمرین‌ها</a>
   <a href="#leitner" data-tab="leitner"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 13h6"/></svg>جعبه لایتنر</a>
   <a href="#verbs" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg>صرف فعل</a>
   <a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تنظیمات</a>
@@ -393,7 +402,7 @@ const COURSES = {
   }
 };
 const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
-const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین هدفمند", reading:"خواندن", cards:"مرور واژه", leitner:"جعبه لایتنر", log:"ثبت زمان" };
+const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین", reading:"خواندن", cards:"مرور واژه", leitner:"جعبه لایتنر", log:"ثبت زمان" };
 const GPT_PROMPTS = {
   sv: `تو شریک مکالمه سوئدی من هستی. سطح من A1 رو به A2 است.
 در شروع هر گفت‌وگو پیامی می‌فرستم که می‌گوید تا امروز چه واژه‌ها و گرامری یاد گرفته‌ام و موضوع امروز چیست. مکالمه را در همان محدوده نگه دار.
@@ -737,7 +746,7 @@ function sayBtn(text, opts = {}) {
 }
 
 /* ---------- State ---------- */
-const S = { verbs: {}, db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
+const S = { verbs: {}, db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], exercises: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
 const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"] || COURSES.sv;
 /* Course length chosen at setup; older courses use the course plan's length. */
 const courseWeeks = () => { const w = Math.round(Number(S.course && S.course.weeks)); return w >= 1 && w <= 52 ? w : C().weeks; };
@@ -909,13 +918,50 @@ async function gradeCard(card, g) {
   }
   await col("cards").doc(card.id).update({ interval, ease, reps, lapses, due, last: Date.now() });
 }
-/* The current drill is kept in drills/current (items, answers, results), so it survives leaving the page or a reload.
-   Writes go one after another through a small queue. */
-let drillChain = Promise.resolve();
-function saveDrill(d) {
-  const data = d ? clean({ items: d.items, answers: d.answers, results: d.results || null, t0: d.t0, updated: Date.now() }) : null;
-  drillChain = drillChain.then(() => col("drills").doc("current").set(data || { items: [], updated: Date.now() })).catch(() => {});
-  return drillChain;
+/* ---------- Exercises: one document per exercise in exercises/<id>, so every exercise of every day stays and can be tried again.
+   An exercise belongs to a course day (day = YYYY-MM-DD) and to the batch it was made in (set). status: "new" (not tried yet),
+   "wrong" (last try was wrong) or "done" (last try was right); "new" and "wrong" count as open.
+   Kinds: translate (learner's language → course language), translate_back (course language → learner's language),
+   fill (one gap, with the form or meaning asked for) and rewrite (change the sentence as the instruction says). ---------- */
+const EX_KINDS = ["translate", "translate_back", "fill", "rewrite"];
+const exKindOf = it => it.kind === "transform" ? "rewrite" : EX_KINDS.includes(it.kind) ? it.kind : "rewrite";
+function exKindLabel(k) {
+  if (k === "translate") return tx("ترجمه به {0}", cName());
+  if (k === "translate_back") return tx("ترجمه به {0}", isFa() ? tx("فارسی") : "English");
+  return k === "fill" ? tx("جای خالی") : tx("بازنویسی");
+}
+const exKindsAllowed = () => sameLang() ? ["fill", "rewrite"] : EX_KINDS;
+const exOpen = it => (it.status || "new") !== "done";
+let exChain = Promise.resolve();
+/* Writes go one after another; the typed answer is kept as draft so it survives a reload. */
+function exWrite(fn) { exChain = exChain.then(fn).catch(() => {}); return exChain; }
+function saveExDraft(id, text) { exWrite(() => col("exercises").doc(id).update({ draft: text })); }
+function exRecord(it, extra) {
+  const k = exKindOf(it);
+  return clean({ created: Date.now(), kind: k, cat: str(it.cat), instruction_fa: str(it.instruction_fa), prompt: str(it.prompt), answer: str(it.answer),
+    alt: (it.alt || []).map(str).filter(Boolean), gap_fa: k === "fill" ? str(it.gap_fa) : "", hint_fa: str(it.hint_fa), focus_fa: str(it.focus_fa),
+    attempts: [], status: "new", draft: "", ...extra });
+}
+async function saveExercises(items, extra) {
+  const set = newId(), ids = [];
+  let t = Date.now();
+  for (const it of items) { const id = newId(); await col("exercises").doc(id).set(exRecord(it, { ...extra, set, created: t++ })); ids.push(id); }
+  return ids;
+}
+/* The old single drill (drills/current) becomes exercises of the day it was made, once. The ids are fixed, so a second run writes the same documents. */
+async function migrateDrill(code) {
+  const snap = await col("drills").doc("current").get();
+  if (subCode !== code || !snap.exists) return;
+  const x = snap.data() || {};
+  const items = (x.items || []).filter(i => i && i.prompt && i.answer);
+  if (!items.length || x.migrated) return;
+  const t0 = x.t0 || x.updated || Date.now(), set = "lg-" + t0;
+  for (let i = 0; i < items.length; i++) {
+    const r = x.results && x.results[i], given = str((x.answers || [])[i]);
+    const attempts = r && given ? [{ given, ok: !!r.ok, correct: str(r.correct), feedback_fa: str(r.feedback_fa), at: x.updated || t0 }] : [];
+    await col("exercises").doc(set + "-" + i).set(exRecord(items[i], { created: t0 + i, day: dayKey(t0), set, origin: "legacy", attempts, status: attempts.length ? (attempts[0].ok ? "done" : "wrong") : "new", draft: r ? "" : given }));
+  }
+  await col("drills").doc("current").set({ items: [], migrated: true, updated: Date.now() });
 }
 async function recordPractice(results) {
   const by = {};
@@ -951,18 +997,43 @@ MATERIAL (${KIND_FA[source] || source}):
 ${material.slice(0, 40000)}
 """`;
 }
-function practicePrompt(focus) {
-  const w = weekInfo();
-  const errs = focus.map(e => `- ${e.cat} (${catLabel(e.cat)}): ${(e.examples || []).slice(0, 2).map(x => `"${x.mine}" -> "${x.correct}"`).join("; ")}`).join("\n");
-  return `Create 8 short ${C().english} exercises for ${aNL()}-speaking learner at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}.
-Target the learner's real recurring errors (spread the 8 items across them, more for the first ones):
-${errs || (C().code === "sv" ? "- v2: verb-second word order" : "- tense: this week's grammar")}
-Mix kinds: "fill" (one gap marked ___ in the prompt), "transform" (rewrite the sentence following the instruction), "translate" (${NL()} sentence to ${C().english})${sameLang() ? " — not used here, since the learner's own language is " + NL() : ""}.
-Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous. For "fill" items, give the ${NL()} meaning of the missing word(s) in "gap_fa", so that exactly one answer fits; do not put the meaning inside the prompt.
-Reply with only JSON: {"items":[{"cat": category key from the list above, "kind": "fill"|"transform"|"translate", "instruction_fa": short ${NL()} instruction, "prompt": the sentence or gap text, "answer": the best answer (for fill: only the missing word(s)), "alt": [other fully correct answers], "gap_fa": for fill only, the ${NL()} meaning of the missing word(s), "hint_fa": short ${NL()} hint}]}${markRule()}`;
+/* How each exercise kind is written, and the JSON every exercise prompt asks for. */
+function exKindSpec(kinds) {
+  const d = {
+    translate: `"translate": a short ${NL()} sentence in "prompt"; the learner writes it in ${C().english}`,
+    translate_back: `"translate_back": a short ${C().english} sentence in "prompt"; the learner writes it in ${NL()}; "answer" is a natural ${NL()} translation`,
+    fill: `"fill": a ${C().english} sentence with one gap marked ___ in "prompt"; "gap_fa" tells in ${NL()} exactly what goes in the gap: the base word and the form wanted (for example ${C().code === "sv" ? "«bil، شکل معرفه»" : "«go، گذشته ساده»"}) or its meaning, so that exactly one answer fits; never put that inside the prompt; "answer" is only the missing word(s)`,
+    rewrite: `"rewrite": a ${C().english} sentence in "prompt" and an instruction that asks for one change, for example ${C().code === "sv" ? "another pronoun, another tense, a negative or a question, or another noun that changes en to ett and so the adjective and article" : "another pronoun, another tense, a negative or a question, or singular to plural"}; "answer" is the whole new sentence`
+  };
+  return kinds.map(k => "- " + d[k]).join("\n");
+}
+function exJsonSpec() {
+  return `Reply with only JSON: {"items":[{"kind": one of the kinds above, "cat": the closest category key from: ${C().categories.map(c => c[0]).join(", ")}, "focus_fa": the grammar point in 2 to 5 ${NL()} words, "instruction_fa": short ${NL()} instruction, "prompt": the sentence or gap text, "answer": the best answer, "alt": [other fully correct answers], "gap_fa": for fill only, "hint_fa": short ${NL()} hint}]}
+Use everyday vocabulary at the learner's level. Each answer must be short and unambiguous.${markRule()}`;
+}
+/* Day practice: built on that day's grammar lesson, with the learner's words and two items on recurring errors. */
+function dayExercisePrompt(di, kinds, n) {
+  const L = S.lessons[lessonId(di)], topic = lessonTopic(di);
+  const words = S.cards.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 40).map(c => c.front.replace(/\s*\([^)]*\)/g, ""));
+  const errs = activeErrors().slice(0, 3).map(e => `- ${e.cat}: ${(e.examples || []).slice(0, 1).map(x => `"${x.mine}" -> "${x.correct}"`).join("")}`).join("\n");
+  const part = di.d >= 6 ? "a review of the whole week's grammar" : `part ${di.d} of this week's grammar (the week's grammar is split into 5 parts over days 1 to 5)`;
+  return `Create ${n} short ${C().english} exercises for ${aNL()}-speaking learner at CEFR ${level()}. Course week ${di.week}, day ${di.d}. This week's grammar: ${di.plan ? di.plan.g : "review"}. Today: ${part}.
+${topic ? "Today's lesson topic: " + topic + "\n" : ""}${L && L.text ? "Today's lesson (practise exactly what it teaches):\n\"\"\"\n" + unmark(L.text).slice(0, 2500) + "\n\"\"\"\n" : ""}Most items practise today's grammar.${errs ? ` Two items practise these recurring errors of the learner:\n${errs}` : ""}
+Where it fits, use these words the learner is learning: ${words.join(", ") || "(none)"}.
+Use these kinds, spread evenly:
+${exKindSpec(kinds)}
+${exJsonSpec()}`;
+}
+/* More exercises like the given ones: same kind, same grammar point and difficulty, new sentences. */
+function similarPrompt(items, each) {
+  return `Create new short ${C().english} exercises for ${aNL()}-speaking learner at CEFR ${level()}: ${each} new exercise(s) for each exercise below, with the same kind, the same grammar point and the same difficulty, but with new sentences and words. Do not repeat any of these sentences.
+${items.map((x, i) => `${i + 1}. [${exKindOf(x)}] instruction: ${unmark(x.instruction_fa)} | prompt: ${x.prompt}${x.gap_fa ? " | gap: " + x.gap_fa : ""} | answer: ${x.answer}${x.focus_fa ? " | grammar point: " + x.focus_fa : ""}`).join("\n")}
+The kinds:
+${exKindSpec([...new Set(items.map(exKindOf))])}
+${exJsonSpec()}`;
 }
 function gradePrompt(items) {
-  return `Grade ${aNL()}-speaking ${C().english} learner's answers (CEFR ${level()}). Accept any answer that is fully correct ${C().english}, even if it differs from the reference. For a fill item, the answer must fit the gap's given ${NL()} meaning when there is one; when there is none, accept any word that makes a correct, natural sentence. Ignore capitalisation and final punctuation.
+  return `Grade ${aNL()}-speaking ${C().english} learner's answers (CEFR ${level()}). Accept any answer that is fully correct ${C().english}, even if it differs from the reference. For a fill item, the answer must fit what the gap asks for (the given form or meaning) when there is one; when there is none, accept any word that makes a correct, natural sentence. For a rewrite item, the whole sentence must be correct and make exactly the change asked for. For a translate_back item the learner answers in ${NL()}: accept any natural ${NL()} translation with the same meaning, and judge only the meaning. Ignore capitalisation and final punctuation.
 Reply with only JSON: {"results":[{"i": number, "ok": boolean, "feedback_fa": one short ${NL()} sentence (why wrong, or empty if ok), "correct": the corrected version of the learner's answer}]}${markRule()}
 ${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt: ${x.prompt}${x.gap_fa ? " | gap meaning: " + x.gap_fa : ""} | reference: ${x.answer} | learner: ${x.given}`).join("\n")}`;
 }
@@ -1280,16 +1351,16 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
-const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
+const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", talkTab: "import", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
 const transient = freshTransient();
 
 function route() {
   let h = (location.hash || "#plan").slice(1);
   if (h === "home") { h = "plan"; history.replaceState(null, "", "#plan"); }
   if (h === "progress") { h = "setup"; history.replaceState(null, "", "#setup"); }
-  if (h === "practice") { h = transient.practiceTab || "drill"; history.replaceState(null, "", "#" + h); }
+  if (h === "practice") { h = transient.practiceTab || "reading"; history.replaceState(null, "", "#" + h); }
   current = VIEWS[h] ? h : "plan";
   if (current === "plan" || current === "lesson") transient.fromPlan = false;
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === current ? "page" : "false"));
@@ -1322,7 +1393,7 @@ function render() {
 let renderPending = false;
 function rerenderIfQuiet() {
   if (!document || !document.body) return; // page already torn down
-  const quietView = current === "plan" || current === "lesson" || current === "pron" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
+  const quietView = current === "plan" || current === "lesson" || current === "drill" || current === "exercises" || current === "pron" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? tx("هفته {0} از {1}", faNum(w.week), faNum(courseWeeks())) : tx("شروع دوره به‌زودی"); return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -1567,9 +1638,9 @@ function buildSteps(di, withSetup) {
       why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز."),
       actions: () => [el("button", { class: "primary", text: tx("ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
   steps.push(
-    { id: "drill", title: tx("تمرین هدفمند"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
-      why: activeErrors().length ? tx("روی خطاهایی که بیشتر تکرار می‌کنی: ") + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join(tx("، ")) + "." : tx("روی گرامر این هفته، چون هنوز خطایی ثبت نشده."),
-      actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین هدفمند"), onclick: () => goTo("#drill") })] },
+    { id: "drill", title: tx("تمرین روز"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
+      why: (lessonTopic(di) ? tx("تمرین روی درس این روز: {0}.", lessonTopic(di)) : tx("تمرین روی گرامر این روز.")) + " " + tx("ترجمه، جای خالی و بازنویسی جمله، همراه با چند سؤال از خطاهای تکراری‌ات."),
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین روز"), onclick: () => goTo("#drill") })] },
     d % 2 ? { id: "reading", title: tx("خواندن"), minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن."), actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] }
           : { id: "writing", title: tx("نوشتن"), minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: tx("یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین نوشتن"), onclick: () => goTo("#writing") })] },
     { id: "talk", title: first ? tx("اولین مکالمه در ChatGPT") : tx("مکالمه"), minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
@@ -2082,64 +2153,186 @@ function practicePage(tab) {
   transient.practiceTab = tab;
   const out = [];
   const miss = aiMissingNote(); if (miss) out.push(miss);
-  if (transient.practiceTab === "drill") out.push(...[].concat(drillView()));
   if (transient.practiceTab === "reading") out.push(...[].concat(readingView()));
   if (transient.practiceTab === "writing") out.push(...[].concat(writingView()));
   return out;
 }
-function drillView() {
-  const d = transient.drill;
-  const box = el("section", { class: "block" });
-  const act = activeErrors();
-  if (!d) {
-    box.append(el("h2", { text: tx("تمرین روی خطاهای خودت") }),
-      el("p", { class: "small muted", text: act.length ? tx("هشت تمرین کوتاه بر اساس این خطاها ساخته می‌شود: ") + act.slice(0, 4).map(e => catLabel(e.cat)).join(tx("، ")) : tx("هنوز خطایی ثبت نشده؛ تمرین بر اساس گرامر این هفته ساخته می‌شود.") }));
-    const btn = el("button", { class: "primary", text: tx("ساخت تمرین"), disabled: !S.sample });
-    const msg = el("div");
-    btn.onclick = async () => {
-      const done = busyButton(btn, tx("Claude در حال ساخت تمرین…"));
-      try { const r = await aiJson(practicePrompt(act.slice(0, 4)), { cache: false }); const items = (r.items || []).filter(x => x && x.prompt && x.answer).slice(0, 10);
-        if (!items.length) throw { code: "invalid_json" };
-        transient.drill = { items, answers: items.map(() => ""), results: null, t0: Date.now() }; saveDrill(transient.drill); render();
-      } catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
-    };
-    box.append(el("div", { class: "row" }, btn), msg);
-    return box;
+/* ---------- Day practice (#drill) and all exercises (#exercises) ----------
+   Day practice makes exercises from the selected day's lesson (by itself on the first visit of today, and again whenever asked).
+   All exercises lists every exercise of every day; open ones can be answered again, and any exercise can be the model for more. */
+const dayNOf = key => Math.round((new Date(key + "T00:00:00").getTime() - courseStartDate().getTime()) / DAY) + 1;
+function exDayLabel(key) {
+  const n = dayNOf(key), when = fmtLongDate(new Date(key + "T12:00:00").getTime());
+  if (n < 1 || n > totalDays()) return when;
+  const x = dayInfo(n);
+  return (x.test ? tx("آزمون هفته {0}", faNum(x.week)) : tx("هفته {0} · روز {1}", faNum(x.week), faNum(x.d))) + " · " + when;
+}
+const exShownOpen = it => exOpen(it) || !!transient.exOpen[it.id];
+const exAnswer = it => str(transient.exDraft[it.id] != null ? transient.exDraft[it.id] : it.draft);
+/* Parents first, each followed by the exercises made from it. */
+function exOrder(list) {
+  const ids = new Set(list.map(x => x.id)), kids = {}, roots = [], out = [];
+  for (const x of list.slice().sort((a, b) => (a.created || 0) - (b.created || 0))) (x.parent && ids.has(x.parent) ? (kids[x.parent] = kids[x.parent] || []) : roots).push(x);
+  const walk = (x, depth) => { out.push([x, depth]); (kids[x.id] || []).forEach(k => walk(k, depth + 1)); };
+  roots.forEach(r => walk(r, 0));
+  return out;
+}
+function exKindsSel() { const a = exKindsAllowed(), s = (transient.exKinds || a).filter(k => a.includes(k)); return s.length ? s : a; }
+function kindPicker() {
+  const sel = exKindsSel();
+  return el("div", { class: "plain", style: "gap:4px" }, el("span", { class: "small muted", text: tx("نوع تمرین‌ها") }),
+    el("div", { class: "kinds", role: "group", "aria-label": tx("نوع تمرین‌ها") }, ...exKindsAllowed().map(k => el("button", { type: "button", "aria-pressed": String(sel.includes(k)), text: exKindLabel(k),
+      onclick: () => { const cur = exKindsSel(), next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]; if (!next.length) return; transient.exKinds = next; render(); } }))));
+}
+const exClean = r => ((r && r.items) || []).filter(x => x && str(x.prompt) && str(x.answer));
+const exSaveError = e => e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : e && e.code && e.code !== "invalid_argument" ? aiErrorText(e) : tx("تمرین ذخیره نشد.");
+async function makeDayExercises(di, auto) {
+  const bk = "day:" + di.key; if (transient.exBusy[bk]) return;
+  transient.exBusy[bk] = true; render();
+  try {
+    const kinds = exKindsSel();
+    const items = exClean(await aiJson(dayExercisePrompt(di, kinds, 8), { cache: false })).slice(0, 12);
+    if (!items.length) throw { code: "invalid_json" };
+    await saveExercises(items, { day: di.key, origin: auto ? "auto" : "day", topic: lessonTopic(di) });
+  } catch (e) { toast(exSaveError(e)); }
+  delete transient.exBusy[bk]; render();
+}
+async function makeSimilar(items, each, bk, extra) {
+  if (transient.exBusy[bk]) return;
+  transient.exBusy[bk] = true; render();
+  try {
+    const out = exClean(await aiJson(similarPrompt(items, each), { cache: false })).slice(0, items.length * each + 2);
+    if (!out.length) throw { code: "invalid_json" };
+    await saveExercises(out, { origin: "similar", ...extra });
+    toast(tx("{0} تمرین تازه ساخته شد", faNum(out.length)));
+  } catch (e) { toast(exSaveError(e)); }
+  delete transient.exBusy[bk]; render();
+}
+async function deleteExercise(it) {
+  if (!(await askConfirm({ title: tx("حذف تمرین"), text: tx("این تمرین حذف شود؟"), ok: tx("حذف"), danger: true }))) return;
+  try { await exChain; await col("exercises").doc(it.id).delete(); } catch { toast(tx("حذف نشد.")); }
+}
+/* Checks the typed answers: exact matches here, the rest by Claude, which accepts any fully correct answer. Every try is kept. */
+async function checkExercises(list, gkey) {
+  if (!list.length) return toast(tx("حداقل به یک سؤال جواب بده."));
+  const bk = "chk:" + gkey; if (transient.exBusy[bk]) return;
+  transient.exBusy[bk] = true; render();
+  const res = list.map(it => { const given = exAnswer(it), g = norm(given); const ok = !!g && [it.answer, ...(it.alt || [])].some(a => norm(a) === g); return { it, given, ok, correct: it.answer, feedback_fa: "" }; });
+  const unsure = res.map((r, i) => ({ ...r.it, kind: exKindOf(r.it), i, given: r.given })).filter(x => !res[x.i].ok);
+  let note = "";
+  if (unsure.length && S.sample) {
+    try { const g = await aiJson(gradePrompt(unsure), { modelTier: "quick" }); for (const r of (g.results || [])) { const k = Number(r.i); if (res[k]) { res[k].ok = !!r.ok; res[k].feedback_fa = str(r.feedback_fa); if (str(r.correct)) res[k].correct = str(r.correct); } } }
+    catch { note = tx("بررسی دقیق انجام نشد؛ فقط با پاسخ مرجع مقایسه شد."); }
   }
-  box.append(el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: tx("تمرین هدفمند") }), el("button", { class: "ghost", text: tx("تمرین جدید"), onclick: () => { if (!d.results && d.answers.some(a => a.trim()) && !confirm(tx("پاسخ‌های این تمرین هنوز بررسی نشده. تمرین تازه ساخته شود؟"))) return; transient.drill = null; saveDrill(null); render(); } })));
-  const list = el("div");
-  d.items.forEach((it, i) => {
-    const input = el("input", { id: "ans" + i, lang: TL(), dir: "ltr", value: d.answers[i], autocomplete: "off", autocapitalize: "off", spellcheck: "false", disabled: !!d.results, oninput: e => { d.answers[i] = e.target.value; }, onchange: () => saveDrill(d) });
-    const q = el("div", { class: "q" }, el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "instr" }, `${faNum(i + 1)}. `, ...mixedText(it.instruction_fa || "")), el("span", { class: "pill active", text: catLabel(it.cat) })),
-      it.kind === "translate" ? el("div", { lang: UI() }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"),
-      it.kind === "fill" && it.gap_fa ? el("div", { class: "small" }, el("b", { text: tx("معنی جای خالی: ") }), it.gap_fa) : null, input);
-    if (!d.results && it.hint_fa) q.append(el("details", { class: "small muted" }, el("summary", { text: tx("راهنما") }), ...mixedText(it.hint_fa)));
-    if (d.results) { const r = d.results[i]; q.append(el("div", { class: "res" }, el("span", { class: r.ok ? "ok" : "no", text: r.ok ? tx("درست") : tx("نادرست") }), r.ok ? null : el("span", null, " · ", svText(r.correct || it.answer, { class: "sv" })), r.feedback_fa ? el("div", { class: "small muted" }, ...mixedText(r.feedback_fa)) : null)); }
-    list.append(q);
-  });
-  box.append(list);
-  if (!d.results) {
-    const check = el("button", { class: "primary", text: tx("بررسی پاسخ‌ها") }); const msg = el("div");
-    check.onclick = async () => {
-      if (d.answers.every(a => !a.trim())) return toast(tx("حداقل به یک سؤال جواب بده."));
-      const done = busyButton(check, tx("در حال بررسی…"));
-      const results = d.items.map((it, i) => { const g = norm(d.answers[i]); const ok = !!g && [it.answer, ...(it.alt || [])].some(a => norm(a) === g); return { ok, sure: ok || !g, correct: it.answer, feedback_fa: "", cat: it.cat }; });
-      const unsure = d.items.map((it, i) => ({ ...it, i, given: d.answers[i] })).filter(x => !results[x.i].sure);
-      if (unsure.length && S.sample) {
-        try { const g = await aiJson(gradePrompt(unsure), { modelTier: "quick" }); for (const r of (g.results || [])) { const k = Number(r.i); if (results[k]) { results[k].ok = !!r.ok; results[k].feedback_fa = r.feedback_fa || ""; if (r.correct) results[k].correct = r.correct; } } }
-        catch (e) { msg.replaceChildren(el("p", { class: "note", text: tx("بررسی دقیق انجام نشد؛ فقط با پاسخ مرجع مقایسه شد.") })); }
-      }
-      d.results = results; saveDrill(d);
-      const score = Math.round(results.filter(r => r.ok).length / results.length * 100);
-      try { await recordPractice(results.filter((r, i) => d.answers[i].trim())); await addSession({ kind: "practice", minutes: Math.max(1, Math.round((Date.now() - d.t0) / 60e3)), score, topic: [...new Set(d.items.map(x => catLabel(x.cat)))].slice(0, 3).join(tx("، ")) }); } catch { toast(tx("نتیجه ذخیره نشد.")); }
-      done(); render(); toast(tx("امتیاز {0}٪", faNum(score)));
-    };
-    box.append(el("div", { class: "row" }, check), msg);
-  } else {
-    const score = Math.round(d.results.filter(r => r.ok).length / d.results.length * 100);
-    box.append(el("p", { class: "note info", text: tx("امتیاز این تمرین {0}٪. نتیجه هر سؤال روی وضعیت همان نوع خطا اثر گذاشت.", faNum(score)) }));
+  try {
+    await exChain;
+    for (const r of res) {
+      const attempts = [...(r.it.attempts || []), { given: r.given, ok: r.ok, correct: r.correct, feedback_fa: r.feedback_fa, at: Date.now() }].slice(-10);
+      const status = r.ok ? "done" : "wrong";
+      await col("exercises").doc(r.it.id).update(clean({ attempts, status, draft: "", tried: Date.now() }));
+      Object.assign(r.it, { attempts, status, draft: "" });
+      delete transient.exDraft[r.it.id]; delete transient.exOpen[r.it.id]; transient.exRecent[r.it.id] = true;
+    }
+    const right = res.filter(r => r.ok).length, score = Math.round(right / res.length * 100);
+    await recordPractice(res.map(r => ({ cat: r.it.cat, ok: r.ok })));
+    await addSession({ kind: "practice", minutes: Math.max(1, Math.min(60, Math.round((Date.now() - (transient.exT0[gkey] || Date.now())) / 60e3))), score,
+      topic: [...new Set(res.map(r => r.it.focus_fa || (r.it.cat ? catLabel(r.it.cat) : "")).filter(Boolean))].slice(0, 3).join(tx("، ")) });
+    delete transient.exT0[gkey];
+    toast(note || tx("امتیاز {0}٪ · {1} از {2} درست", faNum(score), faNum(right), faNum(res.length)));
+  } catch { toast(tx("نتیجه ذخیره نشد.")); }
+  delete transient.exBusy[bk]; render();
+}
+function exItem(it, depth, num, gkey) {
+  const k = exKindOf(it), back = k === "translate_back", tries = it.attempts || [], last = tries[tries.length - 1], open = exShownOpen(it);
+  const q = el("div", { class: "q" + (depth ? " child" : ""), "data-ex": it.id });
+  q.append(el("div", { class: "row", style: "justify-content:space-between;align-items:flex-start" },
+    el("span", { class: "instr", style: "flex:1;min-width:0" }, `${faNum(num)}. `, ...mixedText(it.instruction_fa || "")),
+    el("span", { class: "row", style: "gap:6px" }, el("span", { class: "pill", style: "background:var(--sunk);color:var(--muted)", text: exKindLabel(k) }),
+      it.status === "done" ? el("span", { class: "pill resolved", text: tx("درست") }) : it.status === "wrong" ? el("span", { class: "pill active", text: tx("نادرست") }) : null)));
+  q.append(k === "translate" ? el("div", { lang: UI() }, ...mixedText(it.prompt)) : svText(it.prompt, { class: "sv" }, "div"));
+  if (k === "fill" && it.gap_fa) q.append(el("div", { class: "small" }, el("b", { text: tx("جای خالی: ") }), ...mixedText(it.gap_fa)));
+  if (open) {
+    q.append(el("input", { id: "ex-" + it.id, lang: back ? UI() : TL(), dir: back ? uiDir() : "ltr", value: exAnswer(it), autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": tx("پاسخ تمرین {0}", faNum(num)),
+      oninput: e => { transient.exDraft[it.id] = e.target.value; if (!transient.exT0[gkey]) transient.exT0[gkey] = Date.now(); },
+      onchange: e => saveExDraft(it.id, e.target.value) }));
+    if (it.hint_fa) q.append(el("details", { class: "small muted", "data-k": "hint-" + it.id }, el("summary", { text: tx("راهنما") }), ...mixedText(it.hint_fa)));
+    if (!last) q.append(el("details", { class: "small muted", "data-k": "ans-" + it.id }, el("summary", { text: tx("دیدن پاسخ") }), back ? el("span", { text: it.answer }) : svText(it.answer, { class: "sv" })));
+  }
+  if (last) q.append(el("div", { class: "res" },
+    el("span", { class: last.ok ? "ok" : "no", text: last.ok ? tx("درست") : tx("نادرست") }), " · ",
+    back ? el("span", { class: last.ok ? "" : "given", text: last.given }) : svText(last.given, { class: "sv" + (last.ok ? "" : " given") }),
+    last.ok ? null : el("div", null, el("b", { text: tx("درست: ") }), back ? el("span", { text: last.correct || it.answer }) : svText(last.correct || it.answer, { class: "sv" })),
+    last.feedback_fa ? el("div", { class: "small muted" }, ...mixedText(last.feedback_fa)) : null,
+    tries.length > 1 ? el("div", { class: "tiny muted", text: tx("{0} بار تمرین شده", faNum(tries.length)) }) : null));
+  const acts = el("div", { class: "exacts" });
+  if (!open) acts.append(el("button", { class: "ghost", text: tx("دوباره تمرین کن"), onclick: () => { transient.exOpen[it.id] = true; render(); } }));
+  const sk = "sim:" + it.id, busy = transient.exBusy[sk];
+  if (S.sample) acts.append(el("button", { class: "ghost", disabled: !!busy, text: busy ? tx("Claude در حال ساخت…") : tx("۳ تمرین مثل این"), onclick: () => makeSimilar([it], 3, sk, { day: it.day || dayKey(it.created), parent: it.id }) }));
+  acts.append(el("button", { class: "ghost", text: tx("حذف"), onclick: () => deleteExercise(it) }));
+  q.append(acts);
+  return q;
+}
+function exGroup(items, gkey) {
+  const box = el("div", { class: "plain", style: "gap:0" });
+  exOrder(items).forEach(([it, depth], i) => box.append(exItem(it, depth, i + 1, gkey)));
+  if (items.some(exShownOpen)) {
+    const busy = transient.exBusy["chk:" + gkey];
+    box.append(el("div", { class: "row", style: "margin-top:10px" }, el("button", { class: "primary", disabled: !!busy, text: busy ? tx("در حال بررسی…") : tx("بررسی پاسخ‌ها"),
+      onclick: () => checkExercises(items.filter(it => exShownOpen(it) && exAnswer(it)), gkey) })));
   }
   return box;
+}
+/* Exercises made from another one stay with the batch of the exercise they came from. */
+function exRootSet(it, byId) { let x = it, guard = 0; while (x.parent && byId.has(x.parent) && guard++ < 20) x = byId.get(x.parent); return x.set || x.id; }
+function renderDaily() {
+  const di = currentDay(), topic = di.test ? "" : lessonTopic(di);
+  const out = [dayPageHead(di, tx("تمرین روز"), topic || di.plan ? el("p", { class: "small" }, el("b", { text: topic ? tx("درس: ") : tx("گرامر این هفته: ") }), topic || di.plan.g) : null, tx("تمرین امروز"))];
+  const miss = aiMissingNote(); if (miss) out.push(miss);
+  const mine = S.exercises.filter(x => (x.day || dayKey(x.created)) === di.key);
+  const bk = "day:" + di.key, busy = !!transient.exBusy[bk];
+  // The first visit of today makes today's exercises by itself.
+  if (di.rel === "today" && S.sample && S.loaded.exercises && !mine.length && !busy && !transient.exAuto[di.key]) { transient.exAuto[di.key] = true; setTimeout(() => makeDayExercises(di, true), 0); }
+  const gen = el("section", { class: "block" }, el("h2", { text: tx("ساخت تمرین") }),
+    el("p", { class: "small muted", text: tx("تمرین‌ها از درس همین روز ساخته می‌شوند، با واژه‌هایی که در حال یادگیری‌شان هستی و دو سؤال از خطاهای تکراری‌ات. هر چند بار بخواهی سری تازه بساز؛ همه تمرین‌ها در «همه تمرین‌ها» هم می‌مانند.") }));
+  if (!di.test && !(S.lessons[lessonId(di)] && S.lessons[lessonId(di)].text)) gen.append(el("p", { class: "note" }, tx("درس این روز هنوز نوشته نشده؛ تمرین‌ها بر اساس گرامر این هفته ساخته می‌شوند. بهتر است اول درس را بخوانی."), " ", el("a", { href: "#lesson", text: tx("باز کردن درس گرامر") })));
+  gen.append(kindPicker(), el("div", { class: "row" }, el("button", { class: "primary", disabled: busy || !S.sample, text: busy ? tx("Claude در حال ساخت تمرین…") : mine.length ? tx("ساخت سری تازه") : tx("ساخت تمرین"), onclick: () => makeDayExercises(di, false) })));
+  out.push(gen);
+  const byId = new Map(S.exercises.map(x => [x.id, x])), sets = new Map();
+  for (const x of mine) { const s = exRootSet(x, byId); if (!sets.has(s)) sets.set(s, []); sets.get(s).push(x); }
+  const groups = [...sets.entries()].map(([s, items]) => [s, items, Math.min(...items.map(x => x.created || 0))]).sort((a, b) => b[2] - a[2]);
+  groups.forEach(([set, items, first], gi) => {
+    const right = items.filter(x => x.status === "done").length, sb = "set:" + set, sbusy = transient.exBusy[sb];
+    const roots = items.filter(x => !x.parent || !byId.has(x.parent)).slice(0, 10);
+    out.push(el("section", { class: "block" },
+      el("div", { class: "step-meta" }, el("h3", { text: tx("سری {0}", faNum(groups.length - gi)) }),
+        el("span", { class: "small muted", text: tx("{0} از {1} درست", faNum(right), faNum(items.length)) + " · " + new Date(first).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }) })),
+      exGroup(items, "d-" + set),
+      S.sample ? el("div", { class: "row" }, el("button", { class: "ghost", disabled: !!sbusy, text: sbusy ? tx("Claude در حال ساخت…") : tx("یک سری دیگر مثل این"), onclick: () => makeSimilar(roots, 1, sb, { day: di.key, parentSet: set }) })) : null));
+  });
+  if (!groups.length) out.push(el("div", { class: "empty", text: busy ? tx("در حال ساخت تمرین این روز…") : tx("هنوز تمرینی برای این روز ساخته نشده.") }));
+  return out;
+}
+function renderAllExercises() {
+  const all = S.exercises, f = transient.exFilter || "open";
+  const open = all.filter(exOpen).length;
+  const stat = (n, l) => el("div", { class: "stat" }, el("b", { text: faNum(n) }), el("span", { text: l }));
+  const out = [el("section", { class: "block" }, el("h2", { text: tx("همه تمرین‌ها") }),
+    el("p", { class: "small muted", text: tx("همه تمرین‌های همه روزها اینجا هستند. تمرین‌هایی که هنوز جواب نداده‌ای یا اشتباه جواب داده‌ای باز می‌مانند تا دوباره امتحان کنی. از هر تمرین می‌توانی تمرین‌های تازه‌ای مثل همان بسازی.") }),
+    el("div", { class: "stats" }, stat(open, tx("باز")), stat(all.length - open, tx("درست‌شده")), stat(all.length, tx("همه"))),
+    seg([["open", tx("باز")], ["all", tx("همه")], ["done", tx("درست‌شده")]], f, k => { transient.exFilter = k; render(); }))];
+  const miss = aiMissingNote(); if (miss) out.push(miss);
+  if (!S.loaded.exercises) { out.push(el("div", { class: "empty", text: tx("در حال بارگذاری…") })); return out; }
+  const shown = all.filter(x => f === "all" || (f === "open" ? exShownOpen(x) || transient.exRecent[x.id] : !exOpen(x)));
+  if (!shown.length) { out.push(el("div", { class: "empty", text: f === "open" && all.length ? tx("همه تمرین‌ها را درست جواب داده‌ای. برای تمرین بیشتر «همه» را ببین یا در «تمرین روز» سری تازه بساز.") : f === "done" && all.length ? tx("هنوز تمرینی را درست جواب نداده‌ای.") : tx("هنوز تمرینی ساخته نشده. از «تمرین روز» شروع کن.") })); return out; }
+  const byDay = {};
+  for (const x of shown) { const k = x.day || dayKey(x.created); (byDay[k] = byDay[k] || []).push(x); }
+  Object.keys(byDay).sort().reverse().forEach((key, i) => {
+    const items = byDay[key], op = items.filter(exOpen).length;
+    out.push(el("section", { class: "block" }, el("details", { class: "exday", "data-k": "exd-" + key, open: i < 3 },
+      el("summary", null, el("span", { text: exDayLabel(key) }), el("span", { class: "small muted", style: "font-weight:400", text: tx("{0} تمرین · {1} باز", faNum(items.length), faNum(op)) })),
+      el("div", { style: "margin-top:10px" }, exGroup(items, "a-" + key)))));
+  });
+  return out;
 }
 /* ---------- Reading aloud: sentence by sentence, made on demand when Play is pressed.
    Nothing is generated in advance and nothing is stored (cloud audio is kept in memory only for this visit). ---------- */
@@ -2713,7 +2906,7 @@ function coursesBlock() {
 const Backup = (() => {
   const FORMAT = "language-notebook-backup", VERSION = 2;
   /* Every collection the app keeps under course-<code>. A new collection must be added here, or backup and reset miss it. */
-  const SUBS = ["errors", "cards", "sessions", "readings", "scores", "days", "lessons", "verbs", "drills", "lookups", "audio"];
+  const SUBS = ["errors", "cards", "sessions", "readings", "scores", "days", "lessons", "verbs", "drills", "exercises", "lookups", "audio"];
   const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
   const PAGE = 1000, POOL = 4;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -2849,7 +3042,7 @@ const Backup = (() => {
    No profile means a new or emptied store: the setup page is shown. */
 let courseUnsubs = [], subCode = null, profileUnsub = null;
 function clearCourseState() {
-  Object.assign(S, { verbs: {}, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], days: {}, lessons: {} });
+  Object.assign(S, { verbs: {}, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], exercises: [], days: {}, lessons: {} });
   S.loaded = { profile: S.loaded.profile };
   lookMem.clear(); lookByWord.clear();
   try { Cloud.mem.clear(); } catch {}
@@ -2889,12 +3082,9 @@ function startCourseListeners() {
   on(col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
   on(col("verbs").onSnapshot(q => { S.verbs = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.verbs = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
   on(col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
+  on(col("exercises").orderBy("created", "desc").limit(1000).onSnapshot(q => { S.exercises = q.docs.map(d => ({ ...d.data(), id: d.id })); S.loaded.exercises = true; rerenderIfQuiet(); }, () => {}));
   const code = subCode;
-  col("drills").doc("current").get().then(snap => {
-    if (subCode !== code) return;
-    const x = snap.exists ? snap.data() : null;
-    if (x && (x.items || []).length && !transient.drill) { transient.drill = { items: x.items, answers: x.answers || x.items.map(() => ""), results: x.results || null, t0: x.t0 || Date.now() }; if (current === "drill") render(); }
-  }).catch(() => {});
+  migrateDrill(code).catch(() => {});
   on(col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
   on(col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {}));
   on(col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
@@ -3811,7 +4001,51 @@ const UI_EN = {
 "تنظیمات": "Settings",
 "بخش‌ها": "Sections",
 "در حال بارگذاری…": "Loading…",
-"Svenska (به‌زودی)": "Svenska (coming soon)"
+"Svenska (به‌زودی)": "Svenska (coming soon)",
+"تمرین روز": "Day practice",
+"همه تمرین‌ها": "All exercises",
+"تمرین": "Practice",
+"تمرین روی درس این روز: {0}.": "Practice on this day's lesson: {0}.",
+"تمرین روی گرامر این روز.": "Practice on this day's grammar.",
+"ترجمه، جای خالی و بازنویسی جمله، همراه با چند سؤال از خطاهای تکراری‌ات.": "Translation, gap filling and rewriting sentences, with a few questions on your recurring errors.",
+"باز کردن تمرین روز": "Open day practice",
+"ترجمه به {0}": "Translate into {0}",
+"فارسی": "Persian",
+"جای خالی": "Fill the gap",
+"بازنویسی": "Rewrite",
+"نوع تمرین‌ها": "Exercise types",
+"تمرین ذخیره نشد.": "The exercises were not saved.",
+"{0} تمرین تازه ساخته شد": "{0} new exercises made",
+"حذف تمرین": "Delete exercise",
+"این تمرین حذف شود؟": "Delete this exercise?",
+"حذف": "Delete",
+"حذف نشد.": "Not deleted.",
+"امتیاز {0}٪ · {1} از {2} درست": "Score {0}% · {1} of {2} correct",
+"جای خالی: ": "Gap:",
+"پاسخ تمرین {0}": "Answer to exercise {0}",
+"دیدن پاسخ": "Show the answer",
+"درست: ": "Correct:",
+"{0} بار تمرین شده": "Practised {0} times",
+"دوباره تمرین کن": "Practise again",
+"Claude در حال ساخت…": "Claude is making them…",
+"۳ تمرین مثل این": "3 more like this",
+"ساخت سری تازه": "Make a new set",
+"تمرین‌ها از درس همین روز ساخته می‌شوند، با واژه‌هایی که در حال یادگیری‌شان هستی و دو سؤال از خطاهای تکراری‌ات. هر چند بار بخواهی سری تازه بساز؛ همه تمرین‌ها در «همه تمرین‌ها» هم می‌مانند.": "The exercises are made from this day's lesson, with words you are learning and two questions on your recurring errors. Make a new set as often as you like; every exercise also stays in «All exercises».",
+"درس این روز هنوز نوشته نشده؛ تمرین‌ها بر اساس گرامر این هفته ساخته می‌شوند. بهتر است اول درس را بخوانی.": "This day's lesson hasn't been written yet; the exercises are based on this week's grammar. It's better to read the lesson first.",
+"سری {0}": "Set {0}",
+"{0} از {1} درست": "{0} of {1} correct",
+"یک سری دیگر مثل این": "Another set like this",
+"در حال ساخت تمرین این روز…": "Making this day's exercises…",
+"هنوز تمرینی برای این روز ساخته نشده.": "No exercises made for this day yet.",
+"همه تمرین‌های همه روزها اینجا هستند. تمرین‌هایی که هنوز جواب نداده‌ای یا اشتباه جواب داده‌ای باز می‌مانند تا دوباره امتحان کنی. از هر تمرین می‌توانی تمرین‌های تازه‌ای مثل همان بسازی.": "Every exercise of every day is here. Exercises you haven't answered yet or answered wrongly stay open, so you can try again. From any exercise you can make new ones like it.",
+"باز": "Open",
+"درست‌شده": "Solved",
+"همه": "All",
+"همه تمرین‌ها را درست جواب داده‌ای. برای تمرین بیشتر «همه» را ببین یا در «تمرین روز» سری تازه بساز.": "You have answered every exercise correctly. For more practice, look at «All» or make a new set in «Day practice».",
+"هنوز تمرینی را درست جواب نداده‌ای.": "You haven't answered any exercise correctly yet.",
+"هنوز تمرینی ساخته نشده. از «تمرین روز» شروع کن.": "No exercises made yet. Start with «Day practice».",
+"{0} تمرین · {1} باز": "{0} exercises · {1} open",
+"تمرین امروز": "Today's practice"
 };
 
 /* ---------- Boot ---------- */

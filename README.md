@@ -8,7 +8,7 @@ Version 1 is a single-page app that runs as a **claude.ai artifact** and is used
 
 ## خلاصه فارسی
 
-«دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، بر اساس همان خطاها تمرین هدفمند می‌سازد، واژه‌ها را با مرور فاصله‌دار و جعبه لایتنر زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
+«دفتر زبان» یک دفتر شخصی برای یادگیری زبان است که خطاهای واقعی زبان‌آموز را ثبت و شمارش می‌کند، از درس هر روز و همان خطاها تمرین می‌سازد، واژه‌ها را با مرور فاصله‌دار و جعبه لایتنر زمان‌بندی می‌کند و پیشرفت را در طول یک دوره هشت‌هفته‌ای اندازه می‌گیرد.
 
 - **نسخه اول:** یک صفحه روی claude.ai با دیتابیس داخلی و دسترسی مستقیم به Claude، برای یادگیری سوئدی از A1 تا A2.
 - **زبان‌ها:** دوره سوئدی و دوره انگلیسی، هر کدام با داده‌های جدا، و رابط فارسی یا انگلیسی.
@@ -51,10 +51,10 @@ This app is that record. The AI is used for what it is good at (analysis, genera
 The app decides what to do now. All of the day's tasks (**تکالیف روز**) are shown as one list; each task opens in place, and the first task still to do opens by itself. Every course day sits in a single horizontal strip (one row, scrolled sideways, with a label at the start of each week); the selected day is kept in view.
 
 - **Setup day** (until there are cards and a first conversation): check course settings, add the starter deck, first review, first ChatGPT conversation and report import.
-- **Study days 1-6 of each week**, in the same order as the tabs: grammar lesson (40 min), card review (20), new words when fewer than 10 unseen cards remain, targeted drill (25), reading on odd days or writing on even days (30), conversation (50); then the steps without a tab of their own: pronunciation and shadowing (20) and listening (40). The weekly test day keeps the same idea: card review, reading, writing, speaking, listening, scores.
+- **Study days 1-6 of each week**, in the same order as the tabs: grammar lesson (40 min), card review (20), new words when fewer than 10 unseen cards remain, day practice (25), reading on odd days or writing on even days (30), conversation (50); then the steps without a tab of their own: pronunciation and shadowing (20) and listening (40). The weekly test day keeps the same idea: card review, reading, writing, speaking, listening, scores.
 - Tasks show no previews: each one has a short line on why it matters and an «Open …» button to its page (listening opens the external sources). Conversation also has buttons to copy today's start message and the standing ChatGPT instruction.
 - **Day 7:** weekly test in reading, writing, speaking and listening, then the weekly scores.
-- Steps done inside the app tick themselves (a review, drill, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
+- Steps done inside the app tick themselves (a review, checked exercises, report or text saved today). External steps (grammar book, shadowing, listening) are ticked by hand and log their minutes.
 - The grammar task only has a button to the separate **Grammar lesson** tab (`#lesson`), which shows the lesson of the day selected in the plan, with previous/next day buttons and a «I read the lesson» button that ticks the task. The lesson is written by Claude for that day: the week's grammar is split into five parts for days 1-5 and reviewed on day 6, with forms, examples, typical Persian-speaker mistakes and a self-check with hidden answers. The pronunciation step opens its own page (`#pron`, not in the tab bar) for the selected day, with a «Done» button that ticks the task. It has its own shadowing text, written by Claude for the week's sound focus: eight short sentences with Persian translation and sound tips, read aloud sentence by sentence with the same player as reading texts. Reading texts and shadowing texts have a small speaker beside each sentence to replay just that sentence. Word meanings are looked up in the background as soon as a page is drawn (one entry per word form, 25 per quick Claude call) and kept in `lookups`; a word already looked up in another sentence shows at once, and a hovered word that is still unknown pauses the background batch so it is answered first. Every Swedish word in the lesson can be pointed at for its meaning and phonetics, and clicked to add it to the cards, like in reading texts. Selecting a few words (a phrase) opens the same card for the whole phrase, which can also be added to the cards.
 - The card-review task is complete once every card due that day has been seen once (in Vocabulary or in the Leitner box); a card seen once today is not asked again until tomorrow.
 - On the weekly test day, the score task opens the weekly scores page (`#scores`, not in the tab bar).
@@ -78,9 +78,13 @@ The app decides what to do now. All of the day's tasks (**تکالیف روز**)
 - Every card is checked once in the background (40 entries per quick Claude call); verbs appear on this page automatically, so a verb added to the cards shows up here by itself.
 - Opening a verb shows its group, a short note and eight forms, each with an example sentence and Persian translation: infinitive (att), imperative, present, preterite, supine, perfect (har), past perfect (hade) and future (ska / kommer att). The table is written by Claude the first time the verb is opened and stored; it can be rebuilt.
 
-### Practice: three pages in the bottom bar (`#drill`, `#reading`, `#writing`)
-The old `#practice` link opens the last practice page used.
-- **Targeted drill:** eight short exercises (fill the gap, transform, translate from Persian) built from the learner's own active errors. Every gap comes with the Persian meaning of the missing word, so only one answer fits. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative. Results feed back into each error type's practice accuracy. Swedish words in exercises, hints, corrections, error examples and writing phrases show their meaning on hover and can be added to the cards. The current drill, with the answers typed so far and its results, is saved and comes back until the learner asks for a new one.
+### Practice: day practice (`#drill`), all exercises (`#exercises`), reading (`#reading`) and writing (`#writing`)
+The old `#practice` link opens the last practice page used (reading or writing).
+- **Exercise kinds:** translate (Persian → course language), translate back (course language → Persian), fill the gap (the gap says which base word and form, or which meaning, is wanted, so only one answer fits) and rewrite (change one thing: pronoun, tense, negative or question, a noun that turns en into ett and so the article and adjective). The kinds are a list in the code (`EX_KINDS`), so new kinds can be added later.
+- **Day practice** (tab «تمرین روز», in the place of the old targeted drill): exercises built from the selected course day's grammar lesson (the lesson text itself when it has been written, otherwise that day's part of the week's grammar), using words the learner is learning, plus two items on the top recurring errors. On the first visit of today a set of eight is made by itself; after that, «ساخت سری تازه» makes as many more sets as wanted, and the learner picks which kinds to include. Each set can be repeated with «یک سری دیگر مثل این». Past and future days can be opened with the day navigation, and their exercises made there.
+- **All exercises** (tab «همه تمرین‌ها», before the Leitner box): every exercise of every day, grouped by day, newest first, with filters open / all / solved. Open means not tried yet or last answer wrong; open exercises keep their input so they can be tried again, and solved ones can be opened again with «دوباره تمرین کن». No new context is added here, but «۳ تمرین مثل این» on any exercise makes three new ones of the same kind and grammar point, kept with it (under the same day, shown under the exercise they came from). Exercises can be deleted.
+- **Checking:** «بررسی پاسخ‌ها» checks the typed answers of a set or a day. Exact matches are graded locally; other answers are graded by Claude, which accepts any fully correct alternative (for translate back, any translation with the same meaning). Every try is kept on the exercise (last 10), results feed back into each error type's practice accuracy, and a `practice` session is logged, which ticks the day's practice step. Typed answers are saved as drafts, so they survive a reload.
+- Swedish words in exercises, hints, corrections, error examples and writing phrases show their meaning on hover and can be added to the cards.
 - **Reading:** a 120-170 word levelled text that reuses words the learner is still learning, with a glossary (one tap to add to cards) and four comprehension questions. Every generated text is saved to a list of earlier texts (newest first, with date, level, times read and last score) so it can be opened and read again; answering its questions again logs a new reading session.
 - **Listening to the text:** the text is read aloud sentence by sentence, with the current sentence highlighted. The player has only play/pause and four speeds; a small speaker beside each sentence replays just that sentence. After that, play continues the whole text from that sentence (with a «from the start» button). Audio is made only when you press play (Swedish cloud voice through Speko when connected, otherwise the device's Swedish voice). Nothing is generated in advance and reading audio is never stored; cloud audio is kept in memory only for the current visit.
 - **Writing:** a writing task for the week's grammar (or a free topic), then correction, a fully corrected version, and error analysis that is saved like any other session.
@@ -108,7 +112,7 @@ Paste report → Claude analysis → review → save
         ├─► new words become cards
         └─► session logged (minutes, topic, level estimate)
         ▼
-Next day: Today shows the top errors → targeted drill → accuracy updates status
+Next day: day practice includes the top errors → accuracy updates status
 ```
 
 The rest of the four-hour day (grammar study, listening, reading, writing, pronunciation, review) is logged either through the app's own activities or with the quick time log.
@@ -183,7 +187,7 @@ The whole app is one file, `index.html`, with no build step and no external libr
 | `downloads` | Saving the JSON export as a file. |
 | `mcp` | The Speko connector's `audio.synthesize`, for the cloud Swedish voice (Azure `sv-SE-SofieNeural`). English uses the device's own English voice. |
 
-Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Shadowing, Weekly scores, Vocabulary, Leitner box, Settings) when data changes, while views with work in progress (drills, writing, role-play) keep their state until the learner acts. Open sections and focused inputs are preserved across re-renders.
+Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Shadowing, Weekly scores, Vocabulary, Leitner box, Settings) when data changes, while views with work in progress (writing, role-play) keep their state until the learner acts. Day practice and all exercises re-render too, but wait while an answer field has focus, and typed answers are kept in memory. Open sections and focused inputs are preserved across re-renders.
 
 Course content (the 8-week plan, error categories, role-play scenarios, starter deck, links, tips, verb forms, the ChatGPT instruction) is defined in the `COURSES` and `GPT_PROMPTS` objects at the top of the script. Adding a language means adding an entry there.
 
@@ -212,7 +216,8 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>/lessons/w<week>-d<part>` | collection | grammar lesson: `week`, `part`, `level`, `text`, `created` |
 | `course-<lang>/lessons/p<week>-d<day>` | collection | shadowing text: `kind` (`pron`), `week`, `part`, `level`, `title`, `focus_fa`, `sentences[]` (`sv`, `fa`, `tip_fa`), `created` |
 | `course-<lang>/verbs/<cardId>` | collection | `verb` (bool), `card`, `inf`, `fa`, `created`; once opened `table` (`group`, `note_fa`, `forms[]` with `key`, `form`, `example`, `example_fa`), `updated` |
-| `course-<lang>/drills/current` | collection | the drill in progress: `items[]`, `answers[]`, `results[]` (or null until checked), `t0`, `updated`; emptied when a new drill is requested |
+| `course-<lang>/exercises/<id>` | collection | one exercise: `day` (YYYY-MM-DD of the course day), `set` (batch id), `origin` (`auto`, `day`, `similar`, `legacy`), `parent` (exercise it was made from) or `parentSet`, `topic`, `kind` (`translate`, `translate_back`, `fill`, `rewrite`), `cat`, `focus_fa`, `instruction_fa`, `prompt`, `answer`, `alt[]`, `gap_fa`, `hint_fa`, `attempts[]` (`given`, `ok`, `correct`, `feedback_fa`, `at`; last 10), `status` (`new`, `wrong`, `done`), `draft`, `created`, `tried` |
+| `course-<lang>/drills/current` | collection | the old single drill; on first load its items are copied into `exercises` (ids `lg-<t0>-<i>`, `origin: legacy`, `transform` read as `rewrite`) and it is set to `{items: [], migrated: true}` |
 
 Timestamps are milliseconds since the epoch. The model maps directly to relational tables for version 2: `learners`, `courses`, `error_categories`, `error_examples`, `cards`, `sessions`, `weekly_scores`.
 
@@ -223,7 +228,8 @@ All prompts are in the script, in functions named `*Prompt`. Each one tells Clau
 | Prompt | Model tier | Output |
 |---|---|---|
 | `analysisPrompt` | default | topic, Persian summary, level estimate, strengths, focus points, categorised errors, new words (plus a corrected text for writing) |
-| `practicePrompt` | default | 8 exercises targeting the top active categories |
+| `dayExercisePrompt` | default | 8 exercises on the day's lesson, with the learner's words and two items on recurring errors, in the chosen kinds |
+| `similarPrompt` | default | new exercises with the same kind, grammar point and difficulty as the given ones |
 | `gradePrompt` | quick | correct/incorrect, Persian feedback and a corrected answer per item |
 | `readingPrompt` | default | levelled text, glossary, 4 multiple-choice questions |
 | `cardGenPrompt` | quick | 12 words with Persian meanings and examples |
@@ -243,7 +249,7 @@ Each day the app also builds a **session start message** to send first in a new 
 1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit shows the setup page (interface language, course language, level, dates).
 2. **Vocabulary:** add the starter deck, then review daily.
 3. **Conversation:** copy the standing instruction into a ChatGPT project. After each conversation, paste the report and save the analysis.
-4. **Practice:** run a targeted drill on the errors shown on the Today page; add reading and writing during the week.
+4. **Practice:** do the day practice; open exercises wait in «همه تمرین‌ها» for another try; add reading and writing during the week.
 5. **Weekly test day:** open the weekly scores from the score task and enter them.
 6. Export a JSON backup now and then from the Settings tab.
 
@@ -269,7 +275,7 @@ The first AI action asks for permission to let the page use Claude. AI calls cou
 }
 ```
 
-Keys are paths relative to `data/users/<id>`. Collections covered: `errors`, `cards`, `sessions`, `readings`, `scores`, `days`, `lessons`, `verbs`, `drills`, `lookups`, `audio` (the list is `Backup.SUBS` in `index.html`; a new collection must be added there). Restore accepts only these paths, so a file can never write elsewhere. Collections over 1000 documents are read in pages on their timestamp field. The order is: delete everything, write course data, write the course documents, write the profile last, so the app leaves the setup page only when everything is back. Busy-store errors are retried with backoff. Files from the first export format (`version: 1`) can still be restored.
+Keys are paths relative to `data/users/<id>`. Collections covered: `errors`, `cards`, `sessions`, `readings`, `scores`, `days`, `lessons`, `verbs`, `drills`, `exercises`, `lookups`, `audio` (the list is `Backup.SUBS` in `index.html`; a new collection must be added there). Restore accepts only these paths, so a file can never write elsewhere. Collections over 1000 documents are read in pages on their timestamp field. The order is: delete everything, write course data, write the course documents, write the profile last, so the app leaves the setup page only when everything is back. Busy-store errors are retried with backoff. Files from the first export format (`version: 1`) can still be restored.
 
 ## Setup page
 
@@ -303,7 +309,7 @@ An empty store (first visit, or after **Start over**) shows a setup page instead
 
 There is nothing to build. Edit `index.html` and republish it to the same artifact URL to keep the data. The page only works inside claude.ai, because it depends on the artifact runtime (`window.claude.use(...)`); opened elsewhere it shows a sign-in message.
 
-Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over, restore from the setup page, an English course and switching courses. `tests/ui-en.test.mjs` opens every view in the English interface (both courses) with the store from `tests/fixture.mjs` and fails on Persian text or a missing translation. Run them before publishing a change that touches data.
+Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over, restore from the setup page, an English course and switching courses. `tests/ui-en.test.mjs` opens every view in the English interface (both courses) with the store from `tests/fixture.mjs` and fails on Persian text or a missing translation. `tests/exercises.test.mjs` covers the move of the old drill into exercises, today's set made by itself, checking and keeping answers, and making similar exercises. Run them before publishing a change that touches data.
 
 Conventions:
 - UI text is Persian and right-to-left by default, or English and left-to-right; every UI text goes through `tx()`. Target-language text carries `lang` of the course (`TL()`) and is set left-to-right in a serif face.

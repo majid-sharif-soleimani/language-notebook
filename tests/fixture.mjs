@@ -23,4 +23,4 @@ export async function fillStore(db, { ui = "fa", course = "sv" } = {}) {
   await db.doc(`${c}/verbs/k2`).set({ verb: false, card: "x", created: 1 });
 }
 // Every tab of the app, with the hash that opens it.
-export const TABS = ["plan", "lesson", "cards", "drill", "reading", "writing", "talk", "leitner", "verbs", "setup"];
+export const TABS = ["plan", "lesson", "cards", "drill", "reading", "writing", "talk", "exercises", "leitner", "verbs", "setup"];
