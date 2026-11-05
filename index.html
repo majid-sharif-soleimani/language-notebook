@@ -780,7 +780,7 @@ function extraCards() { return S.cards.slice().sort((a, b) => (a.due || 0) - (b.
 function nextDueText() { const n = S.cards.reduce((m, c) => Math.min(m, c.due || 0), Infinity); return isFinite(n) ? tx("کارت بعدی {0} ساعت {1} آماده می‌شود.", fmtDate(n), new Date(n).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })) : ""; }
 function reviewButton(after) {
   const due = dueCards();
-  if (due.length) return el("button", { class: "primary", text: tx("شروع مرور {0} کارت", faNum(Math.min(due.length, 40))), onclick: () => after(() => startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 40))) });
+  if (due.length) return el("button", { class: "primary", text: tx("شروع مرور {0} کارت", faNum(Math.min(due.length, 100))), onclick: () => after(() => startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 100))) });
   if (!S.cards.length) return null;
   return el("button", { class: "primary", text: tx("مرور دوباره ۲۰ کارت"), onclick: () => after(() => startCardSession(extraCards(), true)) });
 }
@@ -1018,7 +1018,7 @@ function dayExercisePrompt(di, kinds, n) {
   const errs = activeErrors().slice(0, 3).map(e => `- ${e.cat}: ${(e.examples || []).slice(0, 1).map(x => `"${x.mine}" -> "${x.correct}"`).join("")}`).join("\n");
   const part = di.d >= 6 ? "a review of the whole week's grammar" : `part ${di.d} of this week's grammar (the week's grammar is split into 5 parts over days 1 to 5)`;
   return `Create ${n} short ${C().english} exercises for ${aNL()}-speaking learner at CEFR ${level()}. Course week ${di.week}, day ${di.d}. This week's grammar: ${di.plan ? di.plan.g : "review"}. Today: ${part}.
-${topic ? "Today's lesson topic: " + topic + "\n" : ""}${L && L.text ? "Today's lesson (practise exactly what it teaches):\n\"\"\"\n" + unmark(L.text).slice(0, 2500) + "\n\"\"\"\n" : ""}Most items practise today's grammar.${errs ? ` Two items practise these recurring errors of the learner:\n${errs}` : ""}
+${topic ? "Today's lesson topic: " + topic + "\n" : ""}${L && L.text ? "Today's lesson (practise exactly what it teaches):\n\"\"\"\n" + unmark(L.text).slice(0, 2500) + "\n\"\"\"\n" : ""}Most items practise today's grammar, from easy to harder.${errs ? ` Four items practise these recurring errors of the learner:\n${errs}` : ""}
 Where it fits, use these words the learner is learning: ${words.join(", ") || "(none)"}.
 Use these kinds, spread evenly:
 ${exKindSpec(kinds)}
@@ -1039,11 +1039,11 @@ ${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt:
 }
 function readingPrompt(words) {
   const w = weekInfo();
-  return `Write a short ${C().english} reading text for ${aNL()}-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 120-170 words, natural and about ${C().context}. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
-Reply with only JSON: {"title": string, "text": string, "text_fa": natural ${NL()} translation of the whole text, "glossary":[{"sv": word as it appears (base form${C().code === "sv" ? ", nouns with en/ett" : ""}), "fa": ${NL()}}] (6-10 harder words), "questions":[{"q": question in ${NL()}, "options":[4 ${NL()} options], "correct": index 0-3, "explain_fa": short ${NL()} explanation}] (4 questions)}`;
+  return `Write a short ${C().english} reading text for ${aNL()}-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about 280-350 words, in several short paragraphs, natural and about ${C().context}. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
+Reply with only JSON: {"title": string, "text": string, "text_fa": natural ${NL()} translation of the whole text, "glossary":[{"sv": word as it appears (base form${C().code === "sv" ? ", nouns with en/ett" : ""}), "fa": ${NL()}}] (10-15 harder words), "questions":[{"q": question in ${NL()}, "options":[4 ${NL()} options], "correct": index 0-3, "explain_fa": short ${NL()} explanation}] (8 questions: main idea, details, word meaning in context)}`;
 }
 function cardGenPrompt(topic) {
-  return `Give 12 useful ${C().english} words or short phrases for ${aNL()}-speaking adult at CEFR ${level()} on the topic: ${topic}.${C().code === "sv" ? " For Swedish nouns include en/ett." : " For nouns include a/an."} Reply with only JSON: {"words":[{"sv": string, "fa": ${NL()} meaning, "example_sv": short simple example sentence, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}`;
+  return `Give 20 useful ${C().english} words or short phrases for ${aNL()}-speaking adult at CEFR ${level()} on the topic: ${topic}.${C().code === "sv" ? " For Swedish nouns include en/ett." : " For nouns include a/an."} Reply with only JSON: {"words":[{"sv": string, "fa": ${NL()} meaning, "example_sv": short simple example sentence, "ipa": ${pronSpec()}, "pron_fa": ${pronFaSpec()}}]}`;
 }
 function pronSpec() { return C().code === "sv" ? "IPA of the whole entry in standard Central Swedish (rikssvenska), with primary stress mark ˈ and length mark ː, no slashes" : "IPA in General British, with stress marks, no slashes"; }
 function pronFaSpec() { return !isFa() ? "an empty string (not needed)" : `a rough pronunciation guide written in Persian letters with Persian vowel marks (e.g. ${C().pronEx}), so a Persian speaker can read it aloud`; }
@@ -1054,7 +1054,7 @@ ${entries.map((e, i) => `${i}: ${e}`).join("\n")}`;
 }
 function writingTaskPrompt() {
   const w = weekInfo();
-  return `Give one short writing task for ${aNL()}-speaking adult learning ${C().english} at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}. The task should practise this week's grammar. Reply with only JSON: {"task_fa": the task in ${NL()} (2 sentences), "length": target number of words (60-150), "useful": [4 useful ${C().english} phrases]}`;
+  return `Give one short writing task for ${aNL()}-speaking adult learning ${C().english} at CEFR ${level()}, week ${w.week}${w.plan ? " (topic: " + w.plan.s + "; grammar: " + w.plan.g + ")" : ""}. The task should practise this week's grammar. Reply with only JSON: {"task_fa": the task in ${NL()} (2 sentences), "length": target number of words (150-220), "useful": [8 useful ${C().english} phrases]}`;
 }
 function roleplayRules(sc) {
   return `Role-play in ${C().english} with ${aNL()}-speaking adult learner at CEFR ${level()}.
@@ -1499,11 +1499,11 @@ Split this week's grammar into 5 logical parts taught on days 1 to 5; day 6 is a
 Write in ${NL()}. ${C().english} words and sentences stay in ${C().english}. Plain text only: no Markdown tables, no headings with #, no bold markers.${markRule()}
 Use exactly these sections, each starting on its own line with the label:
 ${L[0]}: one line
-${L[1]}: at most 120 words
+${L[1]}: 200 to 300 words, clear and step by step, with small examples inside the explanation
 ${L[2]}: the forms, one per line
-${L[3]}: 5 lines, each "${C().english} sentence — ${NL()} translation"
-${L[4]}: 2 typical mistakes ${NL()} speakers make, each with the wrong and right ${C().english} version
-${L[5]}: 3 short questions
+${L[3]}: 12 lines, each "${C().english} sentence — ${NL()} translation", from simple to a little harder, using the week's topic
+${L[4]}: 4 typical mistakes ${NL()} speakers make, each with the wrong and right ${C().english} version
+${L[5]}: 10 short questions, mixed: fill the gap, translate from ${NL()}, change the form, and make your own sentence
 ${L[6]}: the answers`;
 }
 function lessonTopic(di) {
@@ -1542,7 +1542,7 @@ const pronLessonId = di => `p${di.week}-d${di.d}`;
 function pronPrompt2(di) {
   return `Write a short shadowing exercise in ${C().english} for ${aNL()}-speaking adult at CEFR ${level()}, course week ${di.week}.
 Pronunciation focus this week: ${di.plan ? di.plan.p : "natural rhythm"}. Topic: ${di.plan ? di.plan.s : "everyday life"}.
-Write 8 short, natural, connected sentences (a mini story or dialogue, 4 to 9 words each) that contain many examples of the focus sounds, using simple words at the learner's level.
+Write 16 short, natural, connected sentences (a mini story or dialogue, 4 to 9 words each) that contain many examples of the focus sounds, using simple words at the learner's level.
 Reply with only JSON: {"title": short ${C().english} title, "focus_fa": 2 short ${NL()} sentences on what to listen for and how to make the focus sounds, "sentences": [{"sv": sentence, "fa": ${NL()} translation, "tip_fa": very short ${NL()} note on the focus sound in this sentence, or empty}]}`;
 }
 function pronBlock(di) {
@@ -1555,7 +1555,7 @@ function pronBlock(di) {
     L.busy = true; L.error = ""; render();
     try {
       const r = await aiJson(pronPrompt2(di), { cache: false });
-      const sentences = (r.sentences || []).filter(x => x && x.sv).slice(0, 12).map(x => ({ sv: str(x.sv), fa: str(x.fa), tip_fa: str(x.tip_fa) }));
+      const sentences = (r.sentences || []).filter(x => x && x.sv).slice(0, 20).map(x => ({ sv: str(x.sv), fa: str(x.fa), tip_fa: str(x.tip_fa) }));
       if (!sentences.length) throw { code: "invalid_json" };
       const doc = { kind: "pron", week: di.week, part: di.d, level: level(), title: str(r.title), focus_fa: str(r.focus_fa), sentences, created: Date.now() };
       try { await col("lessons").doc(id).set(doc); } catch (e) { toast(tx("متن ذخیره نشد.")); }
@@ -1633,9 +1633,9 @@ function buildSteps(di, withSetup) {
     cardsStep);
   // Fresh words belong to the words tab, so they follow the card review.
   const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
-  if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < 10) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
+  if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < 20) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
     steps.push({ id: "newwords", title: tx("واژه‌های تازه"), minutes: 10, auto: true, optional: true, detect: madeWords,
-      why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز."),
+      why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۲۰ واژه تازه بساز."),
       actions: () => [el("button", { class: "primary", text: tx("ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
   steps.push(
     { id: "drill", title: tx("تمرین روز"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
@@ -2037,7 +2037,7 @@ function genCardsBlock() {
   const w = weekInfo();
   const g = transient.cardGen || (transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" });
   const topic = el("input", { id: "genTopic", value: g.topic, placeholder: tx("مثلاً: خرید از سوپرمارکت"), oninput: e => { g.topic = e.target.value; } });
-  const btn = el("button", { text: tx("ساخت ۱۲ کارت با Claude"), disabled: !S.sample });
+  const btn = el("button", { text: tx("ساخت ۲۰ کارت با Claude"), disabled: !S.sample });
   const res = el("div", { class: "plain" });
   btn.onclick = async () => {
     const done = busyButton(btn, tx("Claude در حال فکر کردن…"));
@@ -2191,7 +2191,7 @@ async function makeDayExercises(di, auto) {
   transient.exBusy[bk] = true; render();
   try {
     const kinds = exKindsSel();
-    const items = exClean(await aiJson(dayExercisePrompt(di, kinds, 8), { cache: false })).slice(0, 12);
+    const items = exClean(await aiJson(dayExercisePrompt(di, kinds, 24), { cache: false })).slice(0, 30);
     if (!items.length) throw { code: "invalid_json" };
     await saveExercises(items, { day: di.key, origin: auto ? "auto" : "day", topic: lessonTopic(di) });
   } catch (e) { toast(exSaveError(e)); }
@@ -2439,7 +2439,7 @@ function readingView() {
   const box = el("section", { class: "block" });
   if (!r) {
     RA.stop();
-    box.append(el("h2", { text: tx("متن کوتاه سطح‌بندی‌شده") }), el("p", { class: "small muted", text: tx("یک متن ۱۲۰ تا ۱۷۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و چهار سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.") }));
+    box.append(el("h2", { text: tx("متن کوتاه سطح‌بندی‌شده") }), el("p", { class: "small muted", text: tx("یک متن ۲۸۰ تا ۳۵۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و هشت سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.") }));
     const btn = el("button", { class: "primary", text: tx("ساخت متن تازه"), disabled: !S.sample }); const msg = el("div");
     btn.onclick = async () => {
       const done = busyButton(btn, tx("Claude در حال نوشتن…"));
@@ -2497,7 +2497,7 @@ function writingView() {
   const box = el("section", { class: "block" }, el("h2", { text: tx("نوشتن") }));
   const w = weekInfo();
   const taskBox = el("div", { class: "plain" });
-  if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: tx("حدود {0} کلمه", faNum(wv.task.length || 80)) }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: tx("عبارت‌های مفید: ") }), svText((wv.task.useful || []).join(" · "), { class: "sv" })) : null);
+  if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: tx("حدود {0} کلمه", faNum(wv.task.length || 150)) }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: tx("عبارت‌های مفید: ") }), svText((wv.task.useful || []).join(" · "), { class: "sv" })) : null);
   else taskBox.append(el("p", { class: "muted", text: w.plan ? tx("پیشنهاد این هفته: درباره «{0}» بنویس. یا از Claude یک موضوع دقیق بخواه.", w.plan.s) : tx("موضوع دلخواهت را بنویس.") }));
   const tBtn = el("button", { text: wv.task ? tx("موضوع دیگر") : tx("گرفتن موضوع از Claude"), disabled: !S.sample });
   tBtn.onclick = async () => { const done = busyButton(tBtn, "…"); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); render(); } catch (e) { done(); toast(aiErrorText(e)); } };
@@ -3563,7 +3563,7 @@ const UI_EN = {
 "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.": "Write a short text about this week's topic. Its correction and analysis add new errors to the list.",
 "{0} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.": "Listen to real {0}: first without the text, then with it. Note down anything you didn't understand.",
 "واژه‌های تازه": "New words",
-"کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز.": "You are running low on unseen cards. Make 12 new words for this week's topic.",
+"کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۲۰ واژه تازه بساز.": "You are running low on unseen cards. Make 20 new words for this week's topic.",
 "ساخت واژه": "Make words",
 "کپی دستورالعمل ثابت": "Copy the standing instruction",
 "کپی شد": "Copied",
@@ -3710,7 +3710,7 @@ const UI_EN = {
 "معنی فارسی": "Meaning",
 "جمله نمونه (اختیاری)": "Example sentence (optional)",
 "مثلاً: خرید از سوپرمارکت": "For example: shopping at the supermarket",
-"ساخت ۱۲ کارت با Claude": "Make 12 cards with Claude",
+"ساخت ۲۰ کارت با Claude": "Make 20 cards with Claude",
 "Claude در حال فکر کردن…": "Claude is thinking…",
 "افزودن انتخاب‌شده‌ها": "Add the selected ones",
 "{0} کارت اضافه شد": "{0} cards added",
@@ -3763,7 +3763,7 @@ const UI_EN = {
 "سرعت: ": "Speed:",
 "شنیدن همین جمله": "Listen to this sentence",
 "متن کوتاه سطح‌بندی‌شده": "Short levelled text",
-"یک متن ۱۲۰ تا ۱۷۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و چهار سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.": "A text of 120 to 170 words with words you are learning, and four comprehension questions. Every text that is made stays in the list below.",
+"یک متن ۲۸۰ تا ۳۵۰ کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و هشت سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.": "A text of 280 to 350 words with words you are learning, and eight comprehension questions. Every text that is made stays in the list below.",
 "ساخت متن تازه": "Make a new text",
 "فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد.": "The database is full; the text was not saved in the list.",
 "متن در فهرست ذخیره نشد.": "The text was not saved in the list.",
