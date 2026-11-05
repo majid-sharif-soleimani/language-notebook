@@ -96,7 +96,7 @@ The old `#practice` link opens the last practice page used (reading or writing).
 ### Settings (`#setup`)
 - Courses: the Swedish and English courses, each with its own data. A course not started yet can be started here (level, target, length, start date); switching courses changes `profile.activeCourse` and deletes nothing.
 - Interface language: Persian (right-to-left) or English (left-to-right). It is also the learner's own language: meanings, translations and Claude's explanations are written in it. Cards and lessons made earlier stay as they were.
-- Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length and start date.
+- Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length, start date and **workload** (حجم تکلیف‌ها), a rate from 0.5× to 3× (default 1×) that scales how much each task contains: lesson length, day practice count, reading and writing length, new words, shadowing sentences and cards per review. Counts and lengths given in this README are the 1× amounts; each is kept within a sensible range at other rates. It applies to tasks made after the change; saved lessons and texts stay as they are.
 - Backup: save to file, restore from file, start over (see Backup format).
 - The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
 
@@ -206,7 +206,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | Path | Type | Fields |
 |---|---|---|
 | `profile` | document | `activeCourse`, `nativeLang`, `uiLang`, `tts`, `created` |
-| `course-<lang>` | document | `lang`, `level`, `targetLevel`, `weeks`, `startDate`, `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
+| `course-<lang>` | document | `lang`, `level`, `targetLevel`, `weeks`, `startDate`, `volume` (workload rate, optional, default 1), `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source`, `ipa`, `pronFa`, `exampleFa`, `examples[]` (`sv`, `fa`, `created`); Leitner: `lbox` (1..n, n+1 = learned), `ldue`, `llearned`, `lstart`, `llast` |
 | `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `leitner`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
