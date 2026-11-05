@@ -1280,7 +1280,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: () => practicePage("drill"), reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
 const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "drill", talkTab: "import", drill: null, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
 const transient = freshTransient();
@@ -1321,7 +1321,8 @@ function render() {
 }
 let renderPending = false;
 function rerenderIfQuiet() {
-  const quietView = current === "plan" || current === "lesson" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
+  if (!document || !document.body) return; // page already torn down
+  const quietView = current === "plan" || current === "lesson" || current === "pron" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? tx("هفته {0} از {1}", faNum(w.week), faNum(courseWeeks())) : tx("شروع دوره به‌زودی"); return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -1455,7 +1456,7 @@ function lessonBlock(di) {
       try { await col("lessons").doc(id).set({ week: di.week, part: Math.min(di.d, 6), level: level(), text: r.text, created: Date.now() }); S.lessons[id] = { text: r.text }; }
       catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است؛ درس ذخیره نشد.") : tx("درس ذخیره نشد.")); }
     } catch (e) { L.error = aiErrorText(e); if (e && e.text) L.text = e.text; }
-    L.busy = false; if (current === "plan" || current === "lesson") render();
+    L.busy = false; if (current === "plan" || current === "lesson" || current === "pron") render();
   };
   box.append(el("div", { class: "row" }, btn, saved && saved.created && !L.busy ? el("span", { class: "small muted", text: tx("نوشته‌شده در ") + fmtDate(saved.created) + (saved.level ? tx(" · سطح ") + saved.level : "") }) : null));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
@@ -1489,7 +1490,7 @@ function pronBlock(di) {
       try { await col("lessons").doc(id).set(doc); } catch (e) { toast(tx("متن ذخیره نشد.")); }
       S.lessons[id] = doc;
     } catch (e) { L.error = aiErrorText(e); }
-    L.busy = false; if (current === "plan" || current === "lesson") render();
+    L.busy = false; if (current === "plan" || current === "lesson" || current === "pron") render();
   };
   box.append(el("p", { class: "small", text: tx("روش کار: هر جمله را گوش بده، مکث کن و دقیقاً با همان آهنگ و سرعت تکرار کن. برای هر جمله از بلندگوی کنارش استفاده کن و بعد از شنیدن، خودت تکرار کن. در پایان، کل متن را یک بار با صدای اصلی هم‌زمان بخوان.") }), el("div", { class: "row" }, btn));
   if (L.error) box.append(el("p", { class: "note", text: L.error }));
@@ -1541,49 +1542,52 @@ function buildSteps(di, withSetup) {
       body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: tx("بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو.") })]; },
       actions: () => [starterButton(m => m === C().starter.length ? tx("افزودن واژه‌های پایه") : tx("افزودن {0} واژه پایه باقی‌مانده", faNum(m)))].filter(Boolean) });
   }
-  steps.push({ id: "cards", title: tx("مرور کارت‌ها"), minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
+  const cardsStep = { id: "cards", title: tx("مرور کارت‌ها"), minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: tx("مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن."),
-    body: () => di.rel === "future" ? [el("p", { class: "small muted", text: tx("کارت‌های آن روز همان روز معلوم می‌شوند.") })] : (dueCards().length || !S.cards.length ? [el("p", { text: tx("الان {0} کارت آماده مرور است.", faNum(dueCards().length)) }), el("p", { class: "small muted", text: tx("واژه‌ای را که کاملاً بلدی «بلد بودم» بزن تا به آموخته‌های جعبه لایتنر برود. واژه‌هایی را که یادت نمی‌آید در «جعبه لایتنر» تمرین کن.") })]
-      : [el("p", { text: tx("الان کارتی سررسید نیست. ") + nextDueText() }), el("p", { class: "small muted", text: tx("با «مرور دوباره» می‌توانی کارت‌های نزدیک را باز هم مرور کنی. این مرور زمان‌بندی را عوض نمی‌کند.") })]),
-    actions: () => di.rel === "future" ? [] : [reviewButton(f => goTo("#cards", f))].filter(Boolean) });
+    actions: () => [el("button", { class: "primary", text: tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards") })] };
   if (d === 7) {
-    steps.push(
+    steps.push(cardsStep,
       { id: "test-read", title: tx("آزمون خواندن"), minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده."), actions: () => [el("button", { class: "primary", text: tx("شروع خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
       { id: "test-write", title: tx("آزمون نوشتن"), minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: tx("بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن."), actions: () => [el("button", { class: "primary", text: tx("شروع نوشتن"), onclick: () => goTo("#writing") })] },
       { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: tx("گزارش ChatGPT"), onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
-      { id: "test-listen", title: tx("آزمون شنیدار"), minutes: 15, auto: false, logMinutes: true, why: tx(C().tips.testListen), body: () => [linkList([LK("news"), LK("radio")])] },
-      { id: "test-score", title: tx("ثبت نمره‌های هفته"), minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: tx("به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند."), body: () => [scoresBlock()] }
+      { id: "test-listen", title: tx("آزمون شنیدار"), minutes: 15, auto: false, logMinutes: true, why: tx(C().tips.testListen), actions: () => linkButtons([LK("news"), LK("radio")]) },
+      { id: "test-score", title: tx("ثبت نمره‌های هفته"), minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: tx("به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن نمره‌های هفته"), onclick: () => goTo("#scores") })] }
     );
     return steps;
   }
+  // Same order as the tabs: grammar, words, targeted drill, reading or writing, conversation; steps without a tab of their own come last.
   steps.push(
     { id: "grammar", title: tx("درس گرامر"), minutes: 40, auto: false, logMinutes: true,
-      why: w.plan ? tx("گرامر این هفته: {0}. {1}", w.plan.g, d >= 6 ? tx("امروز مرور کل گرامر هفته است.") : tx("این روز بخش {0} از ۵ است.", faNum(d))) : tx("مرور گرامر."),
-      body: () => { const t = lessonTopic(di); return t ? [el("p", { class: "small" }, el("b", { text: tx("موضوع: ") }), t)] : []; },
       actions: () => [el("button", { class: "primary", text: tx("باز کردن درس گرامر"), onclick: () => goTo("#lesson") })] },
-    { id: "drill", title: tx("تمرین هدفمند"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
-      why: activeErrors().length ? tx("روی خطاهایی که بیشتر تکرار می‌کنی: ") + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join(tx("، ")) + "." : tx("روی گرامر این هفته، چون هنوز خطایی ثبت نشده."),
-      actions: () => [el("button", { class: "primary", text: tx("شروع تمرین"), onclick: () => goTo("#drill") })] },
-    { id: "pron", title: tx("تلفظ و سایه‌خوانی"), minutes: 20, auto: false, logMinutes: true,
-      why: w.plan ? tx("تمرکز این هفته: {0}.", w.plan.p) : tx("سایه‌خوانی."),
-      body: () => [pronBlock(di)] },
-    { id: "talk", title: first ? tx("اولین مکالمه در ChatGPT") : tx("مکالمه"), minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
-      why: w.plan ? tx("موضوع پیشنهادی: {0}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.", w.plan.s) : tx("مکالمه آزاد."),
-      body: () => [el("p", { class: "small", text: first ? tx("۱. یک بار «دستورالعمل ثابت» را کپی کن و در دستورالعمل یک Project در ChatGPT بگذار. ۲. هر روز «پیام شروع امروز» را در گفت‌وگوی تازه بفرست. ۳. حدود ۱۵ دقیقه صحبت کن. ۴. بگو «گزارش»، متن گزارش را کپی کن و در بخش گفت‌وگو بچسبان و ذخیره کن.") : tx("هر روز «پیام شروع امروز» را در گفت‌وگوی تازه ChatGPT بفرست، صحبت کن و در پایان گزارش را وارد کن. یا نقش‌آفرینی متنی همین‌جا با Claude.") }), di.rel === "future" ? null : sessionPromptBlock(di)],
-      actions: () => [el("button", { class: "primary", text: tx("وارد کردن گزارش ChatGPT"), onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), el("button", { text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), copyPromptButton()] },
-    d % 2 ? { id: "reading", title: tx("خواندن"), minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن."), actions: () => [el("button", { class: "primary", text: tx("شروع خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] }
-          : { id: "writing", title: tx("نوشتن"), minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: tx("یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند."), actions: () => [el("button", { class: "primary", text: tx("شروع نوشتن"), onclick: () => goTo("#writing") })] },
-    { id: "listen", title: tx("شنیدار"), minutes: 40, auto: false, logMinutes: true,
-      why: tx("{0} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.", cName()),
-      body: () => [el("p", { class: "small", text: tx(C().tips.listen[w.week <= 2 ? 0 : w.week <= 5 ? 1 : 2]) }), linkList([LK("news"), LK("radio"), LK("tv")])] }
-  );
-  // Fresh words: only offered on today when unseen cards run low; on other days it shows if it was ticked or done then.
+    cardsStep);
+  // Fresh words belong to the words tab, so they follow the card review.
   const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
   if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < 10) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
     steps.push({ id: "newwords", title: tx("واژه‌های تازه"), minutes: 10, auto: true, optional: true, detect: madeWords,
       why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته ۱۲ واژه تازه بساز."),
       actions: () => [el("button", { class: "primary", text: tx("ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
+  steps.push(
+    { id: "drill", title: tx("تمرین هدفمند"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
+      why: activeErrors().length ? tx("روی خطاهایی که بیشتر تکرار می‌کنی: ") + activeErrors().slice(0, 3).map(e => catLabel(e.cat)).join(tx("، ")) + "." : tx("روی گرامر این هفته، چون هنوز خطایی ثبت نشده."),
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین هدفمند"), onclick: () => goTo("#drill") })] },
+    d % 2 ? { id: "reading", title: tx("خواندن"), minutes: 30, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن."), actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] }
+          : { id: "writing", title: tx("نوشتن"), minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: tx("یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین نوشتن"), onclick: () => goTo("#writing") })] },
+    { id: "talk", title: first ? tx("اولین مکالمه در ChatGPT") : tx("مکالمه"), minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
+      why: w.plan ? tx("موضوع پیشنهادی: {0}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.", w.plan.s) : tx("مکالمه آزاد."),
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن گفت‌وگو"), onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), di.rel === "future" ? null : copyStartButton(di), copyPromptButton()].filter(Boolean) },
+    { id: "pron", title: tx("تلفظ و سایه‌خوانی"), minutes: 20, auto: false, logMinutes: true,
+      why: w.plan ? tx("تمرکز این هفته: {0}.", w.plan.p) : tx("سایه‌خوانی."),
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن سایه‌خوانی"), onclick: () => goTo("#pron") })] },
+    { id: "listen", title: tx("شنیدار"), minutes: 40, auto: false, logMinutes: true,
+      why: tx("{0} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.", cName()) + " " + tx(C().tips.listen[w.week <= 2 ? 0 : w.week <= 5 ? 1 : 2]),
+      actions: () => linkButtons([LK("news"), LK("radio"), LK("tv")]) }
+  );
   return steps;
+}
+/* External resources as buttons that open in a new tab. */
+function linkButtons(items) { return items.map(([t, u]) => el("a", { class: "btn", href: u, target: "_blank", rel: "noopener", style: "text-decoration:none;display:inline-flex;align-items:center", text: t })); }
+function copyStartButton(di) {
+  return el("button", { text: tx("کپی پیام شروع امروز"), onclick: async () => { try { await navigator.clipboard.writeText(sessionPrompt(di)); toast(tx("کپی شد")); } catch { toast(tx("کپی نشد؛ از بخش گفت‌وگو کپی کن.")); } } });
 }
 function copyPromptButton() {
   return el("button", { text: tx("کپی دستورالعمل ثابت"), onclick: async () => { try { await navigator.clipboard.writeText(gptPrompt()); toast(tx("کپی شد")); } catch { toast(tx("کپی نشد؛ از بخش گفت‌وگو کپی کن.")); } } });
@@ -1631,7 +1635,7 @@ function dayStatus(di) {
 }
 const REL_FA = { today: "امروز", past: "گذشته", future: "آینده" };
 
-function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); if (current === "lesson") window.scrollTo(0, 0); }
+function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); if (current === "lesson" || current === "pron") window.scrollTo(0, 0); }
 function calendarBlock(di, tn) {
   const chips = [];
   for (let n = 1; n <= totalDays(); n++) {
@@ -1737,17 +1741,40 @@ function renderPlan() {
   return out;
 }
 /* Grammar lesson of the selected course day, on its own tab. */
-function renderLesson() {
-  const tn = todayN(), di = currentDay();
-  const step = { id: "grammar", title: tx("درس گرامر"), minutes: 40, logMinutes: true };
-  const head = el("section", { class: "block dayhead" },
-    el("div", { class: "step-meta" }, el("h2", { text: tx("درس گرامر") }), el("span", { class: "chip", text: di.test ? tx("آزمون هفته {0}", faNum(di.week)) : tx("هفته {0} · روز {1}", faNum(di.week), faNum(di.d)) })),
+/* Heading of a page that belongs to one course day: title, day, a line about this week, and day navigation. */
+function dayPageHead(di, title, info, todayLabel) {
+  const tn = todayN();
+  return el("section", { class: "block dayhead" },
+    el("div", { class: "step-meta" }, el("h2", { text: title }), el("span", { class: "chip", text: di.test ? tx("آزمون هفته {0}", faNum(di.week)) : tx("هفته {0} · روز {1}", faNum(di.week), faNum(di.d)) })),
     el("div", { class: "when", text: fmtLongDate(di.t0) + (di.rel === "today" ? tx(" · امروز") : "") }),
-    di.plan ? el("p", { class: "small" }, el("b", { text: tx("گرامر این هفته: ") }), di.plan.g) : null,
+    info,
     el("div", { class: "nav" },
       el("button", { text: tx("→ روز قبل"), disabled: di.n <= 1, onclick: () => selectDay(di.n - 1) }),
-      tn >= 1 && tn <= totalDays() && di.n !== tn ? el("button", { class: "primary", text: tx("درس امروز"), onclick: () => selectDay(tn) }) : null,
+      tn >= 1 && tn <= totalDays() && di.n !== tn ? el("button", { class: "primary", text: todayLabel, onclick: () => selectDay(tn) }) : null,
       el("button", { text: tx("روز بعد ←"), disabled: di.n >= totalDays(), onclick: () => selectDay(di.n + 1) })));
+}
+/* Pronunciation and shadowing of the selected course day, opened from the daily tasks. */
+function renderPron() {
+  const di = currentDay();
+  const step = { id: "pron", title: tx("تلفظ و سایه‌خوانی"), minutes: 20, logMinutes: true };
+  const head = dayPageHead(di, tx("تلفظ و سایه‌خوانی"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("تمرکز این هفته: ") }), di.plan.p) : null, tx("سایه‌خوانی امروز"));
+  const body = el("section", { class: "block" }, pronBlock(di));
+  if (di.rel !== "future" && !di.test) body.append(markDoneRow(step, di));
+  return [head, body];
+}
+/* Weekly self-scores, opened from the end-of-week test day. */
+function renderScores() { return [scoresBlock()]; }
+/* "Done" button for a step that is ticked by hand on its own page. */
+function markDoneRow(step, di) {
+  const mark = manualOn(di, step.id);
+  const mb = el("button", { class: mark ? "" : "primary", text: mark ? tx("برگرداندن به «مانده»") : tx("انجام شد") });
+  mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); toast(mark ? tx("برگشت به مانده") : tx("در تکالیف روز تیک خورد")); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
+  return el("div", { class: "row" }, mb, mark ? el("span", { class: "pill resolved", text: tx("انجام شد") }) : null);
+}
+function renderLesson() {
+  const di = currentDay();
+  const step = { id: "grammar", title: tx("درس گرامر"), minutes: 40, logMinutes: true };
+  const head = dayPageHead(di, tx("درس گرامر"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("گرامر این هفته: ") }), di.plan.g) : null, tx("درس امروز"));
   if (di.test) return [head, el("section", { class: "block" }, el("p", { class: "note info", text: tx("این روز آزمون پایان هفته است و درس تازه ندارد. برای مرور، درس روز ۶ همین هفته را باز کن.") }),
     el("div", { class: "row" }, el("button", { text: tx("درس مرور هفته (روز ۶)"), onclick: () => selectDay(di.n - 1) })))];
   const body = el("section", { class: "block" },
@@ -3419,6 +3446,15 @@ const UI_EN = {
 " · امروز": " · today",
 "گرامر این هفته: ": "This week's grammar:",
 "درس امروز": "Today's lesson",
+"باز کردن واژه‌ها": "Open words",
+"باز کردن تمرین هدفمند": "Open targeted practice",
+"باز کردن تمرین خواندن": "Open reading practice",
+"باز کردن تمرین نوشتن": "Open writing practice",
+"باز کردن گفت‌وگو": "Open conversation",
+"باز کردن سایه‌خوانی": "Open shadowing",
+"باز کردن نمره‌های هفته": "Open weekly scores",
+"سایه‌خوانی امروز": "Today's shadowing",
+"تمرکز این هفته: ": "This week's focus: ",
 "این روز آزمون پایان هفته است و درس تازه ندارد. برای مرور، درس روز ۶ همین هفته را باز کن.": "This day is the end-of-week test and has no new lesson. To review, open the lesson of day 6 of this week.",
 "درس مرور هفته (روز ۶)": "Week review lesson (day 6)",
 "این درس بخش {0} از ۵ گرامر این هفته است.": "This lesson is part {0} of 5 of this week's grammar.",
