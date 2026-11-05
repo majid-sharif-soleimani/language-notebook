@@ -799,7 +799,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 /* Every generated reading text is kept, so it can be opened and read again later. */
 async function saveReading(r) {
   const id = r.id || newId();
-  await col("readings").doc(id).set(clean({ date: r.date || Date.now(), title: r.title || "", text: r.text || "", text_fa: r.text_fa || "", glossary: r.glossary || [], questions: r.questions || [], level: r.level || level(), week: r.week || weekInfo().week, reads: r.reads || 0, lastScore: r.lastScore == null ? null : r.lastScore, lastRead: r.lastRead || null }));
+  await col("readings").doc(id).set(clean({ date: r.date || Date.now(), day: r.day || dayKey(r.date || Date.now()), title: r.title || "", text: r.text || "", text_fa: r.text_fa || "", glossary: r.glossary || [], questions: r.questions || [], level: r.level || level(), week: r.week || weekInfo().week, reads: r.reads || 0, lastScore: r.lastScore == null ? null : r.lastScore, lastRead: r.lastRead || null }));
   return id;
 }
 async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords) {
@@ -1041,8 +1041,8 @@ function gradePrompt(items) {
 Reply with only JSON: {"results":[{"i": number, "ok": boolean, "feedback_fa": one short ${NL()} sentence (why wrong, or empty if ok), "correct": the corrected version of the learner's answer}]}${markRule()}
 ${items.map(x => `#${x.i} [${x.kind}] instruction: ${x.instruction_fa} | prompt: ${x.prompt}${x.gap_fa ? " | gap meaning: " + x.gap_fa : ""} | reference: ${x.answer} | learner: ${x.given}`).join("\n")}`;
 }
-function readingPrompt(words) {
-  const w = weekInfo();
+function readingPrompt(words, di) {
+  const w = di || weekInfo();
   return `Write a short ${C().english} reading text for ${aNL()}-speaking adult at CEFR ${level()} (week ${w.week}${w.plan ? ", topic: " + w.plan.s : ""}), about ${vol(280, 80, 500)}-${vol(350, 120, 600)} words, in several short paragraphs, natural and about ${C().context}. Reuse some of these words naturally: ${words.join(", ") || "(none)"}.
 Reply with only JSON: {"title": string, "text": string, "text_fa": natural ${NL()} translation of the whole text, "glossary":[{"sv": word as it appears (base form${C().code === "sv" ? ", nouns with en/ett" : ""}), "fa": ${NL()}}] (${vol(10, 4, 20)}-${vol(15, 6, 25)} harder words), "questions":[{"q": question in ${NL()}, "options":[4 ${NL()} options], "correct": index 0-3, "explain_fa": short ${NL()} explanation}] (${vol(8, 3, 15)} questions: main idea, details, word meaning in context)}`;
 }
@@ -2438,31 +2438,35 @@ function openReading(d) {
   transient.reading = { ...d, picks: (d.questions || []).map(() => null), t0: Date.now(), saved: false };
   render(); window.scrollTo(0, 0);
 }
+/* Course day a reading text belongs to; texts saved before the day field use the day they were made. */
+const readingDay = d => d.day || dayKey(d.date);
 function readingView() {
   const r = transient.reading;
   const box = el("section", { class: "block" });
   if (!r) {
     RA.stop();
+    const di = currentDay(), mine = S.readings.filter(d => readingDay(d) === di.key);
+    const head = dayPageHead(di, tx("تمرین خواندن"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null, tx("خواندن امروز"));
     box.append(el("h2", { text: tx("متن کوتاه سطح‌بندی‌شده") }), el("p", { class: "small muted", text: tx("یک متن {0} تا {1} کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و {2} سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.", faNum(vol(280, 80, 500)), faNum(vol(350, 120, 600)), faNum(vol(8, 3, 15))) }));
     const btn = el("button", { class: "primary", text: tx("ساخت متن تازه"), disabled: !S.sample }); const msg = el("div");
     btn.onclick = async () => {
       const done = busyButton(btn, tx("Claude در حال نوشتن…"));
       const words = S.cards.filter(c => (c.interval || 0) < 21).sort(() => Math.random() - .5).slice(0, 10).map(c => c.front);
       try {
-        const x = await aiJson(readingPrompt(words), { cache: false }); if (!x.text) throw { code: "invalid_json" };
-        const rec = { title: str(x.title), text: str(x.text), text_fa: str(x.text_fa), glossary: x.glossary || [], questions: x.questions || [], date: Date.now(), level: level(), week: weekInfo().week, reads: 0, lastScore: null };
+        const x = await aiJson(readingPrompt(words, di), { cache: false }); if (!x.text) throw { code: "invalid_json" };
+        const rec = { title: str(x.title), text: str(x.text), text_fa: str(x.text_fa), glossary: x.glossary || [], questions: x.questions || [], date: Date.now(), day: di.key, level: level(), week: di.week, reads: 0, lastScore: null };
         try { rec.id = await saveReading(rec); } catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد.") : tx("متن در فهرست ذخیره نشد.")); }
         openReading(rec);
       }
       catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
     };
     box.append(el("div", { class: "row" }, btn), msg);
-    if (S.readings.length) {
-      box.append(el("h3", { text: tx("متن‌های قبلی ({0})", faNum(S.readings.length)) }), el("div", { class: "list rlist" }, ...S.readings.map(d => el("button", { class: "li", onclick: () => openReading(d) },
+    if (mine.length) {
+      box.append(el("h3", { text: tx("متن‌های این روز ({0})", faNum(mine.length)) }), el("div", { class: "list rlist" }, ...mine.map(d => el("button", { class: "li", onclick: () => openReading(d) },
         el("div", null, sv(d.title || "Text", "b"), el("div", { class: "small muted", text: [fmtDate(d.date), d.reads ? tx("{0} بار خوانده شده", faNum(d.reads)) : tx("سؤال‌ها هنوز جواب داده نشده"), d.lastScore != null ? tx("آخرین امتیاز {0}٪", faNum(d.lastScore)) : ""].filter(Boolean).join(" · ") })),
         d.level ? el("span", { class: "chip", text: d.level }) : null))));
-    }
-    return box;
+    } else box.append(el("p", { class: "small muted", text: tx("برای این روز هنوز متنی ساخته نشده.") }));
+    return [head, box];
   }
   RA.load(r.id || r, r.text);
   const textEl = el("p", { class: "readtext", lang: TL() }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
@@ -2490,7 +2494,8 @@ function readingView() {
     r.saved = true;
     const score = Math.round(r.picks.filter((p, i) => p === r.questions[i].correct).length / r.questions.length * 100);
     const reads = (r.reads || 0) + 1; r.reads = reads; r.lastScore = score;
-    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "" })
+    const rd = readingDay(r), past = rd < dayKey();
+    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "", ...(past ? { date: new Date(rd + "T12:00:00").getTime() } : {}) })
       .then(() => { toast(tx("امتیاز خواندن {0}٪", faNum(score))); if (r.id) return saveReading({ ...r, reads, lastScore: score, lastRead: Date.now() }); })
       .catch(() => toast(tx("نتیجه ذخیره نشد.")));
   }
@@ -3774,7 +3779,10 @@ const UI_EN = {
 "ساخت متن تازه": "Make a new text",
 "فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد.": "The database is full; the text was not saved in the list.",
 "متن در فهرست ذخیره نشد.": "The text was not saved in the list.",
-"متن‌های قبلی ({0})": "Earlier texts ({0})",
+"متن‌های این روز ({0})": "Texts of this day ({0})",
+"موضوع این هفته: ": "This week's topic: ",
+"خواندن امروز": "Today's reading",
+"برای این روز هنوز متنی ساخته نشده.": "No text has been made for this day yet.",
 "{0} بار خوانده شده": "read {0} times",
 "سؤال‌ها هنوز جواب داده نشده": "questions not answered yet",
 "آخرین امتیاز {0}٪": "last score {0}%",

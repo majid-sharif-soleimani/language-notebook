@@ -81,7 +81,9 @@ for (const course of ["sv", "en"]) {
     await app.click("End review"); await sleep(100);
     await app.go("#plan"); await app.go("#leitner"); await app.click("Start practice"); app.persian("leitner");
     await app.click("Show the meaning"); app.persian("leitner shown"); await app.click("End practice");
-    await app.go("#reading"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
+    // The reading page lists only the texts of the selected day; the fixture text is from yesterday.
+    await app.go("#reading"); app.persian("reading, no text today"); assert.equal(app.d.querySelector(".rlist"), null);
+    await app.click("← Previous day"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
     app.d.querySelector(".opts button").click(); await sleep(120); app.persian("reading answered");
     await app.go("#verbs"); app.d.querySelector("#view .li.open").click(); await sleep(120); app.persian("verb table");
     await app.go("#talk"); await app.click("Role-play"); app.persian("role-play list");
