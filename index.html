@@ -62,7 +62,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(11,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr)}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -260,6 +260,7 @@ details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-
   <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین روز</a>
   <a href="#reading" data-tab="reading"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/><path d="M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg>تمرین خواندن</a>
   <a href="#writing" data-tab="writing"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین نوشتن</a>
+  <a href="#pron" data-tab="pron"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>سایه‌خوانی</a>
   <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
   <a href="#exercises" data-tab="exercises"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg>همه تمرین‌ها</a>
   <a href="#leitner" data-tab="leitner"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 13h6"/></svg>جعبه لایتنر</a>
@@ -563,6 +564,8 @@ const TTS = {
     document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
     const t = ttsText(text);
     if (!t) return;
+    await Cloud.ensure();
+    if (my !== this.seq) return;
     // 1) Cloud voice (Azure Swedish through the viewer's Speko connector), cached per text.
     if (Cloud.usable()) {
       if (btn) btn.classList.add("playing");
@@ -578,7 +581,7 @@ const TTS = {
     await this.waitVoices();
     if (my !== this.seq) return;
     const v = this.pick();
-    if (!v) { toast(tx("صدای {0} در دسترس نیست؛ توضیح زیر کارت را ببین.", cName())); if (current === "cards" || current === "leitner") render(); return; }
+    if (!v) { toast(Cloud.reason() ? tx("صدای ابری سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین.") : tx("صدای {0} در دسترس نیست؛ توضیح زیر کارت را ببین.", cName())); if (current === "cards" || current === "leitner") render(); return; }
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = ttsPrefs().slow ? 0.7 : 0.92;
@@ -613,8 +616,25 @@ const TTS = {
 const Cloud = {
   mcp: null, ready: false, disabled: "", mem: new Map(), pending: new Map(), skipDb: new Set(),
   PROVIDER: "azure", VOICE: "sv-SE-SofieNeural",
-  async init() { try { this.mcp = await claude.use("mcp"); } catch { this.mcp = null; } this.ready = true; if (current === "cards" || current === "leitner") render(); },
+  initP: null, retried: false,
+  init() {
+    this.initP = (async () => { try { this.mcp = await claude.use("mcp"); } catch { this.mcp = null; } this.ready = true; if (current === "cards" || current === "leitner" || current === "pron" || current === "reading") render(); })();
+    return this.initP;
+  },
   usable() { return !!this.mcp && !this.disabled && C().code === "sv"; },
+  /* Before playing Swedish: wait for the connector to load (a tap right after opening the page must not fall back
+     to the device), and ask for it once more if it was not given, since the first answer can come before consent. */
+  async ensure() {
+    if (C().code !== "sv" || !window.claude || !claude.use) return;
+    if (!this.ready && this.initP) await this.initP;
+    if (!this.mcp && !this.retried) { this.retried = true; try { this.mcp = await claude.use("mcp"); } catch {} }
+  },
+  async retry() { this.disabled = ""; this.retried = false; this.skipDb.clear(); await this.ensure(); },
+  /* Why the Swedish cloud voice cannot play here, or "" when it can (or is still loading, or the course is not Swedish). */
+  reason() {
+    if (C().code !== "sv" || !this.ready || this.usable()) return "";
+    return this.disabled || tx("این صفحه در این نما به کانکتور Speko دسترسی ندارد، برای همین صدای ابری سوئدی پخش نمی‌شود. صفحه را در claude.ai باز کن و اگر برای Speko اجازه خواست، «Allow» را بزن؛ در Settings ← Connectors هم مطمئن شو Speko وصل است. بعد «دوباره امتحان کن» را بزن.");
+  },
   key(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return "azs-" + h.toString(36) + "-" + t.length; },
   forget(t) { const k = this.key(t); this.mem.delete(k); this.skipDb.add(k); },
   fail(e) {
@@ -726,6 +746,14 @@ function voiceHelp() {
     : /Mac OS X/.test(ua) ? tx("مک: System Settings ← Accessibility ← Spoken Content ← System voice ← Manage Voices ← {0} را اضافه کن و صفحه را دوباره باز کن.", en)
     : /Windows/.test(ua) ? tx("ویندوز: ساده‌ترین راه، باز کردن همین صفحه در مرورگر Edge است که صداهای طبیعی {0} ({1}) را بدون نصب دارد. یا: Settings ← Time & language ← Language & region ← Add a language ← {2} با گزینه Text-to-speech، بعد مرورگر یا برنامه را دوباره باز کن.", name, edge, nat)
     : tx("در تنظیمات زبان و گفتار دستگاه، صدای {0} ({1}) را نصب کن و صفحه را دوباره باز کن.", name, nat);
+  const why = Cloud.reason();
+  if (why) {
+    // Swedish is meant to come from the cloud voice; the device voice is only a fallback, so explain the cloud first.
+    const rb = el("button", { type: "button", text: tx("دوباره امتحان کن") });
+    rb.onclick = async () => { const done = busyButton(rb, "…"); await Cloud.retry(); done(); toast(Cloud.usable() ? tx("صدای ابری سوئدی وصل شد.") : tx("صدای ابری هنوز در دسترس نیست.")); render(); };
+    return el("div", { class: "note" }, el("p", { text: why }), el("div", { class: "row" }, rb),
+      el("p", { class: "small", text: tx("جایگزین موقت: روی این دستگاه صدای {0} هم نصب نیست. اگر بخواهی تا وصل شدن صدای ابری از صدای دستگاه استفاده کنی: {1}", name, tip) }));
+  }
   return el("div", { class: "note" }, el("p", { text: tx("روی این دستگاه صدای {0} پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای زبان دیگر عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)", name) }), el("p", { text: tip }));
 }
 const ttsPrefs = () => ({ auto: false, slow: false, ...((S.profile && S.profile.tts) || {}) });
@@ -2001,7 +2029,7 @@ function cardFace(sess, card) {
     const svVoices = TTS.voices();
     let voiceNote = null;
     if (Cloud.usable()) voiceNote = null;
-    else if (Cloud.disabled && !svVoices.length) voiceNote = el("div", { class: "plain" }, el("p", { class: "note", text: Cloud.disabled }), TTS.voicesKnown ? voiceHelp() : null);
+    else if (Cloud.disabled && !svVoices.length) voiceNote = voiceHelp();
     else if (!TTS.ok) voiceNote = el("p", { class: "small muted", text: tx("این مرورگر پخش صدا را پشتیبانی نمی‌کند.") });
     else if (TTS.voicesKnown && !svVoices.length) voiceNote = voiceHelp();
     else if (svVoices.length > 1) {
@@ -2383,6 +2411,8 @@ RA.playFrom = async function (i, only) {
 };
 /* Speak one sentence; resolves true when it finished, false when it could not be played. */
 RA.say = async function (t, my) {
+  await Cloud.ensure();
+  if (my !== this.run) return true;
   if (Cloud.usable()) {
     try {
       const src = await Cloud.get(t, { store: false });
@@ -2400,7 +2430,7 @@ RA.say = async function (t, my) {
   await TTS.waitVoices();
   if (my !== this.run) return true;
   const v = TTS.pick();
-  if (!v) { toast(tx("صدای {0} در دسترس نیست؛ توضیح زیر متن را ببین.", cName())); render(); return false; }
+  if (!v) { toast(Cloud.reason() ? tx("صدای ابری سوئدی در دسترس نیست؛ توضیح زیر را ببین.") : tx("صدای {0} در دسترس نیست؛ توضیح زیر متن را ببین.", cName())); render(); return false; }
   return await new Promise(res => {
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang; u.rate = this.rate;
@@ -2421,7 +2451,7 @@ RA.paint = function () {
   const rate = el("select", { "aria-label": tx("سرعت پخش") }, ...[[0.6, tx("خیلی آهسته")], [0.75, tx("آهسته")], [0.9, tx("کمی آهسته")], [1, tx("عادی")]].map(([r, t]) => el("option", { value: String(r), text: tx("سرعت: ") + t, selected: r === this.rate })));
   rate.onchange = () => { this.rate = Number(rate.value); if (this.audio) this.audio.playbackRate = this.rate; else if (playing) this.playFrom(this.i); };
   const kids = [el("div", { class: "ctl" }, main, restart, rate)];
-  if (!Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
+  if (Cloud.ready && !Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
   this.ui.replaceChildren(...kids);
 };
 window.addEventListener("hashchange", () => { if (RA.state !== "idle") RA.stop(true); });
@@ -4015,6 +4045,14 @@ const UI_EN = {
 "واژه‌ها": "Words",
 "تمرین خواندن": "Reading",
 "تمرین نوشتن": "Writing",
+"سایه‌خوانی": "Shadowing",
+"این صفحه در این نما به کانکتور Speko دسترسی ندارد، برای همین صدای ابری سوئدی پخش نمی‌شود. صفحه را در claude.ai باز کن و اگر برای Speko اجازه خواست، «Allow» را بزن؛ در Settings ← Connectors هم مطمئن شو Speko وصل است. بعد «دوباره امتحان کن» را بزن.": "This page has no access to the Speko connector in this view, so the Swedish cloud voice cannot play. Open the page on claude.ai and press «Allow» if it asks about Speko; also check in Settings → Connectors that Speko is connected. Then press «Try again».",
+"صدای ابری سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین.": "The Swedish cloud voice is not available; see the note below the card.",
+"صدای ابری سوئدی در دسترس نیست؛ توضیح زیر را ببین.": "The Swedish cloud voice is not available; see the note below.",
+"دوباره امتحان کن": "Try again",
+"صدای ابری سوئدی وصل شد.": "The Swedish cloud voice is connected.",
+"صدای ابری هنوز در دسترس نیست.": "The cloud voice is still not available.",
+"جایگزین موقت: روی این دستگاه صدای {0} هم نصب نیست. اگر بخواهی تا وصل شدن صدای ابری از صدای دستگاه استفاده کنی: {1}": "Temporary fallback: this device has no {0} voice either. To use the device voice until the cloud voice is connected: {1}",
 "گفت‌وگو": "Conversation",
 "تنظیمات": "Settings",
 "بخش‌ها": "Sections",
