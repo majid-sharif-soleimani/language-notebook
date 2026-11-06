@@ -3100,7 +3100,6 @@ function settingsBlock() {
     if (tg.value && LEVELS.indexOf(tg.value) <= LEVELS.indexOf(lv.value)) return toast(tx("سطح هدف باید بالاتر از سطح فعلی باشد."));
     const done = busyButton(btn, "…");
     try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, targetLevel: tg.value || null, weeks, startDate: sd.value || C().defaultStart, volume: Number(vr.value) || 1, updated: Date.now() }));
-      if (voice.sel.value !== (ttsPrefs().source === "device" ? "device" : "cloud")) await setTtsPref("source", voice.sel.value);
       toast(tx("ذخیره شد")); } catch { toast(tx("ذخیره نشد.")); }
     done();
   };
@@ -3116,12 +3115,14 @@ function settingsBlock() {
     voice.row,
     el("div", { class: "row", style: "margin-top:14px" }, btn));
 }
-/* Which voice plays first. Part of the course settings form: saved with its «ذخیره» button. */
+/* Which voice plays first, and the reading speed. Both are saved as soon as they are chosen. */
 function voiceSourceRow() {
   const sel = el("select", { id: "setVoiceSrc" },
     el("option", { value: "cloud", text: tx("اول صدای ابری (Speko)"), selected: ttsPrefs().source !== "device" }),
     el("option", { value: "device", text: tx("اول صدای دستگاه"), selected: ttsPrefs().source === "device" }));
   const saved = () => { const r = Number(ttsPrefs().rate); return r >= 0.5 && r <= 2 ? r : 1; };
+  /* Saved at once like the speed, so a re-render (for example after «امتحان» saves new audio) cannot undo it. */
+  sel.onchange = async () => { const v = sel.value; sel.disabled = true; await setTtsPref("source", v); sel.disabled = false; if (ttsPrefs().source === v) toast(tx("ترتیب صدا ذخیره شد")); };
   const rate = el("select", { id: "setVoiceRate" }, ...TTS_RATES.map(([r, t]) => el("option", { value: String(r), text: tx(t), selected: r === saved() })));
   /* Saved at once, so the new speed is used by the very next sound. */
   rate.onchange = async () => {
@@ -3139,7 +3140,7 @@ function voiceSourceRow() {
   };
   return { sel, rate, row: el("div", { style: "margin-top:14px" },
     el("label", { for: "setVoiceSrc", style: "max-width:320px" }, tx("ترتیب صدای تلفظ"), sel),
-    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.", cName()) }),
+    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با انتخاب، همان لحظه ذخیره می‌شود.", cName()) }),
     el("div", { class: "row", style: "align-items:flex-end;margin-top:10px" }, el("label", { for: "setVoiceRate", style: "max-width:220px" }, tx("سرعت خواندن"), rate), test, heard),
     el("p", { class: "small muted", text: tx("سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.") })) };
 }
@@ -3498,7 +3499,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.2.1", APP_DATE = "2026-11-06";
+const APP_VERSION = "1.2.2", APP_DATE = "2026-11-06";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -3973,7 +3974,7 @@ const UI_EN = {
 "اول صدای ابری (Speko)": "Cloud voice first (Speko)",
 "اول صدای دستگاه": "Device voice first",
 "ترتیب صدای تلفظ": "Pronunciation voice order",
-"«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.": "«Cloud voice first»: saved audio first, then the Swedish cloud voice (Speko), and the device voice if neither is available. «Device voice first»: if this device has a {0} voice it is played, and the cloud voice is used only when it does not. The order is the same for every speaker button and for reading texts aloud, and it is saved with the «Save» button.",
+"«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با انتخاب، همان لحظه ذخیره می‌شود.": "«Cloud voice first»: saved audio first, then the Swedish cloud voice (Speko), and the device voice if neither is available. «Device voice first»: if this device has a {0} voice it is played, and the cloud voice is used only when it does not. The order is the same for every speaker button and for reading texts aloud, and it is saved as soon as you choose it.",
 "به چپ و راست بکش": "Swipe left and right",
 "انتخاب‌شده": "Selected",
 "کامل": "Complete",
@@ -4142,6 +4143,7 @@ const UI_EN = {
 "امتحان": "Try it",
 "سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.": "Speed of every voice: speaker buttons and reading texts aloud. Saved as soon as you choose it.",
 "سرعت خواندن ذخیره شد": "Reading speed saved",
+"ترتیب صدا ذخیره شد": "Voice order saved",
 "پخش شد با صدای ابری (Speko)": "Played with the cloud voice (Speko)",
 "پخش شد با صدای دستگاه": "Played with the device voice",
 "صدایی پخش نشد": "Nothing was played",

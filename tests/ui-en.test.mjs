@@ -165,3 +165,19 @@ test("the reading speed in settings is saved at once and used by the voices", as
   assert.equal(app.d.querySelector(".toggles"), null, "no autoplay/slow checkboxes");
   app.close();
 });
+
+test("the voice order is saved at once and survives a re-render", async () => {
+  const db = createFakeDb();
+  await fillStore(db, { ui: "fa", course: "sv" });
+  const app = boot(db);
+  await until(() => app.d.querySelector("#view").textContent.includes("تکالیف روز"), "Persian plan");
+  await app.go("#setup");
+  const sel = await until(() => app.d.querySelector("#setVoiceSrc"), "voice order select");
+  sel.value = "device"; sel.dispatchEvent(new app.w.Event("change"));
+  await until(() => (db._store.get(ROOT + "/profile").tts || {}).source === "device", "source saved");
+  await until(() => !app.d.querySelector("#setVoiceSrc").disabled, "select enabled again");
+  app.w.eval("render()");
+  assert.equal(app.d.querySelector("#setVoiceSrc").value, "device");
+  await new Promise(r => setTimeout(r, 300));
+  app.close();
+});

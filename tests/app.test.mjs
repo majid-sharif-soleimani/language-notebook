@@ -242,7 +242,7 @@ test("backup covers both courses", async () => {
   app.close();
 });
 
-test("the voice order setting is saved in the profile with the settings Save button", async () => {
+test("the voice order setting is saved in the profile as soon as it is chosen", async () => {
   const db = createFakeDb(), app = boot(db);
   await setUp(app);
   app.w.location.hash = "#setup";
@@ -250,11 +250,8 @@ test("the voice order setting is saved in the profile with the settings Save but
   assert.equal(sel.value, "cloud");
   sel.value = "device";
   sel.dispatchEvent(new app.w.Event("change"));
-  await new Promise(r => setTimeout(r, 50));
-  assert.notEqual((db._store.get(ROOT + "/profile").tts || {}).source, "device", "not saved before «ذخیره»");
-  const save = [...app.doc.querySelectorAll("button.primary")].find(b => b.textContent === "ذخیره");
-  save.click();
   await until(() => (db._store.get(ROOT + "/profile").tts || {}).source === "device", "saved voice order");
+  await until(() => !app.doc.querySelector("#setVoiceSrc").disabled, "select enabled again");
 });
 
 test("settings show the app version", async () => {
