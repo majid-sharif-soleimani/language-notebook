@@ -562,7 +562,7 @@ const TTS = {
     if (!text) return;
     const my = ++this.seq;
     this.stop();
-    this.over = over || null;
+    this.over = over || null; this.lastSrc = null;
     if (RA.state !== "idle") RA.stop();
     document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
     const t = ttsText(text);
@@ -595,6 +595,7 @@ const TTS = {
   },
   sayDevice(t, btn) {
     const v = this.pick(); if (!v) return;
+    this.lastSrc = "device";
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = ttsRate() * 0.92;
@@ -603,6 +604,7 @@ const TTS = {
     try { speechSynthesis.speak(u); } catch {}
   },
   playSrc(src, btn, t) {
+    this.lastSrc = "cloud";
     return new Promise((resolve, reject) => {
       const a = new Audio(src);
       a.preservesPitch = true;
@@ -3128,11 +3130,17 @@ function voiceSourceRow() {
     if (saved() === r) toast(tx("سرعت خواندن ذخیره شد"));
   };
   const test = el("button", { type: "button", class: "ghost", text: tx("امتحان") });
-  test.onclick = () => TTS.speak(C().code === "en" ? "Hello, how are you today?" : "Hej, hur mår du i dag?", null, { rate: Number(rate.value), source: sel.value });
+  /* Says which voice really played, so a silent fallback to the device voice is visible. */
+  const heard = el("span", { class: "small muted" });
+  test.onclick = async () => {
+    heard.textContent = "";
+    await TTS.speak(C().code === "en" ? "Hello, how are you today?" : "Hej, hur mår du i dag?", null, { rate: Number(rate.value), source: sel.value });
+    heard.textContent = TTS.lastSrc === "cloud" ? tx("پخش شد با صدای ابری (Speko)") : TTS.lastSrc === "device" ? tx("پخش شد با صدای دستگاه") : tx("صدایی پخش نشد");
+  };
   return { sel, rate, row: el("div", { style: "margin-top:14px" },
     el("label", { for: "setVoiceSrc", style: "max-width:320px" }, tx("ترتیب صدای تلفظ"), sel),
     el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.", cName()) }),
-    el("div", { class: "row", style: "align-items:flex-end;margin-top:10px" }, el("label", { for: "setVoiceRate", style: "max-width:220px" }, tx("سرعت خواندن"), rate), test),
+    el("div", { class: "row", style: "align-items:flex-end;margin-top:10px" }, el("label", { for: "setVoiceRate", style: "max-width:220px" }, tx("سرعت خواندن"), rate), test, heard),
     el("p", { class: "small muted", text: tx("سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.") })) };
 }
 
@@ -3490,7 +3498,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.2.0", APP_DATE = "2026-11-06";
+const APP_VERSION = "1.2.1", APP_DATE = "2026-11-06";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4134,6 +4142,9 @@ const UI_EN = {
 "امتحان": "Try it",
 "سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.": "Speed of every voice: speaker buttons and reading texts aloud. Saved as soon as you choose it.",
 "سرعت خواندن ذخیره شد": "Reading speed saved",
+"پخش شد با صدای ابری (Speko)": "Played with the cloud voice (Speko)",
+"پخش شد با صدای دستگاه": "Played with the device voice",
+"صدایی پخش نشد": "Nothing was played",
 "شنیدن همین جمله": "Listen to this sentence",
 "متن کوتاه سطح‌بندی‌شده": "Short levelled text",
 "یک متن {0} تا {1} کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و {2} سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.": "A text of {0} to {1} words with words you are learning, and {2} comprehension questions. Every text that is made stays in the list below.",
