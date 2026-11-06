@@ -63,26 +63,11 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
 nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav.tabs .rail{display:none}
 /* Sections with more than one page show their pages as a row of chips at the top of the page. */
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;margin-bottom:-4px}
 .subnav::-webkit-scrollbar{display:none}
 .subnav a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .subnav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-/* Wide screens: every page in a side column instead of the bottom bar. */
-@media (min-width:960px){
-  body{padding-bottom:24px;padding-left:236px}
-  body.rtl{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:236px}
-  nav.tabs{inset:0 auto 0 auto;inset-inline-start:0;width:220px;border-top:0;border-inline-end:1px solid var(--line);overflow-y:auto;padding:16px 10px}
-  nav.tabs .in{display:none}
-  nav.tabs .rail{display:flex;flex-direction:column;gap:2px}
-  nav.tabs .rail b{font-size:12px;color:var(--muted);font-weight:600;padding:12px 10px 4px}
-  nav.tabs .rail a{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 10px;font-size:14px;text-align:start}
-  nav.tabs .rail a svg{width:20px;height:20px;flex:none}
-  nav.tabs .rail a[aria-current="page"]::before{top:20%;bottom:20%;inset-inline:0 auto;width:3px;height:auto;border-radius:0 3px 3px 0}
-  .subnav{display:none}
-  .toast{bottom:24px}
-}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -133,6 +118,8 @@ nav.tabs .rail{display:none}
 .lesson p{unicode-bidi:plaintext;text-align:start}
 .backbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600}
 .backbar a{color:var(--accent)}
+.minf{max-width:120px;flex:none}
+a.edmin{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
@@ -273,7 +260,7 @@ details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-
   <main id="view" class="plain" aria-live="polite"></main>
 </div>
 
-<nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in"></div><div class="rail"></div></nav>
+<nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in"></div></nav>
 
 <script>
 "use strict";
@@ -1389,6 +1376,12 @@ function analysisReview(result, source, minutesInput, onSaved) {
     box.append(list);
   }
   const save = el("button", { class: "primary", text: tx("ذخیره در پیشرفت") });
+  let minRow = null;
+  if (minutesInput && minutesInput.type === "hidden") {
+    const mi = el("input", { id: "anMin", type: "number", min: "1", max: "300", inputmode: "numeric", value: minutesInput.value, oninput: e => { minutesInput.value = e.target.value; minutesInput.dispatchEvent(new Event("input")); } });
+    minRow = el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "anMin", style: "max-width:160px" }, tx("زمان (دقیقه)"), mi), el("p", { class: "small muted", style: "flex:2", text: tx("زمان را برنامه اندازه گرفت؛ اگر درست نیست، عوضش کن.") }));
+  }
+  if (minRow) box.append(minRow);
   save.onclick = async () => {
     const done = busyButton(save, tx("در حال ذخیره…"));
     try {
@@ -1402,7 +1395,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 
 /* ---------- Navigation ----------
    Five sections in the bottom bar; a section with several pages shows them as chips at the top of the page.
-   Wide screens list every page in a side column. A section's tab opens the page last used in it. */
+   Every screen width uses the same layout. A section's tab opens the page last used in it. */
 const NAV_ICONS = { plan: "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"/></svg>", cards: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"6\" width=\"13\" height=\"15\" rx=\"2\"/><path d=\"M8 3h11a2 2 0 0 1 2 2v13\"/></svg>", drill: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"0.8\"/></svg>", talk: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></svg>", more: "<svg viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", lesson: "<svg viewBox=\"0 0 24 24\"><path d=\"M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z\"/><path d=\"M12 6v14\"/></svg>", leitner: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3z\"/><path d=\"M3 9l2-5h14l2 5\"/><path d=\"M9 13h6\"/></svg>", reading: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/><path d=\"M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/></svg>", writing: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/></svg>", pron: "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/></svg>", exercises: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3\"/></svg>", verbs: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h10M4 18h6\"/><path d=\"M17 15l3 3-3 3\"/></svg>", setup: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg>", scores: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>" };
 const NAV_GROUPS = [
   { id: "plan", label: "تکلیف", pages: [["plan", "تکلیف"]] },
@@ -1428,10 +1421,6 @@ function buildNav() {
     a.setAttribute("aria-current", g === g0 ? "page" : "false");
     return a;
   }));
-  nav.querySelector(".rail").replaceChildren(...NAV_GROUPS.flatMap(g => [
-    ...(g.pages.length > 1 ? [el("b", { text: tx(g.label) })] : []),
-    ...g.pages.map(([tab, label]) => { const a = navLink(tab, label, tab); a.setAttribute("aria-current", tab === current ? "page" : "false"); return a; })
-  ]));
 }
 function subNav() {
   const g = navGroupOf(current); if (g.pages.length < 2) return null;
@@ -1442,7 +1431,7 @@ function subNav() {
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
-const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
+const freshTransient = () => ({ stepMin: {}, editSess: null, planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
 const transient = freshTransient();
 
 function route() {
@@ -1530,9 +1519,17 @@ function renderHome() {
   out.push(rs);
   return out;
 }
+/* One logged activity. Its minutes can be corrected in place (measured time can be off, e.g. a page left open). */
 function sessionRow(s) {
-  return el("div", { class: "li" }, el("div", null, el("b", { text: tx(KIND_FA[s.kind] || s.kind) }), s.topic ? el("span", { class: "muted", text: " · " + s.topic }) : null,
-    el("div", { class: "small muted", text: [fmtDate(s.date), s.minutes ? faNum(s.minutes) + tx(" دقیقه") : "", s.errorCount ? faNum(s.errorCount) + tx(" خطا") : "", s.score != null ? tx("امتیاز ") + faNum(s.score) + tx("٪") : ""].filter(Boolean).join(" · ") })),
+  const info = el("div", { class: "small muted" }, [fmtDate(s.date), s.minutes ? faNum(s.minutes) + tx(" دقیقه") : "", s.errorCount ? faNum(s.errorCount) + tx(" خطا") : "", s.score != null ? tx("امتیاز ") + faNum(s.score) + tx("٪") : ""].filter(Boolean).join(" · "));
+  if (s.id && transient.editSess === s.id) {
+    const mi = el("input", { type: "number", min: "0", max: "600", inputmode: "numeric", value: String(s.minutes || 0), "aria-label": tx("زمان (دقیقه)"), style: "max-width:90px;min-height:34px" });
+    const ok = el("button", { class: "primary", text: tx("ذخیره"), style: "min-height:34px" });
+    ok.onclick = async () => { const m = Math.round(Number(mi.value)); if (!(m >= 0) || m > 600) return toast(tx("مدت را وارد کن.")); const done = busyButton(ok, "…");
+      try { await col("sessions").doc(s.id).update({ minutes: m }); transient.editSess = null; toast(tx("زمان ثبت شد")); render(); } catch { done(); toast(tx("ذخیره نشد.")); } };
+    info.append(el("div", { class: "row", style: "margin-top:6px;gap:6px" }, mi, el("span", { text: tx(" دقیقه") }), ok, el("button", { class: "ghost", text: tx("انصراف"), style: "min-height:34px", onclick: () => { transient.editSess = null; render(); } })));
+  } else if (s.id) info.append(" · ", el("a", { href: "#", class: "edmin", text: tx("ویرایش زمان"), onclick: e => { e.preventDefault(); transient.editSess = s.id; render(); } }));
+  return el("div", { class: "li" }, el("div", null, el("b", { text: tx(KIND_FA[s.kind] || s.kind) }), s.topic ? el("span", { class: "muted", text: " · " + s.topic }) : null, info),
     s.level ? el("span", { class: "chip", text: s.level }) : null);
 }
 function logTimeBlock() {
@@ -1566,12 +1563,22 @@ const sessionsOn = di => S.sessions.filter(x => x.date >= di.t0 && x.date < di.t
 const didOn = (di, ...kinds) => sessionsOn(di).some(x => kinds.includes(x.kind));
 const manualOn = (di, id) => !!(S.days[di.key] && S.days[di.key].done && S.days[di.key].done[id]);
 const isSetup = () => !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
-async function setStepDone(st, on, di) {
+/* A step ticked by hand logs the minutes the learner enters (kind "log", with the step id);
+   unticking it removes that log again. Setup steps log no time. */
+async function setStepDone(st, on, di, minutes) {
   const done = { ...((S.days[di.key] && S.days[di.key].done) || {}) };
   if (on) done[st.id] = Date.now(); else delete done[st.id];
   await col("days").doc(di.key).set(clean({ date: di.key, done, updated: Date.now() }));
-  if (on && st.logMinutes) await addSession({ kind: "log", minutes: st.minutes, topic: st.title, ...(di.rel === "today" ? {} : { date: di.t0 + 12 * 3600e3 }) });
+  const m = Math.round(Number(minutes) || 0);
+  if (on && m > 0 && !st.setup) await addSession({ kind: "log", minutes: m, topic: st.title, step: st.id, ...(di.rel === "today" ? {} : { date: di.t0 + 12 * 3600e3 }) });
+  if (!on) for (const x of sessionsOn(di).filter(x => x.kind === "log" && x.step === st.id)) await col("sessions").doc(x.id).delete();
 }
+/* Minutes field shown next to a "done" button; starts at the step's planned time. */
+function minutesField(step, di) {
+  const k = di.key + ":" + step.id, v = transient.stepMin[k] != null ? transient.stepMin[k] : String(step.minutes || "");
+  return el("label", { class: "minf" }, tx("زمان (دقیقه)"), el("input", { type: "number", min: "0", max: "600", step: "1", inputmode: "numeric", value: v, oninput: e => { transient.stepMin[k] = e.target.value; } }));
+}
+const stepMinutes = (step, di) => { const v = transient.stepMin[di.key + ":" + step.id]; return v != null ? v : step.minutes; };
 function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
 function linkList(items) { return el("div", { class: "links" }, ...items.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: t }))); }
 /* Links of the active course: grammar, dict, news, radio, tv. */
@@ -1876,8 +1883,9 @@ function taskItem(step, isDone, di, steps) {
   if (canMark && !step.doneFn && (!step.auto || !isDone)) {
     const mark = manualOn(di, step.id);
     const mb = el("button", { class: step.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? tx("برگرداندن به «مانده»") : step.auto ? tx("انجام‌شده بزن") : tx("انجام شد") });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); if (!mark) { const nxt = steps.find(x => x.id !== step.id && !stepDone(x, di)); transient.planIdx = nxt ? nxt.id : ""; } } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
-    body.append(el("div", { class: "row" }, mb));
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di, stepMinutes(step, di)); if (!mark) { const nxt = steps.find(x => x.id !== step.id && !stepDone(x, di)); transient.planIdx = nxt ? nxt.id : ""; } } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
+    body.append(el("div", { class: "row", style: "align-items:flex-end" }, !mark && !step.setup ? minutesField(step, di) : null, mb));
+    if (!mark && !step.setup) body.append(el("p", { class: "small muted", text: step.auto ? tx("اگر این کار را بیرون از برنامه انجام دادی، زمانش را بنویس و تیک بزن.") : tx("زمانی را که واقعاً گذاشتی بنویس.") }));
     if (step.auto && !isDone) body.append(el("p", { class: "small muted", text: di.rel === "today" ? tx("این تکلیف با انجام کار در برنامه خودکار تیک می‌خورد.") : tx("تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند.") }));
   } else if (step.doneFn && !isDone && canMark) {
     const mb = el("button", { class: "primary", text: tx("انجام شد") });
@@ -1896,12 +1904,14 @@ function renderPlan() {
   const st = di.rel === "future" ? null : dayStatus(di);
   // The first task still to do opens by itself, once per day shown.
   if (transient.planIdx == null) { const f = doneFlags.indexOf(false); transient.planIdx = f < 0 ? "" : steps[f].id; }
-  const totalMin = steps.reduce((a, x) => a + x.minutes, 0), doneMin = steps.reduce((a, x, k) => a + (doneFlags[k] ? x.minutes : 0), 0);
+  // Planned minutes of the day against the minutes actually logged on it (measured or entered).
+  const totalMin = steps.reduce((a, x) => a + x.minutes, 0), doneMin = sessionsOn(di).reduce((a, x) => a + (Number(x.minutes) || 0), 0);
   const tasks = el("section", { class: "block" },
     el("div", { class: "step-meta" }, el("h2", { text: tx("تکالیف روز") }), el("span", { class: "small muted", text: tx("{0} از {1} · {2} از {3} دقیقه", faNum(doneFlags.filter(Boolean).length), faNum(steps.length), faNum(doneMin), faNum(totalMin)) })),
     el("div", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${steps.length ? Math.round(doneFlags.filter(Boolean).length / steps.length * 100) : 0}%` })),
     el("div", { class: "plain", style: "gap:0" }, ...steps.map((x, k) => taskItem(x, doneFlags[k], di, steps))));
   const out = [dayHeader(di, tn, st), calendarBlock(di, tn), tasks];
+  const rec = dayRecord(di); if (rec) out.push(rec);
   if (st && st.complete) out.push(el("p", { class: "note info", text: di.rel === "today" ? tx("همه تکالیف امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید.") : tx("همه تکالیف این روز انجام شده بود.") }));
   return out;
 }
@@ -1933,8 +1943,8 @@ function renderScores() { return [scoresBlock()]; }
 function markDoneRow(step, di) {
   const mark = manualOn(di, step.id);
   const mb = el("button", { class: mark ? "" : "primary", text: mark ? tx("برگرداندن به «مانده»") : tx("انجام شد") });
-  mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); toast(mark ? tx("برگشت به مانده") : tx("در تکالیف روز تیک خورد")); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
-  return el("div", { class: "row" }, mb, mark ? el("span", { class: "pill resolved", text: tx("انجام شد") }) : null);
+  mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di, stepMinutes(step, di)); toast(mark ? tx("برگشت به مانده") : tx("در تکالیف روز تیک خورد")); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
+  return el("div", { class: "row", style: "align-items:flex-end" }, mark ? null : minutesField(step, di), mb, mark ? el("span", { class: "pill resolved", text: tx("انجام شد") }) : null);
 }
 function renderLesson() {
   const di = currentDay();
@@ -1950,8 +1960,8 @@ function renderLesson() {
   if (di.rel !== "future") {
     const mark = manualOn(di, "grammar");
     const mb = el("button", { class: mark ? "" : "primary", text: mark ? tx("برگرداندن به «مانده»") : tx("درس را خواندم") });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di); toast(mark ? tx("برگشت به مانده") : tx("در تکالیف روز تیک خورد")); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
-    body.append(el("div", { class: "row" }, mb, mark ? el("span", { class: "pill resolved", text: tx("انجام شد") }) : null));
+    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di, stepMinutes(step, di)); toast(mark ? tx("برگشت به مانده") : tx("در تکالیف روز تیک خورد")); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
+    body.append(el("div", { class: "row", style: "align-items:flex-end" }, mark ? null : minutesField(step, di), mb, mark ? el("span", { class: "pill resolved", text: tx("انجام شد") }) : null));
   }
   return [head, body];
 }
@@ -2607,11 +2617,11 @@ function writingView() {
   ta.value = wv.text;
   const cnt = el("span", { class: "small muted", text: faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + tx(" کلمه") });
   const send = el("button", { class: "primary", text: tx("اصلاح و تحلیل"), disabled: !S.sample }); const msg = el("div");
-  const mins = el("input", { type: "hidden", value: "20" });
+  const mins = el("input", { type: "hidden", value: wv.minutes || "20", oninput: e => { wv.minutes = e.target.value; } });
   send.onclick = async () => {
     if (wv.text.trim().split(/\s+/).length < 5) return toast(tx("حداقل چند جمله بنویس."));
     const done = busyButton(send, tx("Claude در حال اصلاح…"));
-    try { mins.value = String(Math.max(1, Math.round((Date.now() - wv.t0) / 60e3))); wv.result = await aiJson(analysisPrompt((wv.task ? "Task: " + wv.task.task_fa + "\n\n" : "") + "Learner's text:\n" + wv.text, "writing"), { cache: false }); render(); }
+    try { mins.value = wv.minutes = String(Math.max(1, Math.round((Date.now() - wv.t0) / 60e3))); wv.result = await aiJson(analysisPrompt((wv.task ? "Task: " + wv.task.task_fa + "\n\n" : "") + "Learner's text:\n" + wv.text, "writing"), { cache: false }); render(); }
     catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
   };
   box.append(el("label", { for: "wText" }, tx("متن تو"), ta), el("div", { class: "row", style: "justify-content:space-between" }, send, cnt), msg);
@@ -2797,7 +2807,7 @@ function roleplayChat(rp) {
     out.push(box);
     setTimeout(() => { const i = $("#rpInput"); if (i && !i.disabled && document.activeElement !== i && rp.focus) i.focus(); rp.focus = false; }, 0);
   } else {
-    out.push(box, analysisReview(rp.result, "roleplay", el("input", { type: "hidden", value: String(rp.minutes || 10) }), () => { transient.roleplay = null; transient.rpPick = null; }));
+    out.push(box, analysisReview(rp.result, "roleplay", el("input", { type: "hidden", value: String(rp.minutes || 10), oninput: e => { rp.minutes = e.target.value; } }), () => { transient.roleplay = null; transient.rpPick = null; }));
   }
   return out;
 }
@@ -3466,6 +3476,11 @@ function setupView() {
 
 /* English interface: Persian text → English. Generated from the t(...) keys of this file; edit both together. */
 const UI_EN = {
+"زمان (دقیقه)": "Time (minutes)",
+"زمانی را که واقعاً گذاشتی بنویس.": "Enter the time you actually spent.",
+"اگر این کار را بیرون از برنامه انجام دادی، زمانش را بنویس و تیک بزن.": "If you did this outside the app, enter the time and tick it.",
+"زمان را برنامه اندازه گرفت؛ اگر درست نیست، عوضش کن.": "The app measured this time; change it if it is wrong.",
+"ویرایش زمان": "Edit time",
 "بیشتر": "More",
 "نمره‌ها": "Scores",
 "سوئدی": "Swedish",
