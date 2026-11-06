@@ -67,6 +67,7 @@ The app decides what to do now. All of the day's tasks (**تکالیف روز**)
 
 ### Vocabulary (`#cards`)
 - Spaced-repetition review with three grades: hard, good and «I knew it» (بلد بودم). Each grade also places the word in the Leitner box: hard → box 1, good → box 3, «I knew it» → learned. «Again» lives only in the Leitner box.
+- **Random order:** in a review session and in the Leitner box, the chosen cards are shown in random order, and two words added one after the other are kept apart when possible, so related words don't come back to back. Which cards are chosen (due first, then new) does not change.
 - A card seen once today (here or in the Leitner box) is not due again the same day. Cards practised in the Leitner box today carry a «practised» badge in the card list.
 - «Another example» on the back of a card asks Claude for a new short sentence with the word, with Persian translation, and saves it on the card (`examples[]`, up to 12), so it comes back on every later review; more can be added.
 - A starter deck of 46 high-frequency A1 Swedish words, each with a Persian meaning and an example sentence. It is added once: words already in the cards are skipped, so the button never creates duplicates, it shows progress while adding, and it disappears once every starter word is in the cards.

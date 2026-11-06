@@ -957,7 +957,33 @@ ${part.map((c, k) => `${k}: ${c.example}`).join("\n")}`, { modelTier: "quick", c
   if (onDone) onDone(n);
   return n;
 }
+/* Review order is random, and two words added one after the other (neighbours by creation time) are kept apart when possible,
+   so related words are not shown back to back. Which cards are chosen is decided before this; only their order changes. */
+function mixQueue(queue) {
+  const q = queue.slice();
+  for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  if (q.length < 3) return q;
+  const rank = new Map(S.cards.slice().sort((a, b) => (a.created || 0) - (b.created || 0)).map((c, k) => [c.id, k]));
+  const near = (a, b) => { const x = rank.get(a && a.id), y = rank.get(b && b.id); return x != null && y != null && Math.abs(x - y) <= 1; };
+  const bad = k => near(q[k - 1], q[k]) || near(q[k], q[k + 1]);
+  for (let pass = 0; pass < 4; pass++) {
+    let fixed = true;
+    for (let i = 1; i < q.length; i++) {
+      if (!near(q[i - 1], q[i])) continue;
+      fixed = false;
+      for (let t = 0; t < 20; t++) {
+        const j = Math.floor(Math.random() * q.length); if (j === i) continue;
+        [q[i], q[j]] = [q[j], q[i]];
+        if (!bad(i) && !bad(j)) break;
+        [q[i], q[j]] = [q[j], q[i]];
+      }
+    }
+    if (fixed) break;
+  }
+  return q;
+}
 function startCardSession(queue, extra) {
+  queue = mixQueue(queue);
   transient.cardSession = { queue, i: 0, shown: false, done: 0, t0: Date.now(), spoken: "", extra: !!extra };
   Cloud.prefetch(queue);
   ensurePron(queue, n => { if (n && current === "cards") render(); });
@@ -2900,7 +2926,8 @@ function lbNextText() {
 }
 function startLeitner(queue, label) {
   TTS.stop();
-  transient.leitner = { queue: queue.slice(), i: 0, shown: false, done: 0, right: 0, wrong: 0, t0: Date.now(), spoken: "", label };
+  queue = mixQueue(queue);
+  transient.leitner = { queue, i: 0, shown: false, done: 0, right: 0, wrong: 0, t0: Date.now(), spoken: "", label };
   Cloud.prefetch(queue);
   ensurePron(queue, n => { if (n && current === "leitner") render(); });
   ensureExampleFa(queue, n => { if (n && current === "leitner") render(); });
