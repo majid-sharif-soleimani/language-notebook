@@ -658,7 +658,8 @@ const Cloud = {
     if (this.mem.has(k)) return this.mem.get(k);
     if (this.pending.has(k)) return this.pending.get(k);
     const p = (async () => {
-      if (store && !this.skipDb.has(k)) try {
+      // Saved audio is looked up everywhere, also where new audio is not saved (reading aloud).
+      if (!this.skipDb.has(k)) try {
         const snap = await col("audio").doc(k).get();
         if (snap.exists) { const d = snap.data(); if (d && d.b64 && d.text === t) { const src = `data:${d.mime};base64,${d.b64}`; this.mem.set(k, src); return src; } }
       } catch {}
@@ -2443,7 +2444,8 @@ function renderAllExercises() {
   return out;
 }
 /* ---------- Reading aloud: sentence by sentence, made on demand when Play is pressed.
-   Nothing is generated in advance and nothing is stored (cloud audio is kept in memory only for this visit). ---------- */
+   Same order as every speaker button: saved audio, then the cloud voice, then the device voice. Nothing is generated
+   in advance, and new cloud audio for a sentence is not saved (it is kept in memory only for this visit). ---------- */
 function splitSentences(t) { return (String(t || "").match(/[^.!?\n]+(?:[.!?]+["”»)]*)?[ \t]*\n*|\n+/g) || []).filter(x => x.length); }
 const RA = { key: null, sents: [], i: 0, state: "idle", run: 0, audio: null, rate: 0.9, oneByOne: false, ui: null, textEl: null };
 RA.load = function (key, text) { if (this.key === key) return; this.stop(); this.key = key; this.sents = splitSentences(text); this.i = 0; };
