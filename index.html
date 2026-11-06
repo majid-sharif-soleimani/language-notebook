@@ -320,7 +320,13 @@ const COURSES = {
       { id: "pharmacy", fa: "داروخانه", role: "a pharmacist at Apoteket", desc: "The learner describes a cold and asks what to buy." },
       { id: "directions", fa: "پرسیدن مسیر", role: "a helpful local at T-Centralen", desc: "The learner asks how to get somewhere by public transport." },
       { id: "phone", fa: "تماس تلفنی با اداره", role: "a clerk at a municipal office answering the phone", desc: "The learner books an appointment and spells their name." },
-      { id: "interview", fa: "مصاحبه شغلی", role: "a hiring manager interviewing for a backend developer job", desc: "Simple interview questions about experience, skills and why Sweden." }
+      { id: "interview", fa: "مصاحبه شغلی", role: "a hiring manager interviewing for a backend developer job", desc: "Simple interview questions about experience, skills and why Sweden." },
+      { id: "flat", fa: "بازدید از آپارتمان اجاره‌ای", role: "a private landlord showing a second-hand rental flat in Uppsala", desc: "The learner asks about the rent, the size, when it is free and what is included; the landlord wants a deposit today." },
+      { id: "vardcentral", fa: "وقت گرفتن از درمانگاه", role: "a nurse answering the phone at a vårdcentral", desc: "The learner describes how they feel and books a time; the first time offered does not work for them." },
+      { id: "neighbour", fa: "گفت‌وگو با همسایه", role: "a friendly neighbour met in the stairwell of an apartment building", desc: "Small talk about the weather and the weekend, then the neighbour mentions a laundry room booking mix-up." },
+      { id: "restaurant", fa: "ناهار در رستوران", role: "a waiter at a lunch restaurant", desc: "The learner orders dagens lunch, asks what is in it, and finds a mistake on the bill." },
+      { id: "return", fa: "پس دادن کالا در فروشگاه", role: "a shop assistant at a clothes shop", desc: "The learner wants to return a jacket that is too small, but has lost the receipt." },
+      { id: "bank", fa: "باز کردن حساب بانکی", role: "a clerk at a bank office", desc: "The learner wants to open an account and get BankID; the clerk asks for ID, address and job." }
     ],
     starter: [
       ["hej","سلام","Hej! Jag heter Majid."],["tack","ممنون","Tack så mycket!"],["ja","بله","Ja, det stämmer."],["nej","نه","Nej, tyvärr inte."],
@@ -384,7 +390,13 @@ const COURSES = {
       { id: "doctor", fa: "مطب پزشک", role: "a receptionist and then a doctor at a GP surgery", desc: "The learner books an appointment and describes a cold and a headache." },
       { id: "directions", fa: "پرسیدن مسیر", role: "a helpful local at a train station in Manchester", desc: "The learner asks how to get somewhere by bus or train and buys a ticket." },
       { id: "shop", fa: "خرید لباس و پس دادن کالا", role: "a shop assistant in a clothes shop", desc: "The learner asks for a size, tries something on, and returns an item with a receipt." },
-      { id: "interview", fa: "مصاحبه برای کار یا مدرسه", role: "an interviewer for a part-time job or a school place", desc: "Simple interview questions about experience, skills, interests and plans." }
+      { id: "interview", fa: "مصاحبه برای کار یا مدرسه", role: "an interviewer for a part-time job or a school place", desc: "Simple interview questions about experience, skills, interests and plans." },
+      { id: "restaurant", fa: "ناهار در رستوران", role: "a waiter at a busy restaurant", desc: "The learner orders food and a drink, asks what is in a dish, and finds a mistake on the bill." },
+      { id: "hotel", fa: "پذیرش هتل", role: "a receptionist at a hotel in Edinburgh", desc: "The learner checks in, but the booking is for the wrong date; they sort it out and ask about breakfast." },
+      { id: "airport", fa: "گم شدن چمدان در فرودگاه", role: "a staff member at the lost luggage desk at Heathrow", desc: "The learner's bag did not arrive; they describe it and give an address and phone number." },
+      { id: "club", fa: "ثبت‌نام در باشگاه ورزشی", role: "a coach at a local football or basketball club", desc: "The learner asks about training times, the price and what to bring, and says what they are good at." },
+      { id: "cinema", fa: "خرید بلیت سینما", role: "a ticket seller at a cinema", desc: "The learner chooses a film and seats for a group of friends; one showing is sold out." },
+      { id: "phone", fa: "خرید سیم‌کارت و گوشی", role: "a shop assistant in a phone shop", desc: "The learner compares two phone plans and asks about data, price and contract length." }
     ],
     starter: [
       ["hello","سلام","Hello! My name is Majid.","a greeting"],["thank you","ممنون","Thank you very much!","what you say when someone helps you"],["yes","بله","Yes, that's right.","the opposite of no"],["no","نه","No, sorry.","the opposite of yes"],
@@ -1090,7 +1102,7 @@ function writingTaskPrompt() {
 }
 function roleplayRules(sc) {
   return `Role-play in ${C().english} with ${aNL()}-speaking adult learner at CEFR ${level()}.
-Your role: ${sc.role}. Situation: ${sc.desc}
+Your role: ${sc.role}. Situation: ${sc.desc}${(sc.goals || []).length ? `\nThe learner's goals (in ${NL()}): ${sc.goals.join("; ")}` : ""}
 Rules: speak only simple ${C().english} suited to the level; 1 to 3 short sentences per turn; end each turn with a question or prompt that keeps the conversation going; never correct the learner's mistakes during the conversation (only if the meaning is unclear, ask a short clarifying question in ${C().english}); if the learner writes in ${NL()} or asks for help, give a very short hint in ${NL()} in brackets and continue in ${C().english}. Do not add translations or explanations otherwise. Start the conversation now with your first line.`;
 }
 async function ai(prompt, opts = {}) { if (!S.sample) throw { code: "not_granted" }; return S.sample(prompt, opts); }
@@ -1385,7 +1397,7 @@ function analysisReview(result, source, minutesInput, onSaved) {
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
-const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", talkTab: "import", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, analysis: null, cardGen: null });
+const freshTransient = () => ({ planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
 const transient = freshTransient();
 
 function route() {
@@ -1423,9 +1435,11 @@ function render() {
   schedulePrefetchLookups();
 }
 let renderPending = false;
+/* The conversation page may redraw unless a chat, a pending creation or an analysis waiting to be saved is on screen. */
+const talkQuiet = () => !transient.roleplay && !(transient.rpGen && transient.rpGen.busy) && !(transient.rpPick && transient.rpPick.result) && !(transient.analysis && transient.analysis.result);
 function rerenderIfQuiet() {
   if (!document || !document.body) return; // page already torn down
-  const quietView = current === "plan" || current === "lesson" || current === "drill" || current === "exercises" || current === "pron" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading);
+  const quietView = current === "plan" || current === "lesson" || current === "drill" || current === "exercises" || current === "pron" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading) || (current === "talk" && talkQuiet());
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? tx("هفته {0} از {1}", faNum(w.week), faNum(courseWeeks())) : tx("شروع دوره به‌زودی"); return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -1652,7 +1666,7 @@ function buildSteps(di, withSetup) {
     steps.push(cardsStep,
       { id: "test-read", title: tx("آزمون خواندن"), minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده."), actions: () => [el("button", { class: "primary", text: tx("شروع خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
       { id: "test-write", title: tx("آزمون نوشتن"), minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: tx("بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن."), actions: () => [el("button", { class: "primary", text: tx("شروع نوشتن"), onclick: () => goTo("#writing") })] },
-      { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.talkTab = "roleplay"; }) }), el("button", { text: tx("گزارش ChatGPT"), onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) })] },
+      { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.rpPick = null; }) }), el("button", { text: tx("مکالمه آزاد"), onclick: () => goTo("#talk", () => openFreeTalk("gpt")) })] },
       { id: "test-listen", title: tx("آزمون شنیدار"), minutes: 15, auto: false, logMinutes: true, why: tx(C().tips.testListen), actions: () => linkButtons([LK("news"), LK("radio")]) },
       { id: "test-score", title: tx("ثبت نمره‌های هفته"), minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: tx("به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن نمره‌های هفته"), onclick: () => goTo("#scores") })] }
     );
@@ -1677,7 +1691,7 @@ function buildSteps(di, withSetup) {
           : { id: "writing", title: tx("نوشتن"), minutes: 30, auto: true, detect: () => didOn(di, "writing"), why: tx("یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن تمرین نوشتن"), onclick: () => goTo("#writing") })] },
     { id: "talk", title: first ? tx("اولین مکالمه در ChatGPT") : tx("مکالمه"), minutes: 50, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"),
       why: w.plan ? tx("موضوع پیشنهادی: {0}. در پایان گزارش را وارد کن تا خطاهایت ثبت شود.", w.plan.s) : tx("مکالمه آزاد."),
-      actions: () => [el("button", { class: "primary", text: tx("باز کردن گفت‌وگو"), onclick: () => goTo("#talk", () => { transient.talkTab = "import"; }) }), di.rel === "future" ? null : copyStartButton(di), copyPromptButton()].filter(Boolean) },
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن گفت‌وگو"), onclick: () => goTo("#talk", () => openFreeTalk("gpt")) }), di.rel === "future" ? null : copyStartButton(di), copyPromptButton()].filter(Boolean) },
     { id: "pron", title: tx("تلفظ و سایه‌خوانی"), minutes: 20, auto: false, logMinutes: true,
       why: w.plan ? tx("تمرکز این هفته: {0}.", w.plan.p) : tx("سایه‌خوانی."),
       actions: () => [el("button", { class: "primary", text: tx("باز کردن سایه‌خوانی"), onclick: () => goTo("#pron") })] },
@@ -2560,9 +2574,9 @@ function writingView() {
 
 /* Talk */
 function renderTalk() {
-  const out = [seg([["import", tx("گزارش ChatGPT")], ["roleplay", tx("نقش‌آفرینی")]], transient.talkTab, k => { transient.talkTab = k; render(); })];
+  const out = [];
   const miss = aiMissingNote(); if (miss) out.push(miss);
-  if (transient.talkTab === "import") out.push(...importView()); else out.push(...roleplayView());
+  out.push(...roleplayView());
   return out;
 }
 function importView() {
@@ -2586,22 +2600,135 @@ function importView() {
   };
   out.push(el("section", { class: "block" }, el("h2", { text: tx("وارد کردن گزارش مکالمه") }), el("label", { for: "repText" }, tx("گزارش"), ta),
     el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "repMin", style: "max-width:140px" }, tx("مدت مکالمه (دقیقه)"), mins), btn), msg));
-  if (a.result) out.push(analysisReview(a.result, "chatgpt", mins, () => { transient.analysis = null; }));
+  if (a.result) out.push(analysisReview(a.result, "chatgpt", mins, () => { transient.analysis = null; transient.rpPick = null; }));
   return out;
 }
+/* Role-play: the course's own scenarios plus the ones Claude made (kept on the course document as roleplays).
+   A chosen scenario is played here in writing with Claude, or by voice in ChatGPT: the learner copies a starting
+   message, plays, says «گزارش», and pastes the report back for analysis. Both are saved as kind "roleplay". */
+const RP_MAX = 30;
+const savedRoleplays = () => ((S.course && S.course.roleplays) || []).filter(x => x && x.id && x.title && x.role && x.desc);
+const rpTitle = sc => sc.custom ? sc.title : tx(sc.fa);
+async function saveRoleplays(list) { await courseRef().update({ roleplays: clean(list.slice(0, RP_MAX)) }); }
+async function deleteRoleplay(sc) {
+  if (!(await askConfirm({ title: tx("حذف نقش‌آفرینی"), text: tx("نقش‌آفرینی «{0}» حذف شود؟", sc.title), ok: tx("حذف"), danger: true }))) return;
+  try { await saveRoleplays(savedRoleplays().filter(x => x.id !== sc.id)); } catch { toast(tx("حذف نشد.")); }
+}
+function rpScenarioPrompt(req) {
+  const w = weekInfo(), taken = [...C().scenarios.map(x => x.role), ...savedRoleplays().map(x => x.role)];
+  return `Invent one role-play scenario for practising spoken ${C().english} with ${aNL()}-speaking adult learner at CEFR ${level()} (setting: ${C().context}).
+${req ? `The learner asks for this place or topic (written in ${NL()} or ${C().english}): "${req.slice(0, 300)}". Build the scenario around it.` : `Be creative: choose a realistic, useful situation${w.plan ? ` that fits this week's topic (${w.plan.s}) or grammar (${w.plan.g})` : ""}. Make it different from these roles: ${taken.join("; ")}.`}
+Add a small twist (a problem, a misunderstanding or a choice to make), and keep it doable at the learner's level.
+Reply with only JSON: {"title": short title in ${NL()} (2 to 6 words), "role": who you will play, in English, "desc": the situation in English (1 or 2 sentences: where, what the learner wants, and the twist), "goals": [2 or 3 short goals for the learner, in ${NL()}], "phrases": [4 to 6 useful short ${C().english} phrases at the learner's level]}`;
+}
+/* Starting message for a voice role-play in ChatGPT: self-contained, with the report format, so it works in any chat. */
+function rpGptPrompt(sc) {
+  const words = S.cards.filter(c => (c.reps || 0) > 0).map(c => c.front.replace(/\s*\([^)]*\)/g, "")).slice(0, 150);
+  const errs = activeErrors().slice(0, 3).map(e => catLabel(e.cat));
+  return [
+    tx("می‌خواهم یک نقش‌آفرینی صوتی به {0} با تو انجام بدهم. سطح من {1} است.", cName(), level()),
+    tx("موقعیت: {0}", rpTitle(sc)),
+    tx("نقش تو: {0}", sc.role),
+    tx("شرح موقعیت: {0}", sc.desc),
+    (sc.goals || []).length ? tx("هدف‌های من در این گفت‌وگو: {0}", sc.goals.join(tx("؛ "))) : "",
+    words.length ? tx("واژه‌هایی که تا امروز یاد گرفته‌ام: {0}. تا می‌توانی از همین واژه‌ها و واژه‌های خیلی ساده و پرکاربرد استفاده کن.", words.join(", ")) : tx("هنوز واژه زیادی بلد نیستم؛ فقط از ساده‌ترین واژه‌ها استفاده کن."),
+    errs.length ? tx("خطاهای تکراری من: {0}. موقعیت را طوری پیش ببر که مجبور شوم همین ساختارها را به کار ببرم.", errs.join(tx("، "))) : "",
+    tx("قانون‌ها:"),
+    tx("۱. در تمام گفت‌وگو در نقش خودت بمان و فقط {0} ساده حرف بزن؛ در هر نوبت ۱ تا ۳ جمله کوتاه، و هر نوبت را با یک سؤال یا درخواست تمام کن.", cName()),
+    tx("۲. وسط گفت‌وگو مرا اصلاح نکن، مگر اینکه منظورم اصلاً قابل فهم نباشد؛ آن وقت با یک سؤال کوتاه به {0} بپرس.", cName()),
+    tx("۳. اگر به زبان دیگری حرف زدم، یعنی نمی‌دانستم چطور بگویم: منظورم را در یک جمله ساده {0} بگو، بخواه تکرارش کنم و بعد ادامه بده.", cName()),
+    tx("۴. گفت‌وگو را حدود ۱۰ دقیقه ادامه بده و وسط آن یک گره کوچک پیش بیاور، مثلاً یک مشکل یا سؤال غیرمنتظره."),
+    tx("وقتی گفتم «گزارش»، نقش‌آفرینی را تمام کن و فقط این گزارش را به فارسی بده:"),
+    tx("موقعیت و مدت تقریبی؛ فهرست تمام جمله‌هایی که من گفتم، دقیقاً همان‌طور که شنیدی و بدون اصلاح؛ جدول خطاها (جمله من، شکل درست، نوع خطا، توضیح کوتاه)؛ واژه‌هایی که بلد نبودم یا اشتباه به کار بردم؛ سه نقطه قوت و سه مورد برای تمرین؛ تخمین سطح CEFR با یک جمله دلیل."),
+    tx("حالا در نقش خودت، با اولین جمله به {0} شروع کن.", cName())
+  ].filter(Boolean).join("\n");
+}
+/* Free conversation: the first kind of role-play, about the week's topic with no set situation. By voice in ChatGPT it
+   uses the day's starting message and the standing instruction, and its report is saved as kind "chatgpt". */
+function freeScenario() {
+  const w = weekInfo();
+  return { id: "free", free: true, fa: "مکالمه آزاد", role: "a friendly conversation partner having a relaxed chat with the learner",
+    desc: w.plan ? `A free conversation about this week's topic (${w.plan.s}), with questions that make the learner use this week's grammar (${w.plan.g}).` : "A free conversation about everyday life." };
+}
+function newPick(sc, mode) { return { sc, mode: mode || null, text: "", minutes: "15", result: null }; }
+function openFreeTalk(mode) { transient.roleplay = null; transient.rpPick = newPick(freeScenario(), mode); }
 function roleplayView() {
-  const out = [];
-  const rp = transient.roleplay;
-  if (!rp) {
-    const box = el("section", { class: "block" }, el("h2", { text: tx("یک موقعیت را انتخاب کن") }), el("p", { class: "small muted", text: tx("Claude نقش مقابل را بازی می‌کند و وسط گفت‌وگو اصلاح نمی‌کند. در پایان، خطاها تحلیل و ثبت می‌شوند.") }));
-    const list = el("div", { class: "opts" });
-    C().scenarios.forEach(sc => list.append(el("button", { disabled: !S.sample, onclick: () => startRoleplay(sc) }, el("b", { text: tx(sc.fa) }))));
-    const custom = el("input", { id: "rpCustom", placeholder: tx("یا موقعیت دلخواه: مثلاً اجاره آپارتمان") });
-    const cb = el("button", { text: tx("شروع"), disabled: !S.sample, onclick: () => { if (!custom.value.trim()) return toast(tx("موقعیت را بنویس.")); startRoleplay({ id: "custom", fa: custom.value.trim(), role: "the other person in this situation", desc: "Situation described by the learner in " + NL() + ": " + custom.value.trim() }); } });
-    box.append(list, el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "rpCustom" }, tx("موقعیت دلخواه"), custom), cb));
-    return [box];
+  if (transient.roleplay) return roleplayChat(transient.roleplay);
+  if (transient.rpPick) return rpPickView(transient.rpPick);
+  return rpListView();
+}
+function pickRoleplay(sc) { transient.rpPick = newPick(sc); render(); window.scrollTo(0, 0); }
+function rpListView() {
+  const box = el("section", { class: "block" }, el("h2", { text: tx("نوع گفت‌وگو را انتخاب کن") }), el("p", { class: "small muted", text: tx("هر نقش‌آفرینی را می‌توانی همین‌جا نوشتاری با Claude انجام دهی، یا صوتی در ChatGPT و بعد گزارشش را اینجا تحلیل کنی. طرف مقابل وسط گفت‌وگو اصلاح نمی‌کند؛ در پایان، خطاها تحلیل و ثبت می‌شوند.") }));
+  const list = el("div", { class: "opts" });
+  list.append(el("button", { onclick: () => pickRoleplay(freeScenario()) }, el("b", { text: tx("مکالمه آزاد") }), el("div", { class: "small muted", text: tx("درباره موضوع این هفته، بدون موقعیت مشخص") })));
+  C().scenarios.forEach(sc => list.append(el("button", { onclick: () => pickRoleplay(sc) }, el("b", { text: tx(sc.fa) }))));
+  box.append(list);
+  const mine = savedRoleplays();
+  if (mine.length) {
+    const ml = el("div", { class: "opts" });
+    mine.forEach(sc => ml.append(el("div", { class: "row", style: "flex-wrap:nowrap;gap:6px" },
+      el("button", { style: "flex:1", onclick: () => pickRoleplay(sc) }, el("b", { text: sc.title })),
+      el("button", { class: "ghost", text: "×", title: tx("حذف"), "aria-label": tx("حذف"), onclick: () => deleteRoleplay(sc) }))));
+    box.append(el("h3", { text: tx("ساخته‌شده با Claude ({0})", faNum(mine.length)) }), ml);
   }
-  const box = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rp.sc.id === "custom" ? rp.sc.fa : tx(rp.sc.fa) }), el("button", { class: "ghost", text: tx("رها کردن"), onclick: () => { rp.ctl && rp.ctl.abort(); transient.roleplay = null; render(); } })));
+  const g = transient.rpGen || (transient.rpGen = { text: "", busy: false });
+  const inp = el("input", { id: "rpReq", placeholder: tx("مثلاً بازدید از آپارتمان، کتابخانه، تعمیرکار ماشین"), oninput: e => { g.text = e.target.value; } }); inp.value = g.text;
+  const btn = el("button", { class: "primary", text: g.busy ? tx("Claude در حال ساختن…") : tx("ساختن نقش‌آفرینی"), disabled: !S.sample || g.busy });
+  btn.onclick = async () => {
+    g.busy = true; render();
+    try {
+      const r = await aiJson(rpScenarioPrompt(g.text.trim()));
+      if (!r || !str(r.title) || !str(r.role) || !str(r.desc)) throw { code: "bad_reply" };
+      const list = x => (Array.isArray(x) ? x : []).map(str).filter(Boolean);
+      const sc = { id: "rp" + Date.now().toString(36), custom: true, title: str(r.title).slice(0, 80), role: str(r.role).slice(0, 300), desc: str(r.desc).slice(0, 600), goals: list(r.goals).slice(0, 4), phrases: list(r.phrases).slice(0, 8), request: g.text.trim(), created: Date.now() };
+      try { await saveRoleplays([sc, ...savedRoleplays()]); } catch { toast(tx("ذخیره نشد، ولی می‌توانی همین حالا انجامش دهی.")); }
+      g.text = ""; g.busy = false; transient.rpPick = newPick(sc);
+    } catch (e) { g.busy = false; toast(e && e.code === "bad_reply" ? tx("جواب Claude کامل نبود؛ دوباره امتحان کن.") : aiErrorText(e)); }
+    if (current === "talk") render();
+  };
+  const gen = el("section", { class: "block" }, el("h2", { text: tx("نقش‌آفرینی تازه") }),
+    el("p", { class: "small muted", text: tx("مکان یا موضوعی بنویس تا Claude موقعیتی درباره آن بسازد، یا خالی بگذار تا خودش یک موقعیت تازه و مناسب این هفته پیشنهاد کند. نقش‌آفرینی ساخته‌شده در فهرست می‌ماند.") }),
+    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "rpReq" }, tx("مکان یا موضوع (اختیاری)"), inp), btn));
+  return [box, gen];
+}
+function rpPickView(p) {
+  const sc = p.sc;
+  const head = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rpTitle(sc) }), el("button", { class: "ghost", text: tx("بازگشت به فهرست"), onclick: () => { transient.rpPick = null; render(); } })));
+  head.append(sc.free ? el("p", { class: "small muted", text: tx("گفت‌وگوی آزاد درباره موضوع این هفته. طرف مقابل سؤال می‌پرسد و وسط گفت‌وگو اصلاح نمی‌کند.") }) : el("p", { class: "small muted", lang: "en", dir: "ltr", text: sc.desc }));
+  if ((sc.goals || []).length) head.append(el("p", { class: "small" }, el("b", { text: tx("هدف‌های تو: ") }), sc.goals.join(tx("؛ "))));
+  if ((sc.phrases || []).length) head.append(el("div", { class: "small" }, el("b", { text: tx("عبارت‌های به‌دردبخور:") }), ...sc.phrases.map(x => svText(x, { class: "sv" }, "div"))));
+  head.append(el("div", { class: "row" },
+    el("button", { class: p.mode === "gpt" ? "" : "primary", text: tx("نوشتاری با Claude"), disabled: !S.sample, onclick: () => startRoleplay(sc) }),
+    el("button", { class: p.mode === "gpt" ? "primary" : "", text: tx("صوتی در ChatGPT"), onclick: () => { p.mode = "gpt"; render(); } })));
+  const out = [head];
+  if (p.mode === "gpt") out.push(...(sc.free ? importView() : rpGptView(p)));
+  return out;
+}
+function rpGptView(p) {
+  const text = rpGptPrompt(p.sc), pre = el("pre", { class: "prompt", text });
+  const copy = el("button", { class: "primary", text: tx("کپی پیام شروع نقش‌آفرینی"), onclick: async () => { try { await navigator.clipboard.writeText(text); toast(tx("کپی شد")); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(tx("متن انتخاب شد؛ کپی کن.")); } } });
+  const start = el("section", { class: "block" }, el("h2", { text: tx("۱. شروع در ChatGPT") }),
+    el("p", { class: "small", text: tx("این پیام را در یک گفت‌وگوی تازه ChatGPT بفرست، بعد حالت صوتی را روشن کن و نقش‌آفرینی را انجام بده. در پایان بگو «گزارش» و متن گزارش را اینجا بچسبان.") }),
+    el("div", { class: "row" }, copy), el("details", { "data-k": "rpPrompt" }, el("summary", { class: "small", text: tx("دیدن متن پیام") }), pre));
+  const ta = el("textarea", { id: "rpRep", placeholder: tx("گزارش پایان نقش‌آفرینی را اینجا بچسبان…"), oninput: e => { p.text = e.target.value; } }); ta.value = p.text || "";
+  const mins = el("input", { id: "rpMin", type: "number", min: "1", max: "300", value: p.minutes || "15", inputmode: "numeric", oninput: e => { p.minutes = e.target.value; } });
+  const btn = el("button", { class: "primary", text: tx("تحلیل گزارش"), disabled: !S.sample }); const msg = el("div");
+  btn.onclick = async () => {
+    if ((p.text || "").trim().length < 40) return toast(tx("متن گزارش کوتاه است."));
+    const done = busyButton(btn, tx("Claude در حال تحلیل…"));
+    try { p.result = await aiJson(analysisPrompt(`Role-play: ${rpTitle(p.sc)}. Partner's role: ${p.sc.role}. Situation: ${p.sc.desc}\n\n${p.text}`, "roleplay")); render(); }
+    catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
+  };
+  const rep = el("section", { class: "block" }, el("h2", { text: tx("۲. تحلیل گزارش") }), el("label", { for: "rpRep" }, tx("گزارش"), ta),
+    el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "rpMin", style: "max-width:140px" }, tx("مدت مکالمه (دقیقه)"), mins), btn), msg);
+  const out = [start, rep];
+  if (p.result) out.push(analysisReview(p.result, "roleplay", mins, () => { transient.rpPick = null; }));
+  return out;
+}
+function roleplayChat(rp) {
+  const out = [];
+  const box = el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { text: rpTitle(rp.sc) }), el("button", { class: "ghost", text: tx("رها کردن"), onclick: () => { rp.ctl && rp.ctl.abort(); transient.roleplay = null; render(); } })));
   const chat = el("div", { class: "chat" });
   rp.turns.slice(1).forEach(t => chat.append(t.role === "assistant" ? svText(t.content, { class: "bubble ai" }, "div") : el("div", { class: "bubble me", lang: TL(), text: t.content })));
   if (rp.pending != null) chat.append(el("div", { class: "bubble ai", lang: TL(), text: rp.pending || "…" }));
@@ -2622,7 +2749,7 @@ function roleplayView() {
     out.push(box);
     setTimeout(() => { const i = $("#rpInput"); if (i && !i.disabled && document.activeElement !== i && rp.focus) i.focus(); rp.focus = false; }, 0);
   } else {
-    out.push(box, analysisReview(rp.result, "roleplay", el("input", { type: "hidden", value: String(rp.minutes || 10) }), () => { transient.roleplay = null; }));
+    out.push(box, analysisReview(rp.result, "roleplay", el("input", { type: "hidden", value: String(rp.minutes || 10) }), () => { transient.roleplay = null; transient.rpPick = null; }));
   }
   return out;
 }
@@ -3421,6 +3548,57 @@ const UI_EN = {
 "گرامر": "Grammar",
 "واژگان": "Vocabulary",
 "گزارش ChatGPT": "ChatGPT report",
+"درباره موضوع این هفته، بدون موقعیت مشخص": "About this week's topic, with no set situation",
+"گفت‌وگوی آزاد درباره موضوع این هفته. طرف مقابل سؤال می‌پرسد و وسط گفت‌وگو اصلاح نمی‌کند.": "A free conversation about this week's topic. Your partner asks questions and doesn't correct you during the conversation.",
+"نوع گفت‌وگو را انتخاب کن": "Choose a kind of conversation",
+"مکالمه آزاد": "Free conversation",
+"بازدید از آپارتمان اجاره‌ای": "Viewing a rental flat",
+"وقت گرفتن از درمانگاه": "Booking a time at the health centre",
+"گفت‌وگو با همسایه": "Talking with a neighbour",
+"ناهار در رستوران": "Lunch at a restaurant",
+"پس دادن کالا در فروشگاه": "Returning something to a shop",
+"باز کردن حساب بانکی": "Opening a bank account",
+"پذیرش هتل": "Hotel check-in",
+"گم شدن چمدان در فرودگاه": "Lost luggage at the airport",
+"ثبت‌نام در باشگاه ورزشی": "Joining a sports club",
+"خرید بلیت سینما": "Buying cinema tickets",
+"خرید سیم‌کارت و گوشی": "Buying a phone and a SIM card",
+"حذف نقش‌آفرینی": "Delete role-play",
+"نقش‌آفرینی «{0}» حذف شود؟": "Delete the role-play «{0}»?",
+"می‌خواهم یک نقش‌آفرینی صوتی به {0} با تو انجام بدهم. سطح من {1} است.": "I want to do a spoken role-play in {0} with you. My level is {1}.",
+"موقعیت: {0}": "Situation: {0}",
+"نقش تو: {0}": "Your role: {0}",
+"شرح موقعیت: {0}": "Details: {0}",
+"هدف‌های من در این گفت‌وگو: {0}": "My goals in this conversation: {0}",
+"واژه‌هایی که تا امروز یاد گرفته‌ام: {0}. تا می‌توانی از همین واژه‌ها و واژه‌های خیلی ساده و پرکاربرد استفاده کن.": "Words I have learned so far: {0}. As far as you can, use only these words and very simple, common words.",
+"خطاهای تکراری من: {0}. موقعیت را طوری پیش ببر که مجبور شوم همین ساختارها را به کار ببرم.": "My recurring errors: {0}. Steer the situation so that I have to use these structures.",
+"قانون‌ها:": "Rules:",
+"۱. در تمام گفت‌وگو در نقش خودت بمان و فقط {0} ساده حرف بزن؛ در هر نوبت ۱ تا ۳ جمله کوتاه، و هر نوبت را با یک سؤال یا درخواست تمام کن.": "1. Stay in your role for the whole conversation and speak only simple {0}: 1 to 3 short sentences per turn, and end each turn with a question or a request.",
+"۲. وسط گفت‌وگو مرا اصلاح نکن، مگر اینکه منظورم اصلاً قابل فهم نباشد؛ آن وقت با یک سؤال کوتاه به {0} بپرس.": "2. Don't correct me during the conversation, unless my meaning can't be understood at all; then ask a short question in {0}.",
+"۳. اگر به زبان دیگری حرف زدم، یعنی نمی‌دانستم چطور بگویم: منظورم را در یک جمله ساده {0} بگو، بخواه تکرارش کنم و بعد ادامه بده.": "3. If I speak another language, it means I didn't know how to say it: say what I meant in one simple {0} sentence, ask me to repeat it, and then go on.",
+"۴. گفت‌وگو را حدود ۱۰ دقیقه ادامه بده و وسط آن یک گره کوچک پیش بیاور، مثلاً یک مشکل یا سؤال غیرمنتظره.": "4. Keep the conversation going for about 10 minutes, and bring in a small twist in the middle, such as a problem or an unexpected question.",
+"وقتی گفتم «گزارش»، نقش‌آفرینی را تمام کن و فقط این گزارش را به فارسی بده:": "When I say «report», end the role-play and give only this report, in English:",
+"موقعیت و مدت تقریبی؛ فهرست تمام جمله‌هایی که من گفتم، دقیقاً همان‌طور که شنیدی و بدون اصلاح؛ جدول خطاها (جمله من، شکل درست، نوع خطا، توضیح کوتاه)؛ واژه‌هایی که بلد نبودم یا اشتباه به کار بردم؛ سه نقطه قوت و سه مورد برای تمرین؛ تخمین سطح CEFR با یک جمله دلیل.": "The situation and approximate length; a list of all the sentences I said, exactly as you heard them, without corrections; an error table (my sentence, the correct form, the error type, a short explanation); words I didn't know or used wrongly; three strengths and three things to practise; an estimate of the CEFR level with a one-sentence reason.",
+"حالا در نقش خودت، با اولین جمله به {0} شروع کن.": "Now start, in your role, with your first line in {0}.",
+"هر نقش‌آفرینی را می‌توانی همین‌جا نوشتاری با Claude انجام دهی، یا صوتی در ChatGPT و بعد گزارشش را اینجا تحلیل کنی. طرف مقابل وسط گفت‌وگو اصلاح نمی‌کند؛ در پایان، خطاها تحلیل و ثبت می‌شوند.": "You can play each role-play here in writing with Claude, or by voice in ChatGPT and then analyse its report here. The other person doesn't correct you during the conversation; at the end, your errors are analysed and recorded.",
+"ساخته‌شده با Claude ({0})": "Made with Claude ({0})",
+"مثلاً بازدید از آپارتمان، کتابخانه، تعمیرکار ماشین": "For example a flat viewing, the library, a car mechanic",
+"Claude در حال ساختن…": "Claude is creating…",
+"ساختن نقش‌آفرینی": "Create role-play",
+"ذخیره نشد، ولی می‌توانی همین حالا انجامش دهی.": "Not saved, but you can play it right now.",
+"جواب Claude کامل نبود؛ دوباره امتحان کن.": "Claude's reply was incomplete; try again.",
+"نقش‌آفرینی تازه": "New role-play",
+"مکان یا موضوعی بنویس تا Claude موقعیتی درباره آن بسازد، یا خالی بگذار تا خودش یک موقعیت تازه و مناسب این هفته پیشنهاد کند. نقش‌آفرینی ساخته‌شده در فهرست می‌ماند.": "Write a place or topic and Claude builds a situation around it, or leave it empty and Claude suggests a fresh one that fits this week. A role-play you create stays in the list.",
+"مکان یا موضوع (اختیاری)": "Place or topic (optional)",
+"هدف‌های تو: ": "Your goals: ",
+"عبارت‌های به‌دردبخور:": "Useful phrases:",
+"نوشتاری با Claude": "In writing with Claude",
+"صوتی در ChatGPT": "By voice in ChatGPT",
+"کپی پیام شروع نقش‌آفرینی": "Copy the role-play starting message",
+"۱. شروع در ChatGPT": "1. Start in ChatGPT",
+"این پیام را در یک گفت‌وگوی تازه ChatGPT بفرست، بعد حالت صوتی را روشن کن و نقش‌آفرینی را انجام بده. در پایان بگو «گزارش» و متن گزارش را اینجا بچسبان.": "Send this message in a new ChatGPT chat, then turn on voice mode and play the role-play. At the end, say «report» and paste the report here.",
+"گزارش پایان نقش‌آفرینی را اینجا بچسبان…": "Paste the end-of-role-play report here…",
+"۲. تحلیل گزارش": "2. Analyse the report",
 "نقش‌آفرینی": "Role-play",
 "تمرین هدفمند": "Targeted practice",
 "مرور واژه": "Word review",
@@ -3845,12 +4023,6 @@ const UI_EN = {
 "وارد کردن گزارش مکالمه": "Import a conversation report",
 "گزارش": "Report",
 "مدت مکالمه (دقیقه)": "Conversation length (minutes)",
-"یک موقعیت را انتخاب کن": "Choose a situation",
-"Claude نقش مقابل را بازی می‌کند و وسط گفت‌وگو اصلاح نمی‌کند. در پایان، خطاها تحلیل و ثبت می‌شوند.": "Claude plays the other person and doesn't correct you during the conversation. At the end, your errors are analysed and recorded.",
-"یا موقعیت دلخواه: مثلاً اجاره آپارتمان": "Or your own situation: for example renting a flat",
-"شروع": "Start",
-"موقعیت را بنویس.": "Describe the situation.",
-"موقعیت دلخواه": "Your own situation",
 "رها کردن": "Leave",
 "ارسال": "Send",
 "پایان و تحلیل": "End and analyse",

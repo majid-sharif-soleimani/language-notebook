@@ -12,7 +12,7 @@ Version 1 is a single-page app that runs as a **claude.ai artifact** and is used
 
 - **نسخه اول:** یک صفحه روی claude.ai با دیتابیس داخلی و دسترسی مستقیم به Claude، برای یادگیری سوئدی از A1 تا A2.
 - **زبان‌ها:** دوره سوئدی و دوره انگلیسی، هر کدام با داده‌های جدا، و رابط فارسی یا انگلیسی.
-- **مکالمه:** مکالمه صوتی در ChatGPT انجام می‌شود و گزارش پایان جلسه در این برنامه وارد و خودکار تحلیل می‌شود. نقش‌آفرینی متنی هم داخل خود برنامه با Claude انجام می‌شود.
+- **مکالمه:** صفحه گفت‌وگو فهرستی از نقش‌آفرینی‌هاست که اولینش «مکالمه آزاد» است. هر کدام را می‌شود نوشتاری با Claude داخل برنامه انجام داد، یا صوتی در ChatGPT با پیام شروعی که برنامه می‌سازد و بعد گزارش پایان جلسه را اینجا تحلیل کرد. Claude می‌تواند نقش‌آفرینی تازه هم بسازد، با مکان یا موضوعی که کاربر می‌گوید یا با خلاقیت خودش.
 - **نسخه دوم:** اپلیکیشن مستقل با ASP.NET Core و PostgreSQL، پروفایل جدا برای هر زبان‌آموز (از جمله انگلیسی برای پسرم) و نمای ناظر برای والد.
 
 ---
@@ -90,8 +90,13 @@ The old `#practice` link opens the last practice page used (reading or writing).
 - **Writing:** a writing task for the week's grammar (or a free topic), then correction, a fully corrected version, and error analysis that is saved like any other session.
 
 ### Conversation (`#talk`)
-- **ChatGPT report import:** the standing instruction for ChatGPT, with a copy button, and a box to paste the end-of-session report. Claude extracts the learner's errors and new words; the learner unticks anything wrong before saving.
-- **Role-play:** six ready scenarios (café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview for a backend developer role) or a custom one. Claude plays the other person in simple Swedish, never corrects mid-conversation, and the whole transcript is analysed at the end.
+No tabs: the page is one list of conversation kinds. Picking one shows two ways to play it, **in writing with Claude** or **by voice in ChatGPT**.
+- **Free conversation** (first in the list): about the week's topic with no set situation. In ChatGPT it uses today's session start message and the standing instruction (both with copy buttons), and a box to paste the end-of-session report; it is saved as kind `chatgpt`. With Claude it is a text chat saved as kind `roleplay`.
+- **Ready role-plays:** twelve per course (Swedish: café, new colleague at fika, pharmacy, directions, phone call to a municipal office, job interview, rental flat viewing, booking at a vårdcentral, neighbour, lunch restaurant, returning an item, bank account; English: café, new classmate, doctor, directions, clothes shop, interview, restaurant, hotel, lost luggage, sports club, cinema, phone shop).
+- **Role-plays Claude creates:** the learner types a place or topic, or leaves it empty and Claude invents a situation that fits the week and differs from the existing ones. Each gets a title, the partner's role, the situation with a small twist, two or three goals and useful phrases. They are kept on the course document (`roleplays`, at most 30) and can be deleted.
+- **In ChatGPT:** the app builds a self-contained starting message (level, scenario, goals, words learned so far, recurring errors, rules, and the report format to give on «گزارش»). The learner plays by voice, pastes the report back, and Claude analyses it like any other report (kind `roleplay`).
+- **With Claude:** Claude plays the other person in simple language, never corrects mid-conversation, and the whole transcript is analysed at the end.
+In every case the learner unticks anything wrong in the analysis before saving.
 
 ### Settings (`#setup`)
 - Courses: the Swedish and English courses, each with its own data. A course not started yet can be started here (level, target, length, start date); switching courses changes `profile.activeCourse` and deletes nothing.
@@ -187,7 +192,7 @@ The whole app is one file, `index.html`, with no build step and no external libr
 | `downloads` | Saving the JSON export as a file. |
 | `mcp` | The Speko connector's `audio.synthesize`, for the cloud Swedish voice (Azure `sv-SE-SofieNeural`). English uses the device's own English voice. |
 
-Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Shadowing, Weekly scores, Vocabulary, Leitner box, Settings) when data changes, while views with work in progress (writing, role-play) keep their state until the learner acts. Day practice and all exercises re-render too, but wait while an answer field has focus, and typed answers are kept in memory. Open sections and focused inputs are preserved across re-renders.
+Rendering is plain DOM code. Each tab is a render function; live database subscriptions re-render the quiet views (Today, Grammar lesson, Shadowing, Weekly scores, Vocabulary, Leitner box, Settings) when data changes, and Conversation while no chat, creation or unsaved analysis is on screen; views with work in progress (writing, a role-play chat, an analysis to save) keep their state until the learner acts. Day practice and all exercises re-render too, but wait while an answer field has focus, and typed answers are kept in memory. Open sections and focused inputs are preserved across re-renders.
 
 Course content (the 8-week plan, error categories, role-play scenarios, starter deck, links, tips, verb forms, the ChatGPT instruction) is defined in the `COURSES` and `GPT_PROMPTS` objects at the top of the script. Adding a language means adding an entry there.
 
@@ -209,6 +214,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 | `course-<lang>` | document | `lang`, `level`, `targetLevel`, `weeks`, `startDate`, `volume` (workload rate, optional, default 1), `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source`, `ipa`, `pronFa`, `exampleFa`, `examples[]` (`sv`, `fa`, `created`); Leitner: `lbox` (1..n, n+1 = learned), `ldue`, `llearned`, `lstart`, `llast` |
+| `course-<lang>` → `roleplays[]` | field | role-plays Claude created: `id`, `custom: true`, `title` (interface language), `role`, `desc` (English), `goals[]`, `phrases[]`, `request`, `created`. Optional; older documents have none. |
 | `course-<lang>/sessions/<id>` | collection | `kind` (`chatgpt`, `roleplay`, `writing`, `practice`, `reading`, `cards`, `leitner`, `log`), `date`, `minutes`, `topic`, `summary`, `level`, `errorCount`, `words`, `score`, `strengths[]`, `focus[]` |
 | `course-<lang>/readings/<id>` | collection | `date`, `day` (course day key `YYYY-MM-DD`; texts saved before this field use the day of `date`), `title`, `text`, `text_fa`, `glossary[]` (`sv`, `fa`), `questions[]` (`q`, `options[]`, `correct`, `explain_fa`), `level`, `week`, `reads`, `lastScore`, `lastRead` |
 | `course-<lang>/scores/w<n>` | collection | `week`, `listening`, `reading`, `writing`, `speaking`, `grammar`, `vocab`, `updated` |
@@ -235,6 +241,7 @@ All prompts are in the script, in functions named `*Prompt`. Each one tells Clau
 | `cardGenPrompt` | quick | 20 words with Persian meanings and examples |
 | `writingTaskPrompt` | default | task, target length, useful phrases |
 | `roleplayRules` | quick | standing instructions for the role-play partner |
+| `rpScenarioPrompt` | default | a new role-play scenario from the learner's place or topic, or Claude's own idea |
 
 The analysis prompt only looks at the learner's own sentences and is told not to invent errors. Every analysis is shown for review before it is saved.
 

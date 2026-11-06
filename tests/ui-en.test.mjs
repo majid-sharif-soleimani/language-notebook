@@ -86,7 +86,10 @@ for (const course of ["sv", "en"]) {
     await app.click("← Previous day"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
     app.d.querySelector(".opts button").click(); await sleep(120); app.persian("reading answered");
     await app.go("#verbs"); app.d.querySelector("#view .li.open").click(); await sleep(120); app.persian("verb table");
-    await app.go("#talk"); await app.click("Role-play"); app.persian("role-play list");
+    await app.go("#talk"); app.persian("conversation list");
+    await app.click("Free conversation"); await app.click("By voice in ChatGPT"); app.persian("free conversation in ChatGPT");
+    await app.click("Back to the list"); app.d.querySelectorAll(".opts button")[1].click(); await sleep(120);
+    await app.click("By voice in ChatGPT"); app.persian("role-play in ChatGPT"); await app.click("Back to the list");
     await app.go("#cards"); const card = app.d.querySelector("[data-card]"); card.click(); await sleep(120); app.persian("card from list");
     // A word popup on a pointable word.
     await app.go("#reading"); const rb = app.d.querySelector(".rlist button"); if (rb) { rb.click(); await sleep(120); }
