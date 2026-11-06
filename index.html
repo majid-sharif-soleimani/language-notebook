@@ -1472,7 +1472,7 @@ function subNav() {
   }));
 }
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
 const freshTransient = () => ({ stepMin: {}, editSess: null, planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
 const transient = freshTransient();
@@ -3100,13 +3100,16 @@ function settingsBlock() {
   const wk = el("input", { id: "setWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(courseWeeks()) });
   const sd = el("input", { id: "setStart", type: "date", value: c.startDate || C().defaultStart });
   const vr = el("select", { id: "setVolume" }, ...VOL_RATES.map(r => el("option", { value: String(r), text: tx("{0} برابر", r.toLocaleString(LOC())), selected: r === volRate() })));
+  const voice = voiceSourceRow();
   const btn = el("button", { class: "primary", text: tx("ذخیره") });
   btn.onclick = async () => {
     const weeks = Math.round(Number(wk.value));
     if (!(weeks >= 1 && weeks <= 52)) return toast(tx("طول دوره باید بین ۱ تا ۵۲ هفته باشد."));
     if (tg.value && LEVELS.indexOf(tg.value) <= LEVELS.indexOf(lv.value)) return toast(tx("سطح هدف باید بالاتر از سطح فعلی باشد."));
     const done = busyButton(btn, "…");
-    try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, targetLevel: tg.value || null, weeks, startDate: sd.value || C().defaultStart, volume: Number(vr.value) || 1, updated: Date.now() })); toast(tx("ذخیره شد")); } catch { toast(tx("ذخیره نشد.")); }
+    try { await courseRef().set(clean({ ...(S.course || {}), lang: C().code, level: lv.value, targetLevel: tg.value || null, weeks, startDate: sd.value || C().defaultStart, volume: Number(vr.value) || 1, updated: Date.now() }));
+      if (voice.sel.value !== (ttsPrefs().source === "device" ? "device" : "cloud")) await setTtsPref("source", voice.sel.value);
+      toast(tx("ذخیره شد")); } catch { toast(tx("ذخیره نشد.")); }
     done();
   };
   return el("section", { class: "block" }, el("h2", { text: tx("تنظیمات دوره") }),
@@ -3118,17 +3121,17 @@ function settingsBlock() {
     el("p", { class: "small muted", text: tx("سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد.") }),
     el("label", { for: "setVolume", style: "max-width:220px" }, tx("حجم تکلیف‌ها"), vr),
     el("p", { class: "small muted", text: tx("ضریب مقدار هر تکلیف: طول درس، تعداد تمرین‌های روز، طول متن خواندن و نوشتن، تعداد واژه‌های تازه، جمله‌های سایه‌خوانی و کارت‌های هر نوبت مرور. ۱ برابر حجم استاندارد است و ۲ برابر یعنی دو برابر آن. روی تکلیف‌هایی که از این به بعد ساخته می‌شوند اثر دارد.") }),
-    el("div", { class: "row" }, btn),
-    voiceSourceRow());
+    voice.row,
+    el("div", { class: "row", style: "margin-top:14px" }, btn));
 }
-/* Which voice plays first. Saved straight away, like the other voice settings on the cards. */
+/* Which voice plays first. Part of the course settings form: saved with its «ذخیره» button. */
 function voiceSourceRow() {
-  const sel = el("select", { id: "setVoiceSrc", onchange: e => setTtsPref("source", e.target.value) },
+  const sel = el("select", { id: "setVoiceSrc" },
     el("option", { value: "cloud", text: tx("اول صدای ابری (Speko)"), selected: ttsPrefs().source !== "device" }),
     el("option", { value: "device", text: tx("اول صدای دستگاه"), selected: ttsPrefs().source === "device" }));
-  return el("div", { style: "margin-top:14px" },
+  return { sel, row: el("div", { style: "margin-top:14px" },
     el("label", { for: "setVoiceSrc", style: "max-width:320px" }, tx("ترتیب صدای تلفظ"), sel),
-    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و همین الان ذخیره می‌شود.", cName()) }));
+    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.", cName()) })) };
 }
 
 /* ---------- Courses: each language keeps its own course-<code> document and collections; the profile's
@@ -3483,6 +3486,14 @@ function backupBlock() {
   if (transient.backupText) { const ta = el("textarea", { id: "backupText", readonly: true, dir: "ltr" }); ta.value = transient.backupText; out.append(el("p", { class: "small muted", text: tx("ذخیره فایل در این نما ممکن نشد. این متن را کپی کن و در یک فایل .json نگه دار.") }), ta); }
   return out;
 }
+/* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
+   or small adjustment). APP_DATE is the day of that release. */
+const APP_VERSION = "1.1.0", APP_DATE = "2026-11-06";
+function aboutBlock() {
+  return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
+    el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
+    el("p", { class: "small muted" }, tx("تاریخ انتشار این نسخه: "), el("span", { dir: "ltr", text: APP_DATE })));
+}
 function dangerBlock() {
   return el("section", { class: "block dangerzone" }, el("h2", { text: tx("شروع دوباره") }),
     el("p", { class: "small muted", text: tx("دیتابیس این برنامه را کامل خالی می‌کند و صفحه راه‌اندازی را نشان می‌دهد.") }),
@@ -3804,6 +3815,9 @@ const UI_EN = {
 "در حال ذخیره…": "Saving…",
 "ذخیره شد · {0} کارت جدید": "Saved · {0} new cards",
 "ذخیره شد": "Saved",
+"درباره برنامه": "About the app",
+"نسخه ": "Version ",
+"تاریخ انتشار این نسخه: ": "Released: ",
 "ذخیره نشد؛ دوباره امتحان کن.": "Not saved; try again.",
 "هفته {0} از {1}": "Week {0} of {1}",
 "شروع دوره به‌زودی": "The course starts soon",
@@ -3949,7 +3963,7 @@ const UI_EN = {
 "اول صدای ابری (Speko)": "Cloud voice first (Speko)",
 "اول صدای دستگاه": "Device voice first",
 "ترتیب صدای تلفظ": "Pronunciation voice order",
-"«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و همین الان ذخیره می‌شود.": "«Cloud voice first»: saved audio first, then the Swedish cloud voice (Speko), and the device voice if neither is available. «Device voice first»: if this device has a {0} voice it is played, and the cloud voice is used only when it does not. The order is the same for every speaker button and for reading texts aloud, and it is saved right away.",
+"«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.": "«Cloud voice first»: saved audio first, then the Swedish cloud voice (Speko), and the device voice if neither is available. «Device voice first»: if this device has a {0} voice it is played, and the cloud voice is used only when it does not. The order is the same for every speaker button and for reading texts aloud, and it is saved with the «Save» button.",
 "به چپ و راست بکش": "Swipe left and right",
 "انتخاب‌شده": "Selected",
 "کامل": "Complete",

@@ -242,7 +242,7 @@ test("backup covers both courses", async () => {
   app.close();
 });
 
-test("the voice order setting is saved in the profile", async () => {
+test("the voice order setting is saved in the profile with the settings Save button", async () => {
   const db = createFakeDb(), app = boot(db);
   await setUp(app);
   app.w.location.hash = "#setup";
@@ -250,5 +250,17 @@ test("the voice order setting is saved in the profile", async () => {
   assert.equal(sel.value, "cloud");
   sel.value = "device";
   sel.dispatchEvent(new app.w.Event("change"));
+  await new Promise(r => setTimeout(r, 50));
+  assert.notEqual((db._store.get(ROOT + "/profile").tts || {}).source, "device", "not saved before «ذخیره»");
+  const save = [...app.doc.querySelectorAll("button.primary")].find(b => b.textContent === "ذخیره");
+  save.click();
   await until(() => (db._store.get(ROOT + "/profile").tts || {}).source === "device", "saved voice order");
+});
+
+test("settings show the app version", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  app.w.location.hash = "#setup";
+  await until(() => /\d+\.\d+\.\d+/.test([...app.doc.querySelectorAll("section.block h2")].find(h => h.textContent === "درباره برنامه")?.parentNode.textContent || ""), "version in about block");
+  app.close();
 });

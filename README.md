@@ -108,7 +108,9 @@ In every case the learner unticks anything wrong in the analysis before saving.
 - Courses: the Swedish and English courses, each with its own data. A course not started yet can be started here (level, target, length, start date); switching courses changes `profile.activeCourse` and deletes nothing.
 - Interface language: Persian (right-to-left) or English (left-to-right). It is also the learner's own language: meanings, translations and Claude's explanations are written in it. Cards and lessons made earlier stay as they were.
 - Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length, start date and **workload** (حجم تکلیف‌ها), a rate from 0.5× to 3× (default 1×) that scales how much each task contains: lesson length, day practice count, reading and writing length, new words, shadowing sentences and cards per review. Counts and lengths given in this README are the 1× amounts; each is kept within a sensible range at other rates. It applies to tasks made after the change; saved lessons and texts stay as they are.
+- Pronunciation voice order (ترتیب صدای تلفظ) is part of the course settings form and is saved with its «ذخیره» button (in `profile.tts.source`).
 - Backup: save to file, restore from file, start over (see Backup format).
+- About the app (درباره برنامه): the app version (`APP_VERSION`, major.minor.patch) and the date it was released.
 - The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
 
 ## Daily workflow
