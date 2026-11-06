@@ -48,7 +48,7 @@ This app is that record. The AI is used for what it is good at (analysis, genera
 ## Features
 
 ### Navigation
-The bottom bar has five sections: **تکلیف** (`#plan`), **واژه‌ها** (`#cards`, `#leitner`), **تمرین** (`#drill`, `#reading`, `#writing`, `#pron`, `#exercises`), **گفت‌وگو** (`#talk`) and **بیشتر** (`#lesson`, `#verbs`, `#scores`, `#setup`). A section with several pages shows them as a row of chips at the top of the page (scrolled so the open page is in view), and its tab opens the page last used in it. The same layout (bottom bar plus chips) is used at every screen width; there is no side column on wide screens. Every page keeps its own address, so links from the day's tasks are unchanged.
+The bottom bar has three sections: **تکلیف** (`#plan`), **تمرین** (`#drill`, `#cards`, `#leitner`, `#reading`, `#writing`, `#pron`, `#talk`, `#exercises`; words and conversation are chips inside practice) and **بیشتر** (`#lesson`, `#verbs`, `#scores`, `#setup`). A section with several pages shows them as a row of chips at the top of the page (scrolled so the open page is in view), and its tab opens the page last used in it. The same layout (bottom bar plus chips) is used at every screen width; there is no side column on wide screens. Every page keeps its own address, so links from the day's tasks are unchanged.
 
 ### Today's assignment (`#plan`, the start page)
 The app decides what to do now. All of the day's tasks (**تکالیف روز**) are shown as one list; each task opens in place, and the first task still to do opens by itself. Every course day sits in a single horizontal strip (one row, scrolled sideways, with a label at the start of each week); the selected day is kept in view.

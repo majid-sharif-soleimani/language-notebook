@@ -62,7 +62,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 /* Sections with more than one page show their pages as a row of chips at the top of the page. */
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;margin-bottom:-4px}
 .subnav::-webkit-scrollbar{display:none}
@@ -1394,14 +1394,12 @@ function analysisReview(result, source, minutesInput, onSaved) {
 }
 
 /* ---------- Navigation ----------
-   Five sections in the bottom bar; a section with several pages shows them as chips at the top of the page.
+   Three sections in the bottom bar; a section with several pages shows them as chips at the top of the page.
    Every screen width uses the same layout. A section's tab opens the page last used in it. */
 const NAV_ICONS = { plan: "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"/></svg>", cards: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"6\" width=\"13\" height=\"15\" rx=\"2\"/><path d=\"M8 3h11a2 2 0 0 1 2 2v13\"/></svg>", drill: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"0.8\"/></svg>", talk: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></svg>", more: "<svg viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", lesson: "<svg viewBox=\"0 0 24 24\"><path d=\"M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z\"/><path d=\"M12 6v14\"/></svg>", leitner: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3z\"/><path d=\"M3 9l2-5h14l2 5\"/><path d=\"M9 13h6\"/></svg>", reading: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/><path d=\"M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/></svg>", writing: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/></svg>", pron: "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/></svg>", exercises: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3\"/></svg>", verbs: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h10M4 18h6\"/><path d=\"M17 15l3 3-3 3\"/></svg>", setup: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg>", scores: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>" };
 const NAV_GROUPS = [
   { id: "plan", label: "تکلیف", pages: [["plan", "تکلیف"]] },
-  { id: "words", label: "واژه‌ها", icon: "cards", pages: [["cards", "مرور کارت‌ها"], ["leitner", "جعبه لایتنر"]] },
-  { id: "practice", label: "تمرین", icon: "drill", pages: [["drill", "تمرین روز"], ["reading", "خواندن"], ["writing", "نوشتن"], ["pron", "سایه‌خوانی"], ["exercises", "همه تمرین‌ها"]] },
-  { id: "talk", label: "گفت‌وگو", pages: [["talk", "گفت‌وگو"]] },
+  { id: "practice", label: "تمرین", icon: "drill", pages: [["drill", "تمرین روز"], ["cards", "واژه‌ها"], ["leitner", "جعبه لایتنر"], ["reading", "خواندن"], ["writing", "نوشتن"], ["pron", "سایه‌خوانی"], ["talk", "گفت‌وگو"], ["exercises", "همه تمرین‌ها"]] },
   { id: "more", label: "بیشتر", pages: [["lesson", "درس گرامر"], ["verbs", "صرف فعل"], ["scores", "نمره‌ها"], ["setup", "تنظیمات"]] }
 ];
 const navGroupOf = tab => NAV_GROUPS.find(g => g.pages.some(p => p[0] === tab)) || NAV_GROUPS[0];
