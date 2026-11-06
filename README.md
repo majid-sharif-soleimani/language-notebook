@@ -109,6 +109,7 @@ In every case the learner unticks anything wrong in the analysis before saving.
 - Interface language: Persian (right-to-left) or English (left-to-right). It is also the learner's own language: meanings, translations and Claude's explanations are written in it. Cards and lessons made earlier stay as they were.
 - Course settings: current level (which sets the difficulty of everything Claude generates), target level, course length, start date and **workload** (حجم تکلیف‌ها), a rate from 0.5× to 3× (default 1×) that scales how much each task contains: lesson length, day practice count, reading and writing length, new words, shadowing sentences and cards per review. Counts and lengths given in this README are the 1× amounts; each is kept within a sensible range at other rates. It applies to tasks made after the change; saved lessons and texts stay as they are.
 - Pronunciation voice order (ترتیب صدای تلفظ) is part of the course settings form and is saved with its «ذخیره» button (in `profile.tts.source`).
+- Reading speed (سرعت خواندن) is also in the course settings, saved as soon as it is chosen (in `profile.tts.rate`, 0.6 to 1.3, default 1). It multiplies the speed of every voice: speaker buttons and reading texts aloud; the reader's own speed menu starts from it. The old card checkboxes «پخش خودکار» and «آهسته» were removed in 1.2.0; the `auto` and `slow` fields may remain in old profiles but are ignored. An «امتحان» button plays a sample sentence with the unsaved choice.
 - Backup: save to file, restore from file, start over (see Backup format).
 - About the app (درباره برنامه): the app version (`APP_VERSION`, major.minor.patch) and the date it was released.
 - The progress page (error list, score grid, session history) is removed for now; the data is still stored and exported. Old `#progress` and `#home` links open Settings and the plan.
@@ -218,7 +219,7 @@ All paths are relative to the viewer's private collection `data/users/<id>`.
 
 | Path | Type | Fields |
 |---|---|---|
-| `profile` | document | `activeCourse`, `nativeLang`, `uiLang`, `tts` (`auto`, `slow`, `voice`, `source`: `cloud` or `device`), `created` |
+| `profile` | document | `activeCourse`, `nativeLang`, `uiLang`, `tts` (`voice`, `source`: `cloud` or `device`, `rate`: reading speed, default 1), `created` |
 | `course-<lang>` | document | `lang`, `level`, `targetLevel`, `weeks`, `startDate`, `volume` (workload rate, optional, default 1), `created`, `updated`, `leitner` (`boxes[]` with `n`, `u` = `m`/`h`/`d`; `newPerDay`) |
 | `course-<lang>/errors/<category>` | collection | `cat`, `count`, `firstSeen`, `lastSeen`, `sinceSeen`, `examples[≤8]` (`mine`, `correct`, `note`, `date`, `src`), `recent[≤10]` (booleans), `pTotal`, `pCorrect` |
 | `course-<lang>/cards/<id>` | collection | `front`, `back`, `example`, `due`, `interval`, `ease`, `reps`, `lapses`, `created`, `last`, `source`, `ipa`, `pronFa`, `exampleFa`, `examples[]` (`sv`, `fa`, `created`); Leitner: `lbox` (1..n, n+1 = learned), `ldue`, `llearned`, `lstart`, `llast` |
@@ -281,7 +282,7 @@ The first AI action asks for permission to let the page use Claude. AI calls cou
   "exportedAt": "2026-11-05T09:00:00.000Z",
   "counts": { "profile": 1, "course-sv": 1, "course-sv/cards": 312 },
   "docs": {
-    "profile": { "activeCourse": "sv", "nativeLang": "fa", "tts": { "auto": false, "slow": true } },
+    "profile": { "activeCourse": "sv", "nativeLang": "fa", "tts": { "source": "cloud", "rate": 1 } },
     "course-sv": { "lang": "sv", "level": "A1", "targetLevel": "A2", "weeks": 8, "startDate": "2026-11-03", "leitner": { "boxes": [ { "n": 1, "u": "d" } ], "newPerDay": 20 } },
     "course-sv/cards/<id>": { "front": "snäll", "back": "مهربان", "lbox": 3, "examples": [ { "sv": "...", "fa": "..." } ] },
     "course-sv/days/2026-11-04": { "date": "2026-11-04", "done": { "grammar": 1793833850000 } },

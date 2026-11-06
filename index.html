@@ -160,9 +160,6 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .say.in svg{width:16px;height:16px}
 .say.playing{background:var(--accent-soft);border-color:var(--accent)}
 .sayrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;direction:ltr}
-.toggles{display:flex;gap:14px;flex-wrap:wrap}
-.toggles label{flex-direction:row;align-items:center;gap:6px;flex:none;cursor:pointer;font-size:13px}
-.toggles input{width:18px;min-height:18px;height:18px}
 .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grade button{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:6px}
 .grade button small{font-weight:400;font-size:11.5px;color:var(--muted)}
@@ -188,7 +185,6 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .player .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .player .ctl button{min-height:38px;padding:6px 12px}
 .player select{width:auto;min-height:38px;padding:4px 8px;background:var(--surface)}
-.player .toggles label{font-size:13px}
 .rlist button.li{width:100%;text-align:start;font-weight:400;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:0}
 .rlist button.li:first-child{border-top:0}
 .rlist button.li:hover{background:var(--sunk)}
@@ -561,16 +557,18 @@ const TTS = {
     return new Promise(res => { const t0 = Date.now(); const tick = () => { const l = this.voices(); if (this.voicesKnown || Date.now() - t0 > ms) { this.voicesKnown = true; res(l); } else setTimeout(tick, 100); }; tick(); });
   },
   seq: 0, audio: null,
-  async speak(text, btn) {
+  over: null, /* unsaved settings for the «امتحان» button: { rate, source } */
+  async speak(text, btn, over) {
     if (!text) return;
     const my = ++this.seq;
     this.stop();
+    this.over = over || null;
     if (RA.state !== "idle") RA.stop();
     document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
     const t = ttsText(text);
     if (!t) return;
     // With «device voice first» in the settings, a Swedish device voice is used before any saved or cloud audio.
-    if (ttsPrefs().source === "device" && this.ok) {
+    if (((this.over && this.over.source) || ttsPrefs().source) === "device" && this.ok) {
       await this.waitVoices();
       if (my !== this.seq) return;
       if (this.pick()) return this.sayDevice(t, btn);
@@ -599,7 +597,7 @@ const TTS = {
     const v = this.pick(); if (!v) return;
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
-    u.rate = ttsPrefs().slow ? 0.7 : 0.92;
+    u.rate = ttsRate() * 0.92;
     if (btn) { btn.classList.add("playing"); const off = () => btn.classList.remove("playing"); u.onend = off; u.onerror = off; }
     this.current = u;
     try { speechSynthesis.speak(u); } catch {}
@@ -608,7 +606,7 @@ const TTS = {
     return new Promise((resolve, reject) => {
       const a = new Audio(src);
       a.preservesPitch = true;
-      a.playbackRate = ttsPrefs().slow ? 0.75 : 1;
+      a.defaultPlaybackRate = a.playbackRate = ttsRate();
       const off = () => { if (btn) btn.classList.remove("playing"); };
       let started = false;
       a.onended = off;
@@ -772,7 +770,10 @@ function voiceHelp() {
   }
   return el("div", { class: "note" }, el("p", { text: tx("روی این دستگاه صدای {0} پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای زبان دیگر عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)", name) }), el("p", { text: tip }));
 }
-const ttsPrefs = () => ({ auto: false, slow: false, source: "cloud", ...((S.profile && S.profile.tts) || {}) });
+const ttsPrefs = () => ({ source: "cloud", rate: 1, ...((S.profile && S.profile.tts) || {}) });
+/* Reading speed from the settings (profile.tts.rate): a multiplier for every voice, cloud and device. */
+const TTS_RATES = [[0.6, "خیلی آهسته"], [0.75, "آهسته"], [0.9, "کمی آهسته"], [1, "عادی"], [1.15, "کمی تند"], [1.3, "تند"]];
+const ttsRate = () => { const r = Number((TTS.over && TTS.over.rate) || ttsPrefs().rate); return r >= 0.5 && r <= 2 ? r : 1; };
 /* True when the settings put the device voice first and this device has a voice for the course language. */
 const deviceFirst = () => ttsPrefs().source === "device" && TTS.ok && TTS.hasVoice();
 async function setTtsPref(k, v) {
@@ -2018,10 +2019,10 @@ function renderCards() {
     if (!card && sess.browse) { closeBrowse(); return []; }
     if (sess.browse) { ensurePron([card], n => { if (n && current === "cards") render(); }); ensureExampleFa([card], n => { if (n && current === "cards") render(); }); }
     if (!card) { Cloud.stopPrefetch(); transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + tx(" کارت") }).catch(() => {}); toast(tx("مرور تمام شد")); return renderCards(); }
-    const { stage, toggles, voiceNote } = cardFace(sess, card);
+    const { stage, voiceNote } = cardFace(sess, card);
     out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? tx("کارت") : tx("مرور") }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: tx("{0} از {1}", faNum(sess.i + 1), faNum(sess.queue.length)) })), stage,
       sess.browse ? el("p", { class: "small muted", text: tx("مرور بعدی: ") + ((card.due || 0) <= Date.now() ? tx("امروز") : fmtDate(card.due)) + (card.llast ? tx(" · آخرین تمرین در لایتنر: ") + ((card.llast >= startOfToday()) ? tx("امروز") : fmtDate(card.llast)) + (lbBox(card) > lbCount() ? tx(" (آموخته)") : " (" + lbName(Math.min(lbBox(card), lbCount())) + ")") : "") + tx(" · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد.") }) : null,
-      toggles, voiceNote));
+      voiceNote));
     if (sess.browse) {
       const step = k => { TTS.stop(); sess.i += k; sess.shown = false; render(); };
       out.push(el("div", { class: "navrow" },
@@ -2123,7 +2124,6 @@ Reply with only JSON: {"sv": the ${C().english} sentence, "fa": natural ${NL()} 
 }
 /* Shared card face (word, pronunciation, meaning, example, voice controls) for the review page and the Leitner box. */
 function cardFace(sess, card) {
-    const prefs = ttsPrefs();
     const stage = el("div", { class: "card-stage", tabindex: "0", role: "button", "aria-label": tx("نمایش معنی") },
       el("div", { class: "sayrow" }, el("div", { class: "front", lang: TL(), text: card.front }), sayBtn(card.front)));
     if (card.ipa) stage.append(el("div", { class: "ipa", lang: TL() + "-fonipa", text: "/" + card.ipa.replace(/^\/|\/$/g, "") + "/" }));
@@ -2138,9 +2138,6 @@ function cardFace(sess, card) {
     else if (!sess.browse) stage.append(el("div", { class: "small muted", text: tx("برای دیدن معنی بزن") }));
     const reveal = () => { if (!sess.shown) { sess.shown = true; render(); } };
     stage.onclick = reveal; stage.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); } };
-    const toggles = el("div", { class: "toggles" },
-      el("label", null, el("input", { type: "checkbox", checked: prefs.auto, onchange: e => { setTtsPref("auto", e.target.checked); if (e.target.checked) TTS.speak(sess.shown && card.example ? card.example : card.front); } }), tx("پخش خودکار")),
-      el("label", null, el("input", { type: "checkbox", checked: prefs.slow, onchange: e => setTtsPref("slow", e.target.checked) }), tx("آهسته")));
     const svVoices = TTS.voices();
     let voiceNote = null;
     if (Cloud.usable() && !deviceFirst()) voiceNote = null;
@@ -2152,14 +2149,7 @@ function cardFace(sess, card) {
       const selV = el("select", { id: "ttsVoice", dir: "ltr", onchange: e => { setTtsPref("voice", e.target.value); TTS.speak(card.front); } }, ...svVoices.map(v => el("option", { value: v.name, text: v.name.replace(/^Microsoft\s+/, "").replace(new RegExp("\\s*-\\s*" + C().english + ".*$", "i"), ""), selected: cur && v.name === cur.name })));
       voiceNote = el("label", { for: "ttsVoice", style: "max-width:320px" }, tx("صدای ") + cName(), selV);
     }
-    // Auto-play once per card side: the word when it appears, the example sentence when the card is turned.
-    const key = sess.i + ":" + (sess.shown ? 1 : 0) + ":" + card.id;
-    if (prefs.auto && sess.spoken !== key && (Cloud.usable() || !TTS.voicesKnown || svVoices.length)) {
-      sess.spoken = key;
-      const text = sess.shown ? card.example : card.front;
-      if (text) setTimeout(() => TTS.speak(text, stage.querySelectorAll(".say")[sess.shown ? 1 : 0]), 120);
-    }
-    return { stage, toggles, voiceNote };
+    return { stage, voiceNote };
 }
 /* Open a card from the list in the review view, without grading, so learned words stay reachable. */
 function openBrowse(items, k) {
@@ -2485,8 +2475,8 @@ function renderAllExercises() {
    Same order as every speaker button: saved audio, then the cloud voice, then the device voice. Nothing is generated
    in advance, and new cloud audio for a sentence is not saved (it is kept in memory only for this visit). ---------- */
 function splitSentences(t) { return (String(t || "").match(/[^.!?\n]+(?:[.!?]+["”»)]*)?[ \t]*\n*|\n+/g) || []).filter(x => x.length); }
-const RA = { key: null, sents: [], i: 0, state: "idle", run: 0, audio: null, rate: 0.9, oneByOne: false, ui: null, textEl: null };
-RA.load = function (key, text) { if (this.key === key) return; this.stop(); this.key = key; this.sents = splitSentences(text); this.i = 0; };
+const RA = { key: null, sents: [], i: 0, state: "idle", run: 0, audio: null, rate: null, oneByOne: false, ui: null, textEl: null };
+RA.load = function (key, text) { if (this.key === key) return; this.stop(); this.key = key; this.sents = splitSentences(text); this.i = 0; TTS.over = null; this.rate = ttsRate(); };
 RA.stop = function (keepPos) {
   this.run++; this.state = "idle"; if (!keepPos) this.i = 0;
   if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
@@ -2507,7 +2497,7 @@ RA.resume = function () {
 };
 RA.playFrom = async function (i, only) {
   if (!this.sents.length) return;
-  TTS.stop(); document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
+  TTS.stop(); TTS.over = null; document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
   if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
   const my = ++this.run;
   this.i = Math.max(0, Math.min(i, this.sents.length - 1)); this.state = "playing"; this.paint();
@@ -2539,7 +2529,7 @@ RA.say = async function (t, my) {
       const src = await Cloud.get(t, { store: false });
       if (my !== this.run) return true;
       return await new Promise(res => {
-        const a = new Audio(src); a.preservesPitch = true; a.playbackRate = this.rate;
+        const a = new Audio(src); a.preservesPitch = true; a.defaultPlaybackRate = a.playbackRate = this.rate || ttsRate();
         this.audio = a;
         a.onended = () => { if (this.audio === a) this.audio = null; res(true); };
         a.onerror = () => { if (this.audio === a) this.audio = null; res(false); };
@@ -2558,7 +2548,7 @@ RA.sayDevice = function (t) {
   const v = TTS.pick();
   return new Promise(res => {
     const u = new SpeechSynthesisUtterance(t);
-    u.voice = v; u.lang = v.lang; u.rate = this.rate;
+    u.voice = v; u.lang = v.lang; u.rate = this.rate || ttsRate();
     u.onend = () => res(true);
     u.onerror = e => res(e && (e.error === "interrupted" || e.error === "canceled"));
     try { speechSynthesis.speak(u); } catch { res(false); }
@@ -2573,7 +2563,7 @@ RA.paint = function () {
   const main = el("button", { class: "primary", text: playing ? tx("⏸ مکث") : paused ? tx("▶ ادامه") : fromHere ? tx("▶ گوش دادن از همین جمله") : tx("▶ گوش دادن به متن") });
   main.onclick = () => playing ? this.pause() : paused ? this.resume() : this.playFrom(this.i);
   const restart = fromHere ? el("button", { class: "ghost", text: tx("از اول"), onclick: () => this.playFrom(0) }) : null;
-  const rate = el("select", { "aria-label": tx("سرعت پخش") }, ...[[0.6, tx("خیلی آهسته")], [0.75, tx("آهسته")], [0.9, tx("کمی آهسته")], [1, tx("عادی")]].map(([r, t]) => el("option", { value: String(r), text: tx("سرعت: ") + t, selected: r === this.rate })));
+  const rate = el("select", { "aria-label": tx("سرعت پخش") }, ...TTS_RATES.map(([r, t]) => el("option", { value: String(r), text: tx("سرعت: ") + tx(t), selected: r === (this.rate || ttsRate()) })));
   rate.onchange = () => { this.rate = Number(rate.value); if (this.audio) this.audio.playbackRate = this.rate; else if (playing) this.playFrom(this.i); };
   const kids = [el("div", { class: "ctl" }, main, restart, rate)];
   if (Cloud.ready && !Cloud.usable() && TTS.voicesKnown && !TTS.voices().length) kids.push(voiceHelp());
@@ -2991,13 +2981,13 @@ function renderLeitner() {
       addSession({ kind: "leitner", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: tx("{0} درست · {1} دوباره", faNum(sess.right), faNum(sess.wrong)) }).catch(() => {});
       toast(tx("تمرین جعبه تمام شد")); return renderLeitner();
     }
-    const { stage, toggles, voiceNote } = cardFace(sess, card);
+    const { stage, voiceNote } = cardFace(sess, card);
     const cb = lbBox(card), b = Math.min(cb || 1, n);
     out.push(el("section", { class: "block" },
       el("div", { class: "row", style: "justify-content:space-between" },
         el("div", { class: "row", style: "gap:10px" }, el("h2", { text: tx("جعبه لایتنر") }), el("span", { class: "chip", text: !cb ? tx("واژه تازه") : cb > n ? tx("آموخته") : lbName(cb) })),
         el("span", { class: "small muted", text: tx("{0} از {1}", faNum(sess.i + 1), faNum(sess.queue.length)) })),
-      stage, toggles, voiceNote));
+      stage, voiceNote));
     if (sess.shown) {
       const next = b + 1;
       const go = async knew => {
@@ -3129,9 +3119,21 @@ function voiceSourceRow() {
   const sel = el("select", { id: "setVoiceSrc" },
     el("option", { value: "cloud", text: tx("اول صدای ابری (Speko)"), selected: ttsPrefs().source !== "device" }),
     el("option", { value: "device", text: tx("اول صدای دستگاه"), selected: ttsPrefs().source === "device" }));
-  return { sel, row: el("div", { style: "margin-top:14px" },
+  const saved = () => { const r = Number(ttsPrefs().rate); return r >= 0.5 && r <= 2 ? r : 1; };
+  const rate = el("select", { id: "setVoiceRate" }, ...TTS_RATES.map(([r, t]) => el("option", { value: String(r), text: tx(t), selected: r === saved() })));
+  /* Saved at once, so the new speed is used by the very next sound. */
+  rate.onchange = async () => {
+    const r = Number(rate.value); TTS.over = null; rate.disabled = true;
+    await setTtsPref("rate", r); RA.rate = ttsRate(); rate.disabled = false;
+    if (saved() === r) toast(tx("سرعت خواندن ذخیره شد"));
+  };
+  const test = el("button", { type: "button", class: "ghost", text: tx("امتحان") });
+  test.onclick = () => TTS.speak(C().code === "en" ? "Hello, how are you today?" : "Hej, hur mår du i dag?", null, { rate: Number(rate.value), source: sel.value });
+  return { sel, rate, row: el("div", { style: "margin-top:14px" },
     el("label", { for: "setVoiceSrc", style: "max-width:320px" }, tx("ترتیب صدای تلفظ"), sel),
-    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.", cName()) })) };
+    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و با دکمه «ذخیره» ذخیره می‌شود.", cName()) }),
+    el("div", { class: "row", style: "align-items:flex-end;margin-top:10px" }, el("label", { for: "setVoiceRate", style: "max-width:220px" }, tx("سرعت خواندن"), rate), test),
+    el("p", { class: "small muted", text: tx("سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.") })) };
 }
 
 /* ---------- Courses: each language keeps its own course-<code> document and collections; the profile's
@@ -3488,7 +3490,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.1.0", APP_DATE = "2026-11-06";
+const APP_VERSION = "1.2.0", APP_DATE = "2026-11-06";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4063,7 +4065,6 @@ const UI_EN = {
 "در حال آماده کردن آوانویسی…": "Preparing the phonetics…",
 "در حال ترجمه…": "Translating…",
 "برای دیدن معنی بزن": "Tap to see the meaning",
-"پخش خودکار": "Autoplay",
 "آهسته": "Slow",
 "این مرورگر پخش صدا را پشتیبانی نمی‌کند.": "This browser does not support audio playback.",
 "صدای ": "Voice:",
@@ -4127,6 +4128,12 @@ const UI_EN = {
 "کمی آهسته": "slightly slow",
 "عادی": "normal",
 "سرعت: ": "Speed:",
+"کمی تند": "slightly fast",
+"تند": "fast",
+"سرعت خواندن": "Reading speed",
+"امتحان": "Try it",
+"سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.": "Speed of every voice: speaker buttons and reading texts aloud. Saved as soon as you choose it.",
+"سرعت خواندن ذخیره شد": "Reading speed saved",
 "شنیدن همین جمله": "Listen to this sentence",
 "متن کوتاه سطح‌بندی‌شده": "Short levelled text",
 "یک متن {0} تا {1} کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و {2} سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.": "A text of {0} to {1} words with words you are learning, and {2} comprehension questions. Every text that is made stays in the list below.",

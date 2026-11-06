@@ -148,3 +148,20 @@ test("the interface language can be changed in settings, and back, without touch
   assert.equal(JSON.stringify([...db._store.entries()].filter(([k]) => !k.endsWith("/profile"))), before);
   app.close();
 });
+
+test("the reading speed in settings is saved at once and used by the voices", async () => {
+  const db = createFakeDb();
+  await fillStore(db, { ui: "fa", course: "sv" });
+  const app = boot(db);
+  await until(() => app.d.querySelector("#view").textContent.includes("تکالیف روز"), "Persian plan");
+  await app.go("#setup");
+  const sel = await until(() => app.d.querySelector("#setVoiceRate"), "speed select");
+  assert.equal(sel.value, "1");
+  sel.value = "0.6"; sel.dispatchEvent(new app.w.Event("change"));
+  await until(() => (db._store.get(ROOT + "/profile").tts || {}).rate === 0.6, "rate saved");
+  await until(() => !app.d.querySelector("#setVoiceRate").disabled, "select enabled again");
+  await new Promise(r => setTimeout(r, 300));
+  assert.equal(app.w.eval("ttsRate()"), 0.6);
+  assert.equal(app.d.querySelector(".toggles"), null, "no autoplay/slow checkboxes");
+  app.close();
+});
