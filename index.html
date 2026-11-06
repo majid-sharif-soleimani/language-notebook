@@ -827,7 +827,13 @@ function weekMinutes() {
 }
 
 /* ---------- Data layer ---------- */
-async function addSession(data) { await col("sessions").add(clean({ date: Date.now(), ...data })); }
+/* A session counts for the course day it was done for: the day open in the calendar (or forDay, a YYYY-MM-DD key),
+   stamped at noon of that day when it is not today, so its step is ticked on that day and not on today. */
+function sessionDay() { return transient.selDay != null ? currentDay().key : dayKey(); }
+async function addSession(data) {
+  const { forDay, ...rest } = data, k = forDay || sessionDay();
+  await col("sessions").add(clean({ date: k === dayKey() ? Date.now() : new Date(k + "T12:00:00").getTime(), ...rest }));
+}
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 /* Every generated reading text is kept, so it can be opened and read again later. */
 async function saveReading(r) {
@@ -2337,7 +2343,7 @@ async function checkExercises(list, gkey) {
     }
     const right = res.filter(r => r.ok).length, score = Math.round(right / res.length * 100);
     await recordPractice(res.map(r => ({ cat: r.it.cat, ok: r.ok })));
-    await addSession({ kind: "practice", minutes: Math.max(1, Math.min(60, Math.round((Date.now() - (transient.exT0[gkey] || Date.now())) / 60e3))), score,
+    await addSession({ kind: "practice", forDay: list[0].day || dayKey(list[0].created), minutes: Math.max(1, Math.min(60, Math.round((Date.now() - (transient.exT0[gkey] || Date.now())) / 60e3))), score,
       topic: [...new Set(res.map(r => r.it.focus_fa || (r.it.cat ? catLabel(r.it.cat) : "")).filter(Boolean))].slice(0, 3).join(tx("، ")) });
     delete transient.exT0[gkey];
     toast(note || tx("امتیاز {0}٪ · {1} از {2} درست", faNum(score), faNum(right), faNum(res.length)));
@@ -2594,8 +2600,7 @@ function readingView() {
     r.saved = true;
     const score = Math.round(r.picks.filter((p, i) => p === r.questions[i].correct).length / r.questions.length * 100);
     const reads = (r.reads || 0) + 1; r.reads = reads; r.lastScore = score;
-    const rd = readingDay(r), past = rd < dayKey();
-    addSession({ kind: "reading", minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "", ...(past ? { date: new Date(rd + "T12:00:00").getTime() } : {}) })
+    addSession({ kind: "reading", forDay: readingDay(r), minutes: Math.max(1, Math.round((Date.now() - r.t0) / 60e3)), score, topic: r.title || "" })
       .then(() => { toast(tx("امتیاز خواندن {0}٪", faNum(score))); if (r.id) return saveReading({ ...r, reads, lastScore: score, lastRead: Date.now() }); })
       .catch(() => toast(tx("نتیجه ذخیره نشد.")));
   }
