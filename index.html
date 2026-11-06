@@ -62,7 +62,27 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .rail{display:none}
+/* Sections with more than one page show their pages as a row of chips at the top of the page. */
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;margin-bottom:-4px}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.subnav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* Wide screens: every page in a side column instead of the bottom bar. */
+@media (min-width:960px){
+  body{padding-bottom:24px;padding-left:236px}
+  body.rtl{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:236px}
+  nav.tabs{inset:0 auto 0 auto;inset-inline-start:0;width:220px;border-top:0;border-inline-end:1px solid var(--line);overflow-y:auto;padding:16px 10px}
+  nav.tabs .in{display:none}
+  nav.tabs .rail{display:flex;flex-direction:column;gap:2px}
+  nav.tabs .rail b{font-size:12px;color:var(--muted);font-weight:600;padding:12px 10px 4px}
+  nav.tabs .rail a{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 10px;font-size:14px;text-align:start}
+  nav.tabs .rail a svg{width:20px;height:20px;flex:none}
+  nav.tabs .rail a[aria-current="page"]::before{top:20%;bottom:20%;inset-inline:0 auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+  .subnav{display:none}
+  .toast{bottom:24px}
+}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -116,7 +136,7 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;text-align:center;line-height:1.3}
-@media (max-width:520px){nav.tabs a{font-size:9.5px;padding-inline:0}nav.tabs a svg{width:20px;height:20px}}
+@media (max-width:380px){nav.tabs .in a{font-size:11px;padding-inline:0}}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
 nav.tabs a{position:relative;border-radius:10px}
 nav.tabs a[aria-current="page"]{color:var(--accent);font-weight:800;background:var(--accent-soft)}
@@ -253,20 +273,7 @@ details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-
   <main id="view" class="plain" aria-live="polite"></main>
 </div>
 
-<nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in">
-  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>تکلیف</a>
-  <a href="#lesson" data-tab="lesson"><svg viewBox="0 0 24 24"><path d="M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z"/><path d="M12 6v14"/></svg>درس گرامر</a>
-  <a href="#cards" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>واژه‌ها</a>
-  <a href="#drill" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>تمرین روز</a>
-  <a href="#reading" data-tab="reading"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/><path d="M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg>تمرین خواندن</a>
-  <a href="#writing" data-tab="writing"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>تمرین نوشتن</a>
-  <a href="#pron" data-tab="pron"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>سایه‌خوانی</a>
-  <a href="#talk" data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>گفت‌وگو</a>
-  <a href="#exercises" data-tab="exercises"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg>همه تمرین‌ها</a>
-  <a href="#leitner" data-tab="leitner"><svg viewBox="0 0 24 24"><path d="M3 9h18v11H3z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 13h6"/></svg>جعبه لایتنر</a>
-  <a href="#verbs" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg>صرف فعل</a>
-  <a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تنظیمات</a>
-</div></nav>
+<nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in"></div><div class="rail"></div></nav>
 
 <script>
 "use strict";
@@ -490,9 +497,8 @@ const tPlan = p => p ? { t: tx(p.t), g: tx(p.g), s: tx(p.s), p: tx(p.p) } : null
 let uiApplied = "";
 function applyUiLang() {
   const ui = UI(); if (uiApplied === ui) return; uiApplied = ui;
-  document.querySelectorAll(".wrap, nav.tabs").forEach(n => { n.dir = uiDir(); n.lang = ui; });
-  const nav = document.querySelector("nav.tabs"); if (nav) { if (!nav.dataset.fa) nav.dataset.fa = nav.getAttribute("aria-label") || ""; nav.setAttribute("aria-label", tx(nav.dataset.fa)); }
-  document.querySelectorAll("nav.tabs a, .brand").forEach(a => {
+  document.querySelectorAll(".wrap").forEach(n => { n.dir = uiDir(); n.lang = ui; });
+  document.querySelectorAll(".brand").forEach(a => {
     const tn = [...a.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (!tn) return;
     if (!a.dataset.fa) a.dataset.fa = tn.textContent.trim();
     tn.textContent = tx(a.dataset.fa);
@@ -1394,6 +1400,45 @@ function analysisReview(result, source, minutesInput, onSaved) {
   return box;
 }
 
+/* ---------- Navigation ----------
+   Five sections in the bottom bar; a section with several pages shows them as chips at the top of the page.
+   Wide screens list every page in a side column. A section's tab opens the page last used in it. */
+const NAV_ICONS = { plan: "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"/></svg>", cards: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"6\" width=\"13\" height=\"15\" rx=\"2\"/><path d=\"M8 3h11a2 2 0 0 1 2 2v13\"/></svg>", drill: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"0.8\"/></svg>", talk: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></svg>", more: "<svg viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", lesson: "<svg viewBox=\"0 0 24 24\"><path d=\"M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z\"/><path d=\"M12 6v14\"/></svg>", leitner: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3z\"/><path d=\"M3 9l2-5h14l2 5\"/><path d=\"M9 13h6\"/></svg>", reading: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/><path d=\"M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/></svg>", writing: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/></svg>", pron: "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/></svg>", exercises: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3\"/></svg>", verbs: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h10M4 18h6\"/><path d=\"M17 15l3 3-3 3\"/></svg>", setup: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg>", scores: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>" };
+const NAV_GROUPS = [
+  { id: "plan", label: "تکلیف", pages: [["plan", "تکلیف"]] },
+  { id: "words", label: "واژه‌ها", icon: "cards", pages: [["cards", "مرور کارت‌ها"], ["leitner", "جعبه لایتنر"]] },
+  { id: "practice", label: "تمرین", icon: "drill", pages: [["drill", "تمرین روز"], ["reading", "خواندن"], ["writing", "نوشتن"], ["pron", "سایه‌خوانی"], ["exercises", "همه تمرین‌ها"]] },
+  { id: "talk", label: "گفت‌وگو", pages: [["talk", "گفت‌وگو"]] },
+  { id: "more", label: "بیشتر", pages: [["lesson", "درس گرامر"], ["verbs", "صرف فعل"], ["scores", "نمره‌ها"], ["setup", "تنظیمات"]] }
+];
+const navGroupOf = tab => NAV_GROUPS.find(g => g.pages.some(p => p[0] === tab)) || NAV_GROUPS[0];
+const navLast = {};
+function navLink(tab, label, icon) {
+  const a = el("a", { href: "#" + tab, "data-tab": tab });
+  if (icon) a.insertAdjacentHTML("beforeend", NAV_ICONS[icon]);
+  a.append(tx(label));
+  return a;
+}
+function buildNav() {
+  const nav = $("nav.tabs"); if (!nav) return;
+  const g0 = navGroupOf(current); navLast[g0.id] = current;
+  nav.dir = uiDir(); nav.lang = UI(); document.body.classList.toggle("rtl", nav.dir === "rtl"); nav.setAttribute("aria-label", tx("بخش‌ها"));
+  nav.querySelector(".in").replaceChildren(...NAV_GROUPS.map(g => {
+    const tab = navLast[g.id] || g.pages[0][0], a = navLink(tab, g.label, g.icon || g.id);
+    a.setAttribute("aria-current", g === g0 ? "page" : "false");
+    return a;
+  }));
+  nav.querySelector(".rail").replaceChildren(...NAV_GROUPS.flatMap(g => [
+    ...(g.pages.length > 1 ? [el("b", { text: tx(g.label) })] : []),
+    ...g.pages.map(([tab, label]) => { const a = navLink(tab, label, tab); a.setAttribute("aria-current", tab === current ? "page" : "false"); return a; })
+  ]));
+}
+function subNav() {
+  const g = navGroupOf(current); if (g.pages.length < 2) return null;
+  return el("nav", { class: "subnav", "aria-label": tx(g.label) }, ...g.pages.map(([tab, label]) => {
+    const a = navLink(tab, label); a.setAttribute("aria-current", tab === current ? "page" : "false"); return a;
+  }));
+}
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock()], drill: renderDaily, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
@@ -1407,13 +1452,13 @@ function route() {
   if (h === "practice") { h = transient.practiceTab || "reading"; history.replaceState(null, "", "#" + h); }
   current = VIEWS[h] ? h : "plan";
   if (current === "plan" || current === "lesson") transient.fromPlan = false;
-  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === current ? "page" : "false"));
   render();
   window.scrollTo(0, 0);
 }
 function render() {
   hideWordPop();
   applyUiLang();
+  buildNav();
   const v = $("#view");
   const w = weekInfo();
   $("#hdrWeek").textContent = w.started ? tx("هفته {0} از {1}", faNum(w.week), faNum(courseWeeks())) : tx("شروع دوره به‌زودی");
@@ -1429,8 +1474,11 @@ function render() {
   }
   const open = new Set([...v.querySelectorAll("details[open][data-k]")].map(d => d.dataset.k));
   const parts = [].concat(VIEWS[current]()).filter(Boolean);
+  const sub = subNav(); if (sub) parts.unshift(sub);
   if (transient.fromPlan && current !== "plan") parts.unshift(el("div", { class: "backbar" }, el("span", { text: tx("در حال انجام تکلیف امروز") }), el("a", { href: "#plan", text: tx("بازگشت به تکلیف") })));
   v.replaceChildren(...parts);
+  if (sub) { const a = sub.querySelector('[aria-current="page"]'), r = a.getBoundingClientRect(), n = sub.getBoundingClientRect();
+    const dx = r.left < n.left ? r.left - n.left - 8 : r.right > n.right ? r.right - n.right + 8 : 0; if (dx) sub.scrollBy({ left: dx }); }
   v.querySelectorAll("details[data-k]").forEach(d => { if (open.has(d.dataset.k)) d.open = true; });
   schedulePrefetchLookups();
 }
@@ -3418,6 +3466,8 @@ function setupView() {
 
 /* English interface: Persian text → English. Generated from the t(...) keys of this file; edit both together. */
 const UI_EN = {
+"بیشتر": "More",
+"نمره‌ها": "Scores",
 "سوئدی": "Swedish",
 "«هِی» for hej": "«hej» for hej",
 "Lexin، فرهنگ لغت": "Lexin, dictionary",
@@ -4279,7 +4329,7 @@ const UI_EN = {
 /* ---------- Boot ---------- */
 if (TTS.ok) { TTS.waitVoices(2500).then(() => { if (current === "cards" || current === "leitner") render(); }); try { speechSynthesis.addEventListener("voiceschanged", () => { TTS.voices(); if (current === "cards" && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }); } catch {} }
 window.addEventListener("hashchange", route);
-document.querySelectorAll("nav.tabs a").forEach(a => a.addEventListener("click", () => { if (a.dataset.tab === current) { transient.cardSession = null; transient.leitner = null; render(); } }));
+$("nav.tabs").addEventListener("click", e => { const a = e.target.closest("a[data-tab]"); if (a && a.dataset.tab === current) { transient.cardSession = null; transient.leitner = null; render(); } });
 route();
 (async () => {
   if (!window.claude || !claude.use) { S.dbChecked = true; render(); return; }
