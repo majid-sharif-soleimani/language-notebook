@@ -569,6 +569,12 @@ const TTS = {
     document.querySelectorAll(".say.playing").forEach(b => b.classList.remove("playing"));
     const t = ttsText(text);
     if (!t) return;
+    // With «device voice first» in the settings, a Swedish device voice is used before any saved or cloud audio.
+    if (ttsPrefs().source === "device" && this.ok) {
+      await this.waitVoices();
+      if (my !== this.seq) return;
+      if (this.pick()) return this.sayDevice(t, btn);
+    }
     await Cloud.ensure();
     if (my !== this.seq) return;
     // 1) Cloud voice (Azure Swedish through the viewer's Speko connector), cached per text.
@@ -587,6 +593,10 @@ const TTS = {
     if (my !== this.seq) return;
     const v = this.pick();
     if (!v) { toast(Cloud.reason() ? tx("صدای ابری سوئدی در دسترس نیست؛ توضیح زیر کارت را ببین.") : tx("صدای {0} در دسترس نیست؛ توضیح زیر کارت را ببین.", cName())); if (current === "cards" || current === "leitner") render(); return; }
+    this.sayDevice(t, btn);
+  },
+  sayDevice(t, btn) {
+    const v = this.pick(); if (!v) return;
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = ttsPrefs().slow ? 0.7 : 0.92;
@@ -686,7 +696,7 @@ const Cloud = {
   // Fetch the audio for a whole review session ahead of time, in review order, three at a time.
   pf: null, pfRun: 0,
   async prefetch(cards) {
-    if (!this.usable()) return;
+    if (!this.usable() || deviceFirst()) return;
     const seen = new Set(), texts = [];
     for (const c of cards) for (const x of [c.front, c.example]) { const t = ttsText(x); if (t && !seen.has(t)) { seen.add(t); texts.push(t); } }
     if (!texts.length) return;
@@ -711,7 +721,7 @@ const Cloud = {
   }
 };
 function prefetchText() {
-  const pf = Cloud.pf; if (!pf || !Cloud.usable()) return "";
+  const pf = Cloud.pf; if (!pf || !Cloud.usable() || deviceFirst()) return "";
   if (pf.failed && pf.done < pf.total) return tx("صدا: {0} از {1} آماده شد", faNum(pf.done), faNum(pf.total));
   return pf.done >= pf.total ? tx("صدای همه کارت‌ها آماده است") : tx("آماده‌سازی صدا: {0} از {1}", faNum(pf.done), faNum(pf.total));
 }
@@ -762,7 +772,9 @@ function voiceHelp() {
   }
   return el("div", { class: "note" }, el("p", { text: tx("روی این دستگاه صدای {0} پیدا نشد، برای همین تلفظ پخش نمی‌شود. (پخش با صدای زبان دیگر عمداً غیرفعال است، چون تلفظ غلط یاد می‌دهد.)", name) }), el("p", { text: tip }));
 }
-const ttsPrefs = () => ({ auto: false, slow: false, ...((S.profile && S.profile.tts) || {}) });
+const ttsPrefs = () => ({ auto: false, slow: false, source: "cloud", ...((S.profile && S.profile.tts) || {}) });
+/* True when the settings put the device voice first and this device has a voice for the course language. */
+const deviceFirst = () => ttsPrefs().source === "device" && TTS.ok && TTS.hasVoice();
 async function setTtsPref(k, v) {
   const tts = { ...ttsPrefs(), [k]: v };
   S.profile = { ...(S.profile || {}), tts };
@@ -2105,7 +2117,7 @@ function cardFace(sess, card) {
       el("label", null, el("input", { type: "checkbox", checked: prefs.slow, onchange: e => setTtsPref("slow", e.target.checked) }), tx("آهسته")));
     const svVoices = TTS.voices();
     let voiceNote = null;
-    if (Cloud.usable()) voiceNote = null;
+    if (Cloud.usable() && !deviceFirst()) voiceNote = null;
     else if (Cloud.disabled && !svVoices.length) voiceNote = voiceHelp();
     else if (!TTS.ok) voiceNote = el("p", { class: "small muted", text: tx("این مرورگر پخش صدا را پشتیبانی نمی‌کند.") });
     else if (TTS.voicesKnown && !svVoices.length) voiceNote = voiceHelp();
@@ -2489,6 +2501,11 @@ RA.playFrom = async function (i, only) {
 };
 /* Speak one sentence; resolves true when it finished, false when it could not be played. */
 RA.say = async function (t, my) {
+  if (ttsPrefs().source === "device" && TTS.ok) {
+    await TTS.waitVoices();
+    if (my !== this.run) return true;
+    if (TTS.pick()) return this.sayDevice(t);
+  }
   await Cloud.ensure();
   if (my !== this.run) return true;
   if (Cloud.usable()) {
@@ -2509,7 +2526,11 @@ RA.say = async function (t, my) {
   if (my !== this.run) return true;
   const v = TTS.pick();
   if (!v) { toast(Cloud.reason() ? tx("صدای ابری سوئدی در دسترس نیست؛ توضیح زیر را ببین.") : tx("صدای {0} در دسترس نیست؛ توضیح زیر متن را ببین.", cName())); render(); return false; }
-  return await new Promise(res => {
+  return this.sayDevice(t);
+};
+RA.sayDevice = function (t) {
+  const v = TTS.pick();
+  return new Promise(res => {
     const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang; u.rate = this.rate;
     u.onend = () => res(true);
@@ -3070,7 +3091,17 @@ function settingsBlock() {
     el("p", { class: "small muted", text: tx("سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد.") }),
     el("label", { for: "setVolume", style: "max-width:220px" }, tx("حجم تکلیف‌ها"), vr),
     el("p", { class: "small muted", text: tx("ضریب مقدار هر تکلیف: طول درس، تعداد تمرین‌های روز، طول متن خواندن و نوشتن، تعداد واژه‌های تازه، جمله‌های سایه‌خوانی و کارت‌های هر نوبت مرور. ۱ برابر حجم استاندارد است و ۲ برابر یعنی دو برابر آن. روی تکلیف‌هایی که از این به بعد ساخته می‌شوند اثر دارد.") }),
-    el("div", { class: "row" }, btn));
+    el("div", { class: "row" }, btn),
+    voiceSourceRow());
+}
+/* Which voice plays first. Saved straight away, like the other voice settings on the cards. */
+function voiceSourceRow() {
+  const sel = el("select", { id: "setVoiceSrc", onchange: e => setTtsPref("source", e.target.value) },
+    el("option", { value: "cloud", text: tx("اول صدای ابری (Speko)"), selected: ttsPrefs().source !== "device" }),
+    el("option", { value: "device", text: tx("اول صدای دستگاه"), selected: ttsPrefs().source === "device" }));
+  return el("div", { style: "margin-top:14px" },
+    el("label", { for: "setVoiceSrc", style: "max-width:320px" }, tx("ترتیب صدای تلفظ"), sel),
+    el("p", { class: "small muted", text: tx("«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و همین الان ذخیره می‌شود.", cName()) }));
 }
 
 /* ---------- Courses: each language keeps its own course-<code> document and collections; the profile's
@@ -3888,6 +3919,10 @@ const UI_EN = {
 "{0}، {1}، {2}{3}": "{0}, {1}, {2}{3}",
 "آزمون": "Test",
 "روزهای دوره": "Course days",
+"اول صدای ابری (Speko)": "Cloud voice first (Speko)",
+"اول صدای دستگاه": "Device voice first",
+"ترتیب صدای تلفظ": "Pronunciation voice order",
+"«اول صدای ابری»: اول صدای ذخیره‌شده، بعد صدای ابری سوئدی (Speko)، و اگر هیچ‌کدام نبود صدای دستگاه. «اول صدای دستگاه»: اگر این دستگاه صدای {0} داشته باشد همان پخش می‌شود و صدای ابری فقط وقتی به کار می‌رود که نداشته باشد. این ترتیب برای همه دکمه‌های بلندگو و خواندن متن‌ها یکی است و همین الان ذخیره می‌شود.": "«Cloud voice first»: saved audio first, then the Swedish cloud voice (Speko), and the device voice if neither is available. «Device voice first»: if this device has a {0} voice it is played, and the cloud voice is used only when it does not. The order is the same for every speaker button and for reading texts aloud, and it is saved right away.",
 "به چپ و راست بکش": "Swipe left and right",
 "انتخاب‌شده": "Selected",
 "کامل": "Complete",

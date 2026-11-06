@@ -241,3 +241,14 @@ test("backup covers both courses", async () => {
   assert.ok(file.docs["course-en/cards/e1"]); assert.ok(file.docs["course-sv"]);
   app.close();
 });
+
+test("the voice order setting is saved in the profile", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await setUp(app);
+  app.w.location.hash = "#setup";
+  const sel = await until(() => app.doc.querySelector("#setVoiceSrc"), "voice order select");
+  assert.equal(sel.value, "cloud");
+  sel.value = "device";
+  sel.dispatchEvent(new app.w.Event("change"));
+  await until(() => (db._store.get(ROOT + "/profile").tts || {}).source === "device", "saved voice order");
+});
