@@ -331,7 +331,219 @@ const COURSES = {
       ["mycket","خیلی، زیاد","Tack så mycket."],["lite","کمی","Jag talar lite svenska."],["bra","خوب","Det låter bra."],["stor","بزرگ","En stor stad."],["liten","کوچک","Ett litet rum."],
       ["ny","جدید","En ny dator."],["gammal","قدیمی، پیر","Ett gammalt hus."],["vad","چه، چی","Vad heter du?"],["var","کجا","Var bor du?"],["när","کی، چه وقت","När börjar kursen?"],
       ["varför","چرا","Varför lär du dig svenska?"],["hur","چطور","Hur mår du?"],["vem","چه کسی","Vem är det?"]
-    ]
+    ],
+    /* Everyday phrases, apart from the grammar: phrases[week-1][day-1] for days 1 to 6. Each item is
+       [Swedish, Persian meaning, example, English meaning]. A day with rev reviews the phrases of those weeks;
+       day 7 (test day) reviews the whole week. */
+    phrases: [
+      [
+        { t: "سلام و خداحافظی", e: "Greetings and goodbyes", w: [
+          ["hej","سلام","Hej! Hur mår du?","hi, hello"],["god morgon","صبح بخیر","God morgon! Har du sovit gott?","good morning"],["god kväll","عصر بخیر","God kväll och välkomna!","good evening"],
+          ["hej då","خداحافظ","Hej då, vi ses i morgon!","goodbye"],["vi ses","می‌بینمت","Vi ses på måndag!","see you"],["ha det bra","خوش باشی، مواظب خودت باش","Ha det bra, Majid!","take care"],
+          ["tack","ممنون","Tack för hjälpen!","thank you"],["förlåt","ببخشید (برای عذرخواهی)","Förlåt, jag är sen.","sorry"],["ursäkta","ببخشید (برای جلب توجه)","Ursäkta, var är toaletten?","excuse me"]] },
+        { t: "الفبا و هجی", e: "The alphabet and spelling", w: [
+          ["a, be, ce, de, e, eff, ge","اسم حروف A تا G","Bil stavas be, i, ell.","letter names A to G"],["hå, i, ji, kå, ell, emm, enn","اسم حروف H تا N","Hej stavas hå, e, ji.","letter names H to N"],
+          ["o, pe, ku, ärr, ess, te, u","اسم حروف O تا U","Ost stavas o, ess, te.","letter names O to U"],["ve, dubbelve, eks, y, säta, å, ä, ö","اسم حروف V تا Ö","Öl stavas ö, ell.","letter names V to Ö"],
+          ["Hur stavas det?","چطور نوشته می‌شود؟","Hur stavas ditt efternamn?","How is it spelled?"],["Kan du stava det?","می‌توانی هجی‌اش کنی؟","Kan du stava det, tack?","Can you spell it?"]] },
+        { t: "اعداد صفر تا بیست", e: "Numbers 0 to 20", w: [
+          ["noll, ett, två, tre, fyra, fem","اعداد ۰ تا ۵","Jag har två barn.","numbers 0 to 5"],["sex, sju, åtta, nio, tio","اعداد ۶ تا ۱۰","Kursen börjar klockan tio.","numbers 6 to 10"],
+          ["elva, tolv, tretton, fjorton, femton","اعداد ۱۱ تا ۱۵","Bussen går om tolv minuter.","numbers 11 to 15"],["sexton, sjutton, arton, nitton, tjugo","اعداد ۱۶ تا ۲۰","Hon är sjutton år.","numbers 16 to 20"],
+          ["Hur gammal är du?","چند سالت است؟","Hur gammal är din son?","How old are you?"],["ett telefonnummer","شماره تلفن","Vad är ditt telefonnummer?","a phone number"]] },
+        { t: "خودم و خانواده", e: "Myself and my family", w: [
+          ["Vad heter du?","اسمت چیست؟","Hej! Vad heter du?","What is your name?"],["Var kommer du ifrån?","اهل کجایی؟","Var kommer du ifrån? – Från Iran.","Where are you from?"],
+          ["Jag är gift.","متأهلم","Jag är gift och har ett barn.","I am married."],["Vi har ett barn.","یک بچه داریم","Vi har ett barn, en son.","We have one child."],
+          ["Han är femton år.","او پانزده سالش است","Min son? Han är femton år.","He is fifteen."]] },
+        { t: "جمله‌های کلاس و گفت‌وگو", e: "Classroom and conversation phrases", w: [
+          ["Kan du upprepa?","می‌شود تکرار کنی؟","Förlåt, kan du upprepa det?","Can you repeat that?"],["Kan du prata långsammare?","می‌شود آهسته‌تر صحبت کنی؟","Kan du prata lite långsammare, tack?","Can you speak more slowly?"],
+          ["Vad betyder …?","… یعنی چه؟","Vad betyder ”lagom”?","What does … mean?"],["Hur säger man … på svenska?","… را به سوئدی چطور می‌گویند؟","Hur säger man ”thank you” på svenska?","How do you say … in Swedish?"],
+          ["Jag förstår inte.","نمی‌فهمم","Förlåt, jag förstår inte.","I don't understand."],["Ingen fara.","اشکالی ندارد","– Förlåt! – Ingen fara.","No problem."],["Varsågod.","بفرمایید","Här är ditt kaffe. Varsågod!","Here you are."]] },
+        { t: "خانه و محل زندگی", e: "Home and where I live", w: [
+          ["bo i en lägenhet","در آپارتمان زندگی کردن","Vi bor i en lägenhet nära centrum.","live in a flat"],["Jag bor på tredje våningen.","در طبقه سوم زندگی می‌کنم","Jag bor på tredje våningen, utan hiss.","I live on the third floor."],
+          ["en granne","همسایه","Min granne är trevlig.","a neighbour"],["hyran","اجاره‌بها","Hyran är 9 000 kronor i månaden.","the rent"],["flytta","اسباب‌کشی کردن","Vi flyttade hit för två år sedan.","move (home)"]] }
+      ],
+      [
+        { t: "اعداد بزرگ و قیمت", e: "Big numbers and prices", w: [
+          ["tjugoett, tjugotvå","بیست و یک، بیست و دو","Hon är tjugotvå år.","21, 22"],["trettio, fyrtio, femtio","سی، چهل، پنجاه","Det tar fyrtio minuter.","30, 40, 50"],
+          ["sextio, sjuttio, åttio, nittio","شصت، هفتاد، هشتاد، نود","Min mormor är åttio år.","60, 70, 80, 90"],["hundra","صد","Det kostar hundra kronor.","a hundred"],
+          ["tusen","هزار","Datorn kostar tolv tusen kronor.","a thousand"],["Vad kostar det?","قیمتش چند است؟","Ursäkta, vad kostar den här?","How much is it?"],["Det kostar 45 kronor.","قیمتش ۴۵ کرون است","Kaffet kostar 45 kronor.","It costs 45 kronor."]] },
+        { t: "ساعت", e: "Telling the time", w: [
+          ["Vad är klockan?","ساعت چند است؟","Ursäkta, vad är klockan?","What time is it?"],["Klockan är tre.","ساعت سه است","Klockan är tre på eftermiddagen.","It is three o'clock."],
+          ["kvart över tre","سه و ربع","Bussen går kvart över tre.","quarter past three"],["kvart i fyra","یک ربع به چهار","Vi ses kvart i fyra.","quarter to four"],
+          ["fem i halv fyra","سه و بیست و پنج دقیقه","Klockan är fem i halv fyra.","twenty-five past three"],["halv fyra","سه و نیم (نه چهار و نیم!)","Mötet börjar halv fyra.","half past three"]] },
+        { t: "روزهای هفته و بخش‌های روز", e: "Days and parts of the day", w: [
+          ["måndag, tisdag, onsdag","دوشنبه، سه‌شنبه، چهارشنبه","Jag har kurs på måndag och onsdag.","Monday, Tuesday, Wednesday"],["torsdag, fredag, lördag, söndag","پنجشنبه، جمعه، شنبه، یکشنبه","På lördag och söndag är jag ledig.","Thursday to Sunday"],
+          ["på måndag","دوشنبه (همین دوشنبهٔ پیش رو)","På måndag börjar vecka två.","on (this coming) Monday"],["i måndags","دوشنبهٔ گذشته","I måndags var jag sjuk.","last Monday"],
+          ["på måndagar","دوشنبه‌ها (هر دوشنبه)","På måndagar tränar jag.","on Mondays"],["i morse","امروز صبح (گذشته)","I morse drack jag kaffe.","this morning (past)"],
+          ["i kväll","امشب","Vad gör du i kväll?","this evening"],["i natt","دیشب یا امشب (هر دو)","Jag sov dåligt i natt.","last night / tonight"]] },
+        { t: "ماه‌ها، فصل‌ها و تاریخ", e: "Months, seasons and dates", w: [
+          ["januari, februari, mars, april","ژانویه تا آوریل","Jag fyller år i mars.","January to April"],["maj, juni, juli, augusti","مه تا اوت","I juli har många semester.","May to August"],
+          ["september, oktober, november, december","سپتامبر تا دسامبر","Kursen slutar i december.","September to December"],["första, andra, tredje, fjärde, femte","اول، دوم، سوم، چهارم، پنجم","Det är min första vecka.","first to fifth"],
+          ["Idag är det den sjunde november.","امروز هفتم نوامبر است","Vilket datum är det idag? Idag är det den sjunde november.","Today is the seventh of November."],
+          ["på vintern, på sommaren","در زمستان، در تابستان","På vintern är det mörkt tidigt.","in winter, in summer"],["våren, hösten","بهار، پاییز","Hösten är vacker i Sverige.","spring, autumn"]] },
+        { t: "خرید و کافه", e: "Shopping and the café", w: [
+          ["handla","خرید کردن","Jag handlar mat på Ica.","shop, do the shopping"],["betala med kort","با کارت پرداخت کردن","Kan jag betala med kort?","pay by card"],
+          ["swisha","با سوییش پرداخت کردن","Jag swishar dig pengarna.","pay with Swish"],["ett kvitto","رسید","Vill du ha kvittot?","a receipt"],
+          ["Kan jag få …?","می‌شود … داشته باشم؟","Kan jag få en kopp kaffe?","Can I have …?"],["Jag tar den här.","همین را برمی‌دارم","Jag tar den här, tack.","I'll take this one."],
+          ["Äta här eller ta med?","اینجا می‌خورید یا می‌برید؟","– Äta här eller ta med? – Ta med, tack.","Eat in or take away?"]] },
+        { t: "پرسیدن مسیر", e: "Asking the way", w: [
+          ["Hur kommer jag till …?","چطور به … بروم؟","Ursäkta, hur kommer jag till stationen?","How do I get to …?"],["gå rakt fram","مستقیم رفتن","Gå rakt fram i hundra meter.","go straight ahead"],
+          ["till vänster, till höger","به چپ، به راست","Sväng till vänster vid kyrkan.","to the left, to the right"],["i hörnet","سر نبش","Affären ligger i hörnet.","on the corner"],
+          ["Hur långt är det?","چقدر راه است؟","Hur långt är det till centrum?","How far is it?"]] }
+      ],
+      [
+        { t: "حروف اضافه مکان", e: "Prepositions of place", w: [
+          ["i","در، داخلِ","Mjölken står i kylskåpet.","in"],["på","روی (و برای خیابان و طبقه)","Boken ligger på bordet.","on"],["under","زیر","Katten sover under sängen.","under"],
+          ["över","بالای","Lampan hänger över bordet.","over, above"],["bakom","پشت","Cykeln står bakom huset.","behind"],["framför","جلوی","Bilen står framför dörren.","in front of"],
+          ["bredvid","کنار","Jag sitter bredvid min kollega.","next to"],["mellan","بین","Banken ligger mellan apoteket och caféet.","between"],
+          ["mitt emot","روبه‌روی","Skolan ligger mitt emot parken.","opposite"],["hos","پیش کسی، خانهٔ کسی","Jag är hos läkaren.","at someone's place"]] },
+        { t: "جهت و فاصله", e: "Direction and distance", w: [
+          ["gå ut / vara ute","بیرون رفتن / بیرون بودن","De gick ut klockan tre. Nu är de ute.","go out / be out"],["gå in / vara inne","داخل رفتن / داخل بودن","Kom in! Vi är inne i köket.","go in / be inside"],
+          ["gå upp / vara uppe","بالا رفتن / بالا بودن","Han gick upp på vinden. Han är uppe nu.","go up / be up"],["gå ner / vara nere","پایین رفتن / پایین بودن","Jag går ner till tvättstugan.","go down / be down"],
+          ["åka hem / vara hemma","به خانه رفتن / در خانه بودن","Jag åker hem nu. I morgon är jag hemma.","go home / be at home"],["hit, dit","به اینجا، به آنجا (با حرکت)","Kom hit! Vi åker dit på lördag.","here, there (with movement)"],
+          ["här, där","اینجا، آنجا (جا)","Jag bor här, och min bror bor där.","here, there (place)"],["nära","نزدیک","Skolan ligger nära.","near"],["långt bort","دور","Kiruna ligger långt bort.","far away"]] },
+        { t: "جهت‌های جغرافیایی", e: "Points of the compass", w: [
+          ["norr","شمال","Vinden kommer från norr.","north"],["söder","جنوب","Skåne ligger i söder.","south"],["öster","شرق","Solen går upp i öster.","east"],["väster","غرب","Solen går ner i väster.","west"],
+          ["i norra Sverige","در شمال سوئد","I norra Sverige är vintern lång.","in northern Sweden"],["söder om Stockholm","جنوبِ استکهلم","Vi bor söder om Stockholm.","south of Stockholm"],
+          ["norrut","به سمت شمال","Tåget går norrut.","northwards"],["söderut","به سمت جنوب","På sommaren åker vi söderut.","southwards"]] },
+        { t: "باز و بسته، روشن و خاموش", e: "Open, close, on and off", w: [
+          ["öppna dörren","باز کردن در","Kan du öppna dörren?","open the door"],["stänga dörren","بستن در","Glöm inte att stänga dörren.","close the door"],
+          ["låsa","قفل کردن","Jag låser dörren när jag går.","lock"],["låsa upp","باز کردن قفل","Jag låser upp cykeln.","unlock"],
+          ["knyta skorna","بستن بند کفش","Knyt skorna innan du springer!","tie your shoes"],["knäppa jackan","بستن دکمه‌های کاپشن","Knäpp jackan, det är kallt!","button up the jacket"],
+          ["sätta på datorn","روشن کردن کامپیوتر","Jag sätter på datorn klockan åtta.","turn on the computer"],["stänga av datorn","خاموش کردن کامپیوتر","Stäng av datorn innan du går.","turn off the computer"],
+          ["tända lampan","روشن کردن چراغ","Kan du tända lampan? Det är mörkt.","turn on the light"],["släcka lampan","خاموش کردن چراغ","Släck lampan när du lägger dig.","turn off the light"],
+          ["ladda telefonen","شارژ کردن گوشی","Jag måste ladda telefonen.","charge the phone"],["Dra / Tryck","بکشید / فشار دهید (روی در)","Det står ”Dra” på dörren, inte ”Tryck”.","Pull / Push"]] },
+        { t: "کار و جلسه", e: "Work and meetings", w: [
+          ["ha möte","جلسه داشتن","Vi har möte varje måndag.","have a meeting"],["sitta i möte","در جلسه بودن","Hon sitter i möte till klockan tre.","be in a meeting"],
+          ["delta i ett möte","در جلسه شرکت کردن","Jag deltar i mötet via Teams.","attend a meeting"],["boka ett möte","جلسه گذاشتن","Kan vi boka ett möte på torsdag?","book a meeting"],
+          ["jobba hemifrån","از خانه کار کردن","Jag jobbar hemifrån på fredagar.","work from home"],["vara ledig","مرخصی بودن، سر کار نبودن","Jag är ledig i morgon.","be off work"],
+          ["sjukanmäla sig","اطلاع دادن بیماری به محل کار","Jag måste sjukanmäla mig idag.","call in sick"]] },
+        { t: "درس و کلاس", e: "Studies and classes", w: [
+          ["gå på en kurs","در کلاس یا دوره شرکت کردن","Jag går på en kurs i svenska.","take a course"],["läsa svenska","سوئدی خواندن (درس خواندن)","Jag läser svenska fyra timmar om dagen.","study Swedish"],
+          ["plugga","درس خواندن (خودمانی)","Jag pluggar på kvällarna.","study (informal)"],["gå i skolan","به مدرسه رفتن (دانش‌آموز بودن)","Min son går i skolan.","go to school"],
+          ["missa en lektion","یک جلسه کلاس را از دست دادن","Jag missade en lektion i går.","miss a lesson"],["skriva prov","امتحان دادن","Vi skriver prov på fredag.","take a test"],["klara provet","در امتحان قبول شدن","Jag klarade provet!","pass the test"]] }
+      ],
+      [
+        { t: "پوشیدن و درآوردن", e: "Putting on and taking off", w: [
+          ["ta på sig","پوشیدن","Ta på dig jackan!","put on"],["ta av sig","درآوردن","Ta av dig skorna i hallen.","take off"],["ha på sig","به تن داشتن","Hon har på sig en röd tröja.","wear, have on"],
+          ["klä på sig","لباس پوشیدن","Barnen klär på sig.","get dressed"],["byta om","لباس عوض کردن","Jag byter om efter jobbet.","get changed"],["prova","پرو کردن","Får jag prova byxorna?","try on"]] },
+        { t: "کارهای هر روز", e: "Daily routine", w: [
+          ["vakna","بیدار شدن","Jag vaknar klockan sex.","wake up"],["gå upp","از رخت‌خواب بلند شدن","Jag går upp direkt.","get up"],["duscha","دوش گرفتن","Jag duschar på morgonen.","shower"],
+          ["borsta tänderna","مسواک زدن","Borsta tänderna innan du sover!","brush your teeth"],["gå och lägga sig","به رخت‌خواب رفتن","Jag går och lägger mig klockan elva.","go to bed"],["somna","خواب رفتن","Jag somnade framför tv:n.","fall asleep"]] },
+        { t: "کارهای خانه", e: "Housework", w: [
+          ["laga mat","آشپزی کردن","Jag lagar mat varje kväll.","cook"],["diska","ظرف شستن","Vem diskar idag?","do the dishes"],["tvätta","لباس شستن","Jag tvättar på söndagar.","do the laundry"],
+          ["dammsuga","جاروبرقی کشیدن","Jag dammsuger vardagsrummet.","vacuum"],["städa","تمیز کردن خانه","Vi städar på lördag.","clean"],["bädda sängen","مرتب کردن تخت","Bädda sängen innan du går!","make the bed"],
+          ["slänga soporna","بیرون بردن زباله","Kan du slänga soporna?","take out the rubbish"],["boka tvättstugan","رزرو کردن رخت‌شوی‌خانهٔ ساختمان","Jag har bokat tvättstugan på tisdag.","book the laundry room"]] },
+        { t: "آخر هفته و تفریح", e: "Weekend and free time", w: [
+          ["gå på bio","سینما رفتن","Ska vi gå på bio i kväll?","go to the cinema"],["träffa vänner","دیدن دوستان","I helgen träffade jag vänner.","meet friends"],
+          ["ta en promenad","قدم زدن","Vi tar en promenad i skogen.","go for a walk"],["gå ut och äta","بیرون غذا خوردن","På fredag går vi ut och äter.","go out to eat"],
+          ["fredagsmys","شب جمعهٔ خانوادگی و دنج","Vi har fredagsmys med tacos.","cosy Friday night in"]] },
+        { t: "رفتن با وسیله", e: "Getting around", w: [
+          ["gå till fots","پیاده رفتن","Jag går till fots till jobbet.","walk, go on foot"],["åka buss, åka tåg","با اتوبوس یا قطار رفتن (åka یعنی با وسیله رفتن)","Jag åker buss till stan.","go by bus, go by train"],
+          ["köra bil","رانندگی کردن","Kan du köra bil?","drive a car"],["cykla","دوچرخه‌سواری کردن، با دوچرخه رفتن","Jag cyklar till jobbet på sommaren.","cycle"],
+          ["flyga","با هواپیما رفتن","Vi flyger till Teheran i sommar.","fly"],["ta bussen","اتوبوس گرفتن","Jag tar bussen klockan sju.","take the bus"],
+          ["med tåg","با قطار","Vi reser med tåg till Göteborg.","by train"],["byta tåg","قطار عوض کردن","Du måste byta tåg i Uppsala.","change trains"]] },
+        { t: "سوار و پیاده شدن", e: "Getting on and off", w: [
+          ["stiga på bussen","سوار اتوبوس یا قطار شدن","Jag stiger på bussen vid skolan.","get on the bus"],["stiga av tåget","پیاده شدن از اتوبوس یا قطار","Vi stiger av tåget i Lund.","get off the train"],
+          ["sätta sig i bilen","سوار ماشین یا تاکسی شدن","Vi satte oss i taxin vid stationen.","get into the car"],["gå ur bilen","پیاده شدن از ماشین","Han gick ur bilen vid affären.","get out of the car"],
+          ["gå ombord på planet","سوار هواپیما شدن","Vi går ombord på planet klockan nio.","board the plane"],["sitta upp på hästen","سوار اسب شدن","Hon sitter upp på hästen.","get on the horse"],
+          ["sitta av","پیاده شدن از اسب","Ryttaren satt av vid stallet.","get off the horse"],["sätta sig på cykeln","سوار دوچرخه شدن","Jag sätter mig på cykeln och åker.","get on the bike"],
+          ["kliva av cykeln","پیاده شدن از دوچرخه","Kliv av cykeln vid övergångsstället.","get off the bike"],["missa bussen","به اتوبوس نرسیدن","Jag missade bussen i morse.","miss the bus"],
+          ["hinna med tåget","به قطار رسیدن","Vi hann med tåget i sista sekunden.","catch the train in time"]] }
+      ],
+      [
+        { t: "بچه‌ها و مدرسه", e: "Children and school", w: [
+          ["hämta barnen","دنبال بچه‌ها رفتن، آوردنشان از مدرسه","Jag hämtar barnen på skolan klockan fyra.","pick up the children"],["lämna barnen på skolan","بچه‌ها را به مدرسه بردن","Jag lämnar barnen på skolan på morgonen.","drop the children off at school"],
+          ["skjutsa","کسی را با ماشین رساندن","Kan du skjutsa mig till stationen?","give someone a lift"],["ett föräldramöte","جلسه اولیا","I kväll har vi föräldramöte.","a parents' meeting"],
+          ["vabba","مرخصی برای مراقبت از بچهٔ بیمار","Jag vabbar idag, min son har feber.","stay home with a sick child"],["läxor","تکلیف مدرسه","Har du gjort dina läxor?","homework"],
+          ["Han går i nian.","او کلاس نهم است","Min son går i nian.","He is in ninth grade."]] },
+        { t: "سلامت و درمانگاه", e: "Health and the clinic", w: [
+          ["Jag har ont i huvudet.","سرم درد می‌کند","Jag har ont i huvudet idag.","I have a headache."],["vara förkyld","سرما خوردن","Jag är förkyld.","have a cold"],["ha feber","تب داشتن","Hon har feber.","have a fever"],
+          ["boka tid","وقت گرفتن","Jag vill boka tid hos läkaren.","book an appointment"],["ringa 1177","زنگ زدن به ۱۱۷۷ (مشاوره پزشکی)","Ring 1177 om du är osäker.","call 1177 (health advice)"],
+          ["hämta ut medicin","گرفتن دارو از داروخانه","Jag hämtar ut medicinen på apoteket.","collect medicine"],["Krya på dig!","زود خوب شوی!","Är du sjuk? Krya på dig!","Get well soon!"]] },
+        { t: "تلفن", e: "On the phone", w: [
+          ["Det är Majid.","مجید هستم (پشت تلفن)","Hej, det är Majid.","This is Majid speaking."],["Kan jag få prata med …?","می‌توانم با … صحبت کنم؟","Kan jag få prata med Anna?","Can I speak to …?"],
+          ["Jag ringer om …","دربارهٔ … زنگ می‌زنم","Jag ringer om min tid i morgon.","I'm calling about …"],["ringa tillbaka","دوباره زنگ زدن، جواب تماس را دادن","Kan du ringa tillbaka senare?","call back"],
+          ["lämna ett meddelande","پیغام گذاشتن","Vill du lämna ett meddelande?","leave a message"],["lägga på","قطع کردن تلفن","Han lade på innan jag hann svara.","hang up"]] },
+        { t: "اداره و فرم", e: "Offices and forms", w: [
+          ["fylla i en blankett","فرم پر کردن","Fyll i blanketten, tack.","fill in a form"],["skriva under","امضا کردن","Skriv under här.","sign"],
+          ["ansöka om","درخواست دادن برای","Jag ska ansöka om ett nytt pass.","apply for"],["logga in med BankID","ورود با BankID","Logga in med BankID på 1177.","log in with BankID"],
+          ["ta en kölapp","گرفتن کاغذ نوبت","Ta en kölapp och vänta.","take a queue ticket"],["ett personnummer","شماره شخصی","Vad är ditt personnummer?","a personal identity number"]] },
+        { t: "وقت و قرار", e: "Appointments and plans", w: [
+          ["avboka en tid","لغو کردن وقت","Jag måste avboka min tid.","cancel an appointment"],["flytta en tid","جابه‌جا کردن وقت","Kan jag flytta min tid till fredag?","move an appointment"],
+          ["Passar det på tisdag?","سه‌شنبه برایت مناسب است؟","Passar det på tisdag klockan tio?","Does Tuesday suit you?"],["Jag hinner inte.","وقت نمی‌کنم، نمی‌رسم","Förlåt, jag hinner inte idag.","I don't have time."],
+          ["komma för sent","دیر رسیدن","Jag kom för sent till mötet.","be late"],["för en vecka sedan","یک هفته پیش","Jag flyttade hit för en vecka sedan.","a week ago"],["om en vecka","یک هفتهٔ دیگر","Kursen slutar om en vecka.","in a week"]] },
+        { t: "هوا", e: "The weather", w: [
+          ["Det regnar.","باران می‌بارد","Det regnar, ta paraply!","It's raining."],["Det snöar.","برف می‌بارد","Titta, det snöar ute!","It's snowing."],["Det blåser.","باد می‌آید","Det blåser mycket idag.","It's windy."],
+          ["minusgrader","دمای زیر صفر","Det är tio minusgrader.","degrees below zero"],["Det är halt.","زمین لیز است","Gå försiktigt, det är halt.","It's slippery."],["Solen skiner.","آفتاب می‌تابد","Idag skiner solen.","The sun is shining."]] }
+      ],
+      [
+        { t: "نظر دادن", e: "Giving opinions", w: [
+          ["Jag tycker att …","به نظرم …","Jag tycker att filmen var bra.","I think (opinion) …"],["Jag tror att …","فکر می‌کنم (حدس می‌زنم) …","Jag tror att det blir regn.","I believe …"],
+          ["Jag håller med.","موافقم","Jag håller med dig.","I agree."],["Det beror på.","بستگی دارد","– Är det dyrt? – Det beror på.","It depends."],["Det stämmer.","درست است","Det stämmer, kursen börjar klockan nio.","That's right."]] },
+        { t: "گذاشتن و قرار داشتن", e: "Putting things and where they are", w: [
+          ["lägga / ligga","خوابیده گذاشتن / خوابیده بودن","Jag lägger boken på bordet. Nu ligger den där.","lay / lie"],["ställa / stå","ایستاده گذاشتن / ایستاده بودن","Jag ställer glaset på bordet. Nu står det där.","put upright / stand"],
+          ["sätta / sitta","نشاندن، جا دادن / نشسته بودن","Jag sätter mig på stolen. Nu sitter jag.","set, seat / sit"],["hänga","آویزان کردن، آویزان بودن","Jackan hänger i hallen.","hang"],
+          ["Boken ligger på bordet.","کتاب روی میز است","Var är boken? Den ligger på bordet.","The book is on the table."],["Glaset står på bordet.","لیوان روی میز است","Var är glaset? Det står på bordet.","The glass is on the table."]] },
+        { t: "فعل‌های گیج‌کننده", e: "Tricky verbs", w: [
+          ["veta","دانستن (خبر داشتن)","Jag vet inte var han bor.","know (a fact)"],["känna","شناختن (کسی را)","Känner du Anna?","know (a person)"],["kunna","بلد بودن (مهارت)","Jag kan lite svenska.","know how, can"],
+          ["lära sig","یاد گرفتن","Jag lär mig svenska.","learn"],["lära ut","یاد دادن","Hon lär ut matematik.","teach"],["låna","قرض گرفتن","Får jag låna din penna?","borrow"],
+          ["låna ut","قرض دادن","Jag kan låna ut min bil.","lend"],["hyra","اجاره کردن","Vi hyr en lägenhet.","rent (from someone)"],["hyra ut","اجاره دادن","De hyr ut sin stuga på sommaren.","rent out"]] },
+        { t: "احساسات", e: "Feelings", w: [
+          ["glad","خوشحال","Jag är glad idag.","happy"],["ledsen","ناراحت","Hon är ledsen.","sad"],["arg","عصبانی","Varför är du arg?","angry"],["orolig","نگران","Jag är orolig för provet.","worried"],
+          ["Jag har tråkigt.","حوصله‌ام سر رفته","Jag har tråkigt, ska vi göra något?","I'm bored."],["längta efter","دلتنگ … بودن","Jag längtar efter min familj.","long for, miss"],
+          ["vara rädd för","ترسیدن از","Han är rädd för hundar.","be afraid of"],["Det känns bra.","حس خوبی دارد","Det känns bra att vara hemma.","It feels good."]] },
+        { t: "دعوت، پیشنهاد و رد کردن", e: "Inviting and saying no", w: [
+          ["Ska vi …?","برویم …؟ (پیشنهاد)","Ska vi fika?","Shall we …?"],["Vill du följa med?","با ما می‌آیی؟","Vi går på bio. Vill du följa med?","Do you want to come along?"],
+          ["Gärna!","با کمال میل!","– Vill du ha kaffe? – Gärna!","Gladly!"],["Tyvärr kan jag inte.","متأسفانه نمی‌توانم","Tyvärr kan jag inte på lördag.","Unfortunately I can't."],
+          ["Vi hörs!","در تماس باشیم","Ha det bra, vi hörs!","Talk soon!"],["Hör av dig!","خبرم کن","Hör av dig när du är framme.","Get in touch!"]] },
+        { t: "واژه‌های کوچک گفتاری", e: "Small spoken words", w: [
+          ["ju","که (چیزی که هر دو می‌دانیم)","Det vet du ju!","as you know"],["väl","لابد، دیگه، نه؟","Du kommer väl i morgon?","surely, I suppose"],["nog","احتمالاً","Det blir nog regn.","probably"],
+          ["faktiskt","در واقع","Det var faktiskt gott.","actually"],["typ","مثلاً، یه جورایی","Det tar typ tio minuter.","like, sort of"],["alltså","یعنی","Alltså, jag menar att jag är trött.","I mean, so"],
+          ["ändå","با این حال","Det regnade, men vi gick ut ändå.","still, anyway"],["i alla fall","به هر حال","Tack i alla fall!","anyway, at least"],["eller hur?","مگه نه؟","Det är kallt, eller hur?","isn't it?"]] }
+      ],
+      [
+        { t: "کاریابی و مصاحبه", e: "Job hunting and interviews", w: [
+          ["söka jobb","دنبال کار گشتن","Jag söker jobb som utvecklare.","look for a job"],["ett personligt brev","نامهٔ انگیزه","Jag skriver ett personligt brev.","a cover letter"],
+          ["bli kallad till intervju","به مصاحبه دعوت شدن","Jag blev kallad till intervju!","be invited to an interview"],["en provanställning","استخدام آزمایشی","Det börjar med sex månaders provanställning.","a probationary period"],
+          ["en fast anställning","استخدام دائم","Jag har en fast anställning.","a permanent job"],["en lön","حقوق","Vilken lön har du tänkt dig?","a salary"]] },
+        { t: "جلسهٔ کاری", e: "Work meetings", w: [
+          ["en dagordning","دستور جلسه","Har alla sett dagordningen?","an agenda"],["ta upp en fråga","موضوعی را مطرح کردن","Jag vill ta upp en fråga om releasen.","raise a question"],
+          ["gå igenom","مرور کردن","Vi går igenom planen.","go through"],["komma överens","به توافق رسیدن","Vi kom överens om datumet.","agree"],
+          ["fatta ett beslut","تصمیم گرفتن","Vi måste fatta ett beslut idag.","make a decision"],["skjuta upp mötet","عقب انداختن جلسه","Kan vi skjuta upp mötet en timme?","postpone the meeting"],
+          ["ställa in mötet","لغو کردن جلسه","Chefen ställde in mötet.","cancel the meeting"]] },
+        { t: "کار برنامه‌نویسی", e: "Software work", w: [
+          ["rätta en bugg","رفع باگ","Jag rättade en bugg i inloggningen.","fix a bug"],["granska kod","بازبینی کد","Kan du granska min kod?","review code"],
+          ["en driftstörning","اختلال در سرویس","Vi har en driftstörning i systemet.","an outage"],["en release","انتشار نسخهٔ جدید","Nästa release är på torsdag.","a release"],
+          ["ett stand-up-möte","جلسهٔ کوتاه روزانهٔ تیم","Vi har stand-up-möte klockan nio.","a stand-up meeting"]] },
+        { t: "پول و بانک", e: "Money and banking", w: [
+          ["betala räkningar","پرداخت قبض‌ها","Jag betalar räkningar i slutet av månaden.","pay bills"],["föra över pengar","انتقال پول","Jag för över pengar till sparkontot.","transfer money"],
+          ["en faktura","صورت‌حساب","Fakturan ska betalas inom 30 dagar.","an invoice"],["autogiro","پرداخت خودکار","Jag betalar hyran via autogiro.","direct debit"],
+          ["spara","پس‌انداز کردن","Vi sparar till en resa.","save"],["låna pengar","وام گرفتن","De lånade pengar till huset.","borrow money, take a loan"]] },
+        { t: "اجاره و مسکن", e: "Renting and housing", w: [
+          ["en hyresvärd","صاحب‌خانه","Jag ringde hyresvärden om värmen.","a landlord"],["ett andrahandskontrakt","قرارداد اجارهٔ دست دوم","Jag har ett andrahandskontrakt.","a sublet contract"],
+          ["flytta in / flytta ut","اسباب‌کشی به خانه / از خانه","Vi flyttar in den första december.","move in / move out"],["säga upp kontraktet","فسخ قرارداد","Jag har sagt upp kontraktet.","give notice on the contract"],
+          ["en bostadskö","صف نوبت مسکن","Jag står i bostadskön.","a housing queue"]] },
+        { t: "خبر و جامعه", e: "News and society", w: [
+          ["enligt …","به گزارشِ …، طبق …","Enligt SMHI blir det snö.","according to"],["kommunen","شهرداری","Kommunen bygger en ny skola.","the municipality"],["regeringen","دولت","Regeringen har en ny plan.","the government"],
+          ["öka","افزایش یافتن","Priserna ökar.","increase"],["minska","کاهش یافتن","Arbetslösheten minskar.","decrease"],["procent","درصد","Hyran höjs med fyra procent.","per cent"]] }
+      ],
+      [
+        { t: "اصطلاحات رایج", e: "Common expressions", w: [
+          ["Ta det lugnt!","آرام باش، عجله نکن","Ta det lugnt, vi har tid.","Take it easy!"],["Det spelar ingen roll.","فرقی نمی‌کند","Te eller kaffe? Det spelar ingen roll.","It doesn't matter."],
+          ["ha bråttom","عجله داشتن","Förlåt, jag har bråttom.","be in a hurry"],["hålla tummarna","برای کسی آرزوی موفقیت کردن","Jag håller tummarna för dig!","keep your fingers crossed"],
+          ["lagom","به اندازه، نه کم نه زیاد","Kaffet är lagom varmt.","just right"],["Det är lugnt.","مشکلی نیست","– Förlåt! – Det är lugnt.","It's fine."]] },
+        { t: "زمان در جمله", e: "Time words", w: [
+          ["redan","قبلاً، از همین حالا","Jag har redan ätit.","already"],["fortfarande","هنوز (ادامه دارد)","Han bor fortfarande i Malmö.","still"],["inte längre","دیگر نه","Han bor inte längre här.","no longer"],
+          ["inte än","هنوز نه","Jag har inte ätit än.","not yet"],["snart","به‌زودی","Vi ses snart!","soon"],["äntligen","بالاخره","Äntligen fredag!","finally"]] },
+        { t: "جشن‌ها", e: "Holidays", w: [
+          ["God jul!","کریسمس مبارک!","God jul och gott nytt år!","Merry Christmas!"],["Gott nytt år!","سال نو مبارک!","Gott nytt år! Vi ses nästa år.","Happy New Year!"],
+          ["midsommar","جشن نیمهٔ تابستان","På midsommar dansar vi runt midsommarstången.","Midsummer"],["påsk","عید پاک","Vi är lediga i påsk.","Easter"],
+          ["Grattis på födelsedagen!","تولدت مبارک!","Grattis på födelsedagen, Majid!","Happy birthday!"]] },
+        { t: "مرور: هفته‌های ۱ تا ۳", e: "Review: weeks 1 to 3", rev: [1, 3] },
+        { t: "مرور: هفته‌های ۴ و ۵", e: "Review: weeks 4 and 5", rev: [4, 5] },
+        { t: "مرور: هفته‌های ۶ و ۷", e: "Review: weeks 6 and 7", rev: [6, 7] }
+      ]
+    ],
   },
   en: {
     code: "en", name: "انگلیسی", english: "English", defaultStart: "2026-11-03", weeks: 8,
@@ -908,6 +1120,57 @@ function starterButton(label) {
   if (!starterBusy && !missing) return null;
   return el("button", { id: "starterBtn", class: "primary", disabled: !!starterBusy, text: starterBusy ? tx("در حال افزودن… {0} از {1}", faNum(starterBusy.done), faNum(starterBusy.total)) : label(missing), onclick: addStarter });
 }
+/* Everyday phrases: a fixed list per course day beside the grammar (COURSES.sv.phrases). Day 7 reviews the
+   week; a day with rev reviews earlier weeks and shows the phrases still missing from the cards or forgotten
+   in review. Added phrases become ordinary cards (source "phrase"), so spaced review covers them. */
+function dayPhrases(di) {
+  const P = C().phrases, wk = P && P[di.week - 1]; if (!wk) return null;
+  if (di.d === 7) return { t: tx("مرور اصطلاحات این هفته"), items: wk.flatMap(x => x.w || []), review: true };
+  const x = wk[di.d - 1]; if (!x) return null;
+  const t = isFa() ? x.t : x.e;
+  if (!x.rev) return { t, items: x.w || [] };
+  const all = P.slice(x.rev[0] - 1, x.rev[1]).flat().flatMap(y => y.w || []);
+  const lapses = it => { const c = findCard(it[0]); return c ? c.lapses || 0 : -1; };
+  const weak = all.filter(it => lapses(it) > 0).sort((a, b) => lapses(b) - lapses(a)).slice(0, 15);
+  return { t, items: [...weak, ...all.filter(it => lapses(it) < 0)], all, mix: true };
+}
+const phraseMissing = items => items.filter(it => !findCard(it[0]));
+let phraseBusy = null;
+async function addPhrases(items) {
+  if (phraseBusy) return;
+  const list = phraseMissing(items); if (!list.length) return;
+  phraseBusy = { done: 0, total: list.length }; render();
+  let n = 0;
+  try {
+    for (const [f, fa, ex, en] of list) {
+      await addCard(f, isFa() ? fa : en, ex, "phrase"); n++; phraseBusy.done = n;
+      const b = document.getElementById("phraseBtn"); if (b) b.textContent = tx("در حال افزودن… {0} از {1}", faNum(n), faNum(list.length));
+    }
+    toast(tx("{0} اصطلاح به واژه‌ها اضافه شد", faNum(n)));
+  } catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : n ? tx("{0} واژه اضافه شد؛ برای بقیه دوباره بزن.", faNum(n)) : tx("افزوده نشد؛ دوباره امتحان کن.")); }
+  phraseBusy = null; render();
+}
+function phraseList(items) {
+  return el("div", null, ...items.map(([f, fa, ex, en]) => el("div", { class: "li" },
+    el("div", null, el("div", null, sv(f, "b"), " · ", el("span", { text: isFa() ? fa : en })), el("div", { class: "sv small muted", lang: TL(), text: ex })),
+    sayBtn(f + ". " + ex, { small: true }))));
+}
+function phraseStep(di) {
+  const P = dayPhrases(di); if (!P) return null;
+  const missing = () => phraseMissing(P.mix ? P.all : P.items);
+  return { id: "phrases", title: tx("اصطلاحات روزمره: {0}", P.t), minutes: 15, auto: true, detect: () => !phraseBusy && !missing().length,
+    why: P.mix ? tx("مرور اصطلاحات هفته‌های گذشته: اول آن‌هایی که در مرور کارت‌ها فراموش کرده بودی، بعد آن‌هایی که هنوز به واژه‌ها اضافه نشده‌اند.")
+      : P.review ? tx("همه اصطلاحات این هفته یک‌جا. اگر روزی را جا انداخته‌ای، اینجا اضافه‌شان کن.")
+      : tx("این‌ها قاعده نیستند؛ باید همین‌طور یادشان بگیری. هر کدام را بلند بخوان، جمله نمونه را گوش بده و بعد به واژه‌ها اضافه کن تا در مرور فاصله‌دار بیایند."),
+    body: () => {
+      if (P.mix && !P.items.length) return [el("p", { class: "note info", text: tx("همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.") })];
+      const list = phraseList(P.items);
+      return [P.review || P.items.length > 15 ? el("details", null, el("summary", { class: "small", text: tx("دیدن {0} اصطلاح", faNum(P.items.length)) }), list) : list];
+    },
+    actions: () => { const m = missing().length; return m || phraseBusy ? [el("button", { id: "phraseBtn", class: "primary", disabled: !!phraseBusy,
+      text: phraseBusy ? tx("در حال افزودن… {0} از {1}", faNum(phraseBusy.done), faNum(phraseBusy.total)) : tx("افزودن {0} اصطلاح به واژه‌ها", faNum(m)), onclick: () => addPhrases(P.mix ? P.all : P.items) })] : []; } };
+}
+const phrasesFor = di => { const P = dayPhrases(di); return P && !P.mix ? P.items.map(x => x[0]) : []; };
 /* Fill missing phonetics (IPA + Persian-letter approximation) for cards, in batches, and store them on the card. */
 const pronBusy = new Set();
 async function ensurePron(cards, onDone) {
@@ -1105,7 +1368,8 @@ function dayExercisePrompt(di, kinds, n) {
   return `Create ${n} short ${C().english} exercises for ${aNL()}-speaking learner at CEFR ${level()}. Course week ${di.week}, day ${di.d}. This week's grammar: ${di.plan ? di.plan.g : "review"}. Today: ${part}.
 ${topic ? "Today's lesson topic: " + topic + "\n" : ""}${L && L.text ? "Today's lesson (practise exactly what it teaches):\n\"\"\"\n" + unmark(L.text).slice(0, 2500) + "\n\"\"\"\n" : ""}Most items practise today's grammar, from easy to harder.${errs ? ` ${vol(4, 1, 8)} items practise these recurring errors of the learner:\n${errs}` : ""}
 Where it fits, use these words the learner is learning: ${words.join(", ") || "(none)"}.
-Use these kinds, spread evenly:
+${phrasesFor(di).length ? `${vol(3, 1, 6)} items practise today's everyday phrases (fixed expressions, not grammar): ${phrasesFor(di).join(" / ")}.
+` : ""}Use these kinds, spread evenly:
 ${exKindSpec(kinds)}
 ${exJsonSpec()}`;
 }
@@ -1763,8 +2027,9 @@ function buildSteps(di, withSetup) {
   const cardsStep = { id: "cards", title: tx("مرور کارت‌ها"), minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: tx("مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن."),
     actions: () => [el("button", { class: "primary", text: tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards") })] };
+  const phrases = phraseStep(di);
   if (d === 7) {
-    steps.push(cardsStep,
+    steps.push(...[phrases].filter(Boolean), cardsStep,
       { id: "test-read", title: tx("آزمون خواندن"), minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده."), actions: () => [el("button", { class: "primary", text: tx("شروع خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
       { id: "test-write", title: tx("آزمون نوشتن"), minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: tx("بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن."), actions: () => [el("button", { class: "primary", text: tx("شروع نوشتن"), onclick: () => goTo("#writing") })] },
       { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.rpPick = null; }) }), el("button", { text: tx("مکالمه آزاد"), onclick: () => goTo("#talk", () => openFreeTalk("gpt")) })] },
@@ -1777,7 +2042,7 @@ function buildSteps(di, withSetup) {
   steps.push(
     { id: "grammar", title: tx("درس گرامر"), minutes: 40, auto: false, logMinutes: true,
       actions: () => [el("button", { class: "primary", text: tx("باز کردن درس گرامر"), onclick: () => goTo("#lesson") })] },
-    cardsStep);
+    ...[phrases].filter(Boolean), cardsStep);
   // Fresh words belong to the words tab, so they follow the card review.
   const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
   if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < vol(20, 5, 50)) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
@@ -1827,6 +2092,7 @@ function sessionPrompt(di) {
     p ? tx("گرامر این هفته: {0}.", p.g) : "",
     topic ? tx("درس گرامر امروز: {0}.", topic) : "",
     ex.length ? tx("جمله‌های نمونه درس امروز: {0}", ex.join(" / ")) : "",
+    phrasesFor(di).length ? tx("اصطلاحات روزمره امروز: {0}. در نقش‌آفرینی موقعیتی بساز که مجبور شوم این‌ها را به کار ببرم.", phrasesFor(di).join(" / ")) : "",
     words.length ? tx("واژه‌هایی که تا امروز یاد گرفته‌ام: {0}. تا می‌توانی فقط از همین واژه‌ها و واژه‌های خیلی ساده و پرکاربرد استفاده کن. اگر واژه تازه‌ای لازم شد، حداکثر ۳ واژه تازه در کل جلسه.", words.join(", ")) : tx("هنوز واژه زیادی بلد نیستم؛ فقط از ساده‌ترین واژه‌ها استفاده کن."),
     errs.length ? tx("خطاهای تکراری من: {0}. سؤال‌هایی بپرس که مجبور شوم همین ساختارها را به کار ببرم.", errs.join(tx("؛ "))) : "",
     tx("روال جلسه، حدود ۱۵ دقیقه:"),
@@ -3499,7 +3765,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.2.2", APP_DATE = "2026-11-06";
+const APP_VERSION = "1.3.0", APP_DATE = "2026-11-07";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -3962,6 +4228,16 @@ const UI_EN = {
 "متن انتخاب شد؛ کپی کن.": "Text selected; copy it.",
 "این پیام را در یک گفت‌وگوی تازه، داخل همان Project {0} ChatGPT، اول بفرست و بعد حالت صوتی را روشن کن. این پیام به ChatGPT می‌گوید تا امروز چه یاد گرفته‌ای، تا مکالمه در همان محدوده بماند.": "Send this message first in a new chat inside the same {0} Project in ChatGPT, then turn on voice mode. It tells ChatGPT what you have learned so far, so the conversation stays within it.",
 "دیدن متن پیام": "View the message",
+"مرور اصطلاحات این هفته": "Review of this week's phrases",
+"اصطلاحات روزمره: {0}": "Everyday phrases: {0}",
+"{0} اصطلاح به واژه‌ها اضافه شد": "{0} phrases added to your words",
+"مرور اصطلاحات هفته‌های گذشته: اول آن‌هایی که در مرور کارت‌ها فراموش کرده بودی، بعد آن‌هایی که هنوز به واژه‌ها اضافه نشده‌اند.": "Review of the phrases from earlier weeks: first the ones you forgot in card review, then the ones not yet added to your words.",
+"همه اصطلاحات این هفته یک‌جا. اگر روزی را جا انداخته‌ای، اینجا اضافه‌شان کن.": "All of this week's phrases in one place. If you skipped a day, add them here.",
+"این‌ها قاعده نیستند؛ باید همین‌طور یادشان بگیری. هر کدام را بلند بخوان، جمله نمونه را گوش بده و بعد به واژه‌ها اضافه کن تا در مرور فاصله‌دار بیایند.": "These are not rules; they are learned as they are. Read each one aloud, listen to the example, then add them to your words so they come up in spaced review.",
+"همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.": "All the phrases of these weeks are in your words, and you have not forgotten any of them.",
+"دیدن {0} اصطلاح": "Show {0} phrases",
+"افزودن {0} اصطلاح به واژه‌ها": "Add {0} phrases to your words",
+"اصطلاحات روزمره امروز: {0}. در نقش‌آفرینی موقعیتی بساز که مجبور شوم این‌ها را به کار ببرم.": "Today's everyday phrases: {0}. In the role-play, make a situation where I have to use them.",
 "گذشته": "past",
 "آزمون هفته ": "Week test",
 "هفته ": "Week",
