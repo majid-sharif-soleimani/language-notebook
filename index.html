@@ -64,7 +64,7 @@ nav.tabs{position:fixed;inset:auto 0 0 0;z-index:8;background:var(--surface);bor
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px))}
 nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 /* Sections with more than one page show their pages as a row of chips at the top of the page. */
-.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 4px;margin-bottom:-4px}
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 1px;margin-block:-6px -10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdrH,62px));z-index:4;background:var(--bg)}
 .subnav::-webkit-scrollbar{display:none}
 .subnav a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .subnav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -194,7 +194,7 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .check > div{min-width:0;flex:1}
 .note{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
 .note.info{background:var(--accent-soft);color:var(--accent)}
-.li.phrase{flex-wrap:wrap}.li.phrase>.prule{flex:1 0 100%;margin-bottom:2px}
+.li.phrase{flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:6px 10px}.li.phrase>.prule{flex:1 0 100%;margin-bottom:2px}.li.phrase>.pbody{flex:1 1 0;display:flex;flex-direction:column;gap:4px}.li.phrase>.pbody>button{align-self:flex-start;margin-top:4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;max-width:90vw}
 .grid-scores{overflow-x:auto}
 .grid-scores table{border-collapse:collapse;font-size:13px;min-width:100%}
@@ -1188,11 +1188,12 @@ function phraseList(items) {
     const [f, fa, ex, en] = it, st = phraseEx[cardKey(f)];
     const more = S.sample ? el("button", { type: "button", class: "ghost small", disabled: !!(st && st.busy), text: st && st.busy ? tx("در حال آماده‌سازی…") : st && st.items.length ? tx("باز هم مثال") : tx("مثال بیشتر"), onclick: () => morePhraseExamples(it) }) : null;
     const rule = phraseRule(f);
+    // The speaker comes first on every line, for the phrase and for its extra examples alike.
     return el("div", { class: "li phrase" }, rule ? el("div", { class: "note info prule" }, el("b", { text: tx("قاعده: ") }), ...mixedText(rule)) : null,
-      el("div", null, el("div", null, sv(f, "b"), " · ", el("span", { text: isFa() ? fa : en })), svText(ex, { class: "sv small muted" }, "div"),
+      sayBtn(f + ". " + ex, { small: true }),
+      el("div", { class: "pbody" }, el("div", null, sv(f, "b"), " · ", el("span", { text: isFa() ? fa : en })), svText(ex, { class: "sv small muted" }, "div"),
         ...(st ? st.items : []).map(x => el("div", { class: "row", style: "gap:6px;align-items:center" }, sayBtn(x.sv, { small: true }), el("div", null, svText(x.sv, { class: "sv small" }, "div"), x.fa ? el("div", { class: "small muted", text: x.fa }) : null))),
-        more),
-      sayBtn(f + ". " + ex, { small: true }));
+        more));
   }));
 }
 function phraseStep(di) {
@@ -1780,6 +1781,8 @@ function buildNav() {
     return a;
   }));
 }
+/* The header height feeds --hdrH, so the page chips (.subnav) stick right below the header. */
+(() => { const h = document.querySelector("header.top"); if (!h || !window.ResizeObserver) return; new ResizeObserver(() => document.documentElement.style.setProperty("--hdrH", h.offsetHeight + "px")).observe(h); })();
 function subNav() {
   const g = navGroupOf(current); if (g.pages.length < 2) return null;
   return el("nav", { class: "subnav", "aria-label": tx(g.label) }, ...g.pages.map(([tab, label]) => {
@@ -3811,7 +3814,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.5.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.5.1", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
