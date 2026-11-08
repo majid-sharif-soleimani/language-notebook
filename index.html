@@ -1149,7 +1149,7 @@ function weekMinutes() {
 }
 // #endregion STATE
 
-// #region DATA — Writes: sessions, readings, applyAnalysis, cards, starter words, day phrases, pronunciation/example fill, card sessions and grading
+// #region DATA — Writes: sessions, readings, applyAnalysis, cards, starter words, day words (makeDayWords), day phrases, pronunciation/example fill, card sessions and grading
 /* ---------- Data layer ---------- */
 /* A session counts for the course day it was done for: the day open in the calendar (or forDay, a YYYY-MM-DD key),
    stamped at noon of that day when it is not today, so its step is ticked on that day and not on today. */
@@ -1215,6 +1215,38 @@ function starterButton(label) {
   const missing = starterMissing().length;
   if (!starterBusy && !missing) return null;
   return el("button", { id: "starterBtn", class: "primary", disabled: !!starterBusy, text: starterBusy ? tx("در حال افزودن… {0} از {1}", faNum(starterBusy.done), faNum(starterBusy.total)) : label(missing), onclick: addStarter });
+}
+/* Words of the day: the words page reviews only the cards added today. When there are none yet, they are made
+   by themselves (the starter pack on a new course, otherwise Claude's words for this week's topic), and with
+   review set the review starts right after. */
+let dayWordsBusy = false;
+function startTodayReview() {
+  const due = dueCards();
+  if (due.length) startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, vol(100, 20, 200)));
+  else if (todayCards().length) startCardSession(extraCards(), true);
+}
+async function makeDayWords(review) {
+  if (dayWordsBusy || starterBusy) return;
+  if (!todayCards().length) {
+    if (!S.cards.length && starterMissing().length) await addStarter();
+    else {
+      if (!S.sample) { render(); return; }
+      dayWordsBusy = true; render();
+      try {
+        const w = weekInfo();
+        const r = await aiJson(cardGenPrompt(w.plan ? w.plan.s : "everyday life"), { modelTier: "quick", cache: false });
+        const have = new Set(S.cards.map(c => cardKey(c.front)));
+        const list = (r.words || []).filter(x => x && x.sv && !have.has(cardKey(x.sv)) && have.add(cardKey(x.sv)));
+        if (!list.length) throw { code: "invalid_json" };
+        for (const x of list) await addCard(x.sv, x.fa || "", x.example_sv || "", "generated", x);
+      } catch (e) { dayWordsBusy = false; toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : aiErrorText(e)); render(); return; }
+      dayWordsBusy = false;
+    }
+    // The cards listener fills S.cards a moment after the writes.
+    for (let k = 0; k < 50 && !todayCards().length; k++) await new Promise(r => setTimeout(r, 100));
+  }
+  if (review && !transient.cardSession && (current === "cards")) startTodayReview();
+  render();
 }
 /* Everyday phrases: a fixed list per course day beside the grammar (COURSES.sv.phrases). Day 7 reviews the
    week; a day with rev reviews earlier weeks and shows the phrases still missing from the cards or forgotten
@@ -1948,7 +1980,7 @@ window.addEventListener("scroll", () => requestAnimationFrame(syncSubNav), { pas
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), lbSettingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], grammar: renderAllGrammar, words: renderAllWords, drill: renderDaily, phrases: renderPhrases, allphrases: renderAllPhrases, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
-const freshTransient = () => ({ stepMin: {}, editSess: null, planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
+const freshTransient = () => ({ stepMin: {}, editSess: null, planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null, wordsReview: false, wordsAuto: null });
 const transient = freshTransient();
 
 function route() {
@@ -2234,12 +2266,13 @@ function buildSteps(di, withSetup) {
       actions: () => [el("button", { text: tx("باز کردن تنظیمات"), onclick: () => goTo("#setup") })] });
     steps.push({ id: "setup-starter", title: tx("ساختن بسته واژه پایه"), minutes: 3, setup: true, auto: true, detect: () => !starterBusy && (S.cards.some(c => c.source === "starter") || !starterMissing().length),
       why: tx("مرور فاصله‌دار از همین بسته شروع می‌شود: {0} واژه پرکاربرد هفته اول، هر کدام با جمله نمونه. این کار فقط یک بار لازم است.", faNum(C().starter.length)),
-      body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: tx("بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو.") })]; },
+      body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: tx("بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «واژه‌ها» برو.") })]; },
       actions: () => [el("button", { class: "primary", text: tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards") }), starterButton(m => m === C().starter.length ? tx("افزودن واژه‌های پایه") : tx("افزودن {0} واژه پایه باقی‌مانده", faNum(m)))].filter(Boolean) });
   }
-  const cardsStep = { id: "cards", title: tx("مرور کارت‌ها"), minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
-    why: tx("مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن."),
-    actions: () => [el("button", { class: "primary", text: tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards") })] };
+  /* Words of the day: opening it today makes the day's words if there are none yet and starts the review at once. */
+  const cardsStep = { id: "cards", title: tx("واژه‌ها"), minutes: 25, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && todayCards().length > 0 && dueCards().length === 0),
+    why: tx("واژه‌های تازه این روز را با مرور فاصله‌دار یاد بگیر. اگر هنوز ساخته نشده‌اند، با زدن دکمه ساخته می‌شوند و مرور همان‌جا شروع می‌شود."),
+    actions: () => [el("button", { class: "primary", text: di.rel === "today" ? tx("شروع مرور واژه‌ها") : tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards", di.rel === "today" ? () => { transient.wordsReview = true; } : null) })] };
   const phrases = phraseStep(di);
   if (d === 7) {
     steps.push(...[phrases].filter(Boolean), cardsStep,
@@ -2256,12 +2289,6 @@ function buildSteps(di, withSetup) {
     { id: "grammar", title: tx("درس گرامر"), minutes: 40, auto: false, logMinutes: true,
       actions: () => [el("button", { class: "primary", text: tx("باز کردن درس گرامر"), onclick: () => goTo("#lesson") })] },
     ...[phrases].filter(Boolean), cardsStep);
-  // Fresh words belong to the words tab, so they follow the card review.
-  const madeWords = () => S.cards.some(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "starter");
-  if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < vol(20, 5, 50)) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
-    steps.push({ id: "newwords", title: tx("واژه‌های تازه"), minutes: 10, auto: true, optional: true, detect: madeWords,
-      why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته {0} واژه تازه بساز.", faNum(vol(20, 6, 40))),
-      actions: () => [el("button", { class: "primary", text: tx("باز کردن ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
   steps.push(
     { id: "drill", title: tx("تمرین روز"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
       why: (lessonTopic(di) ? tx("تمرین روی درس این روز: {0}.", lessonTopic(di)) : tx("تمرین روی گرامر این روز.")) + " " + tx("ترجمه، جای خالی و بازنویسی جمله، همراه با چند سؤال از خطاهای تکراری‌ات."),
@@ -2540,6 +2567,17 @@ function renderCards() {
   const di = currentDay(), isToday = di.rel === "today", canAdd = isToday || todayN() < 1;
   const todays = isToday ? todayCards() : S.cards.filter(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "manual").sort((a, b) => (a.created || 0) - (b.created || 0));
   out.push(dayPageHead(di, tx("واژه‌ها"), null, tx("واژه‌های امروز")));
+  /* Today: the day's words are made on the first visit if there are none, and opening the page from the plan
+     («شروع مرور واژه‌ها») starts the review at once. */
+  if (isToday && S.loaded.cards && !dayWordsBusy && !starterBusy) {
+    const go = transient.wordsReview || (!todays.length && S.cards.length && transient.wordsAuto !== di.key);
+    if (go) { transient.wordsReview = false; transient.wordsAuto = di.key; setTimeout(() => makeDayWords(true), 0); }
+  }
+  if (isToday && dayWordsBusy) out.push(el("section", { class: "block" }, el("p", { class: "note info", text: tx("Claude در حال ساختن واژه‌های امروز… کمی صبر کن؛ مرور خودش شروع می‌شود.") })));
+  else if (isToday && !todays.length && !starterBusy && S.cards.length) {
+    const mb = el("button", { class: "primary", disabled: !S.sample, text: tx("ساختن واژه‌های امروز و شروع مرور"), onclick: () => makeDayWords(true) });
+    out.push(el("section", { class: "block" }, aiMissingNote(), el("p", { class: "small muted", text: tx("هنوز واژه‌ای برای امروز ساخته نشده.") }), el("div", { class: "row" }, mb)));
+  }
   const due = isToday ? dueCards() : [];
   const head = el("section", { class: "block" },
     el("h2", { text: isToday ? tx("مرور واژه‌های امروز") : tx("واژه‌های این روز") }),
@@ -3927,7 +3965,7 @@ function startCourseListeners() {
   }, () => {}));
   on(col("lookups").onSnapshot(q => { for (const d of q.docs) { const x = d.data(); if (x && x.fa && !lookMem.has(d.id)) rememberLookup(d.id, x); } S.loaded.lookups = true; }, () => {}));
   on(col("errors").onSnapshot(q => { S.errors = new Map(q.docs.map(d => [d.id, { ...d.data(), cat: d.id }])); rerenderIfQuiet(); }, () => {}));
-  on(col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
+  on(col("cards").onSnapshot(q => { S.cards = q.docs.map(d => ({ ...d.data(), id: d.id })); S.loaded.cards = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
   on(col("verbs").onSnapshot(q => { S.verbs = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.verbs = true; scheduleVerbScan(); rerenderIfQuiet(); }, () => {}));
   on(col("sessions").orderBy("date", "desc").limit(300).onSnapshot(q => { S.sessions = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
   on(col("exercises").orderBy("created", "desc").limit(1000).onSnapshot(q => { S.exercises = q.docs.map(d => ({ ...d.data(), id: d.id })); S.loaded.exercises = true; rerenderIfQuiet(); }, () => {}));
@@ -4047,7 +4085,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.10.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.11.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4441,10 +4479,9 @@ const UI_EN = {
 "باز کردن تنظیمات": "Open settings",
 "ساختن بسته واژه پایه": "Make the starter word pack",
 "مرور فاصله‌دار از همین بسته شروع می‌شود: {0} واژه پرکاربرد هفته اول، هر کدام با جمله نمونه. این کار فقط یک بار لازم است.": "Spaced review starts from this pack: {0} common words of the first week, each with an example sentence. This is only needed once.",
-"بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو.": "The starter word pack is made and all its words are in your cards. To review, go to the «Review cards» step.",
+"بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «واژه‌ها» برو.": "The starter word pack is made and all its words are in your cards. To review, go to the «Review cards» step.",
 "افزودن واژه‌های پایه": "Add the starter words",
 "افزودن {0} واژه پایه باقی‌مانده": "Add the {0} remaining starter words",
-"مرور کارت‌ها": "Review cards",
 "مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن.": "Reviewing at the right time moves words into long-term memory. Review today's cards to the end.",
 "کارت‌های آن روز همان روز معلوم می‌شوند.": "That day's cards are known on the day itself.",
 "الان {0} کارت آماده مرور است.": "{0} cards are ready to review now.",
@@ -4485,9 +4522,6 @@ const UI_EN = {
 "یک متن سطح‌بندی‌شده با واژه‌هایی که در حال یادگیری‌شان هستی. واژه‌های تازه را به کارت‌ها اضافه کن.": "A levelled text with words you are learning. Add the new words to your cards.",
 "یک متن کوتاه درباره موضوع این هفته بنویس. اصلاح و تحلیل آن، خطاهای تازه را به فهرست اضافه می‌کند.": "Write a short text about this week's topic. Its correction and analysis add new errors to the list.",
 "{0} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.": "Listen to real {0}: first without the text, then with it. Note down anything you didn't understand.",
-"واژه‌های تازه": "New words",
-"کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته {0} واژه تازه بساز.": "You are running low on unseen cards. Make {0} new words for this week's topic.",
-"باز کردن ساخت واژه": "Open word maker",
 "باز کردن نقش‌آفرینی": "Open role-play",
 "کپی دستورالعمل ثابت": "Copy the standing instruction",
 "کپی شد": "Copied",
@@ -4606,6 +4640,11 @@ const UI_EN = {
 "گرامر این هفته: ": "This week's grammar:",
 "درس امروز": "Today's lesson",
 "باز کردن واژه‌ها": "Open words",
+"شروع مرور واژه‌ها": "Start word review",
+"واژه‌های تازه این روز را با مرور فاصله‌دار یاد بگیر. اگر هنوز ساخته نشده‌اند، با زدن دکمه ساخته می‌شوند و مرور همان‌جا شروع می‌شود.": "Learn this day's new words with spaced review. If they have not been made yet, the button makes them and the review starts right there.",
+"Claude در حال ساختن واژه‌های امروز… کمی صبر کن؛ مرور خودش شروع می‌شود.": "Claude is making today's words… wait a moment; the review starts by itself.",
+"ساختن واژه‌های امروز و شروع مرور": "Make today's words and start the review",
+"هنوز واژه‌ای برای امروز ساخته نشده.": "No words have been made for today yet.",
 "باز کردن تمرین هدفمند": "Open targeted practice",
 "باز کردن تمرین خواندن": "Open reading practice",
 "باز کردن تمرین نوشتن": "Open writing practice",
