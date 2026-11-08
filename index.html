@@ -1156,9 +1156,9 @@ async function applyAnalysis(result, source, minutes, chosenErrors, chosenWords)
   await addSession({ kind: source, minutes: Number(minutes) || 0, topic: result.topic || "", summary: result.summary_fa || "", level: result.level_estimate || "", errorCount: chosenErrors.length, words: added, strengths: result.strengths_fa || [], focus: result.focus_fa || [] });
   return added;
 }
-async function addCard(front, back, example, source, pron) {
+async function addCard(front, back, example, source, pron, extra) {
   const p = pron && pron.ipa ? { ipa: String(pron.ipa), pronFa: String(pron.pron_fa || pron.pronFa || "") } : {};
-  await col("cards").add(clean({ front, back, example: example || "", ...p, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual" }));
+  await col("cards").add(clean({ front, back, example: example || "", ...p, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, created: Date.now(), source: source || "manual", ...(extra || {}) }));
 }
 /* Starter pack: a one-time set of first-week words. Words already in the cards are skipped, so pressing the
    button again never makes duplicates. Progress lives in starterBusy, so it survives the re-renders that each
@@ -1210,15 +1210,15 @@ function phraseRule(front) {
 }
 const phraseMissing = items => items.filter(it => !findCard(it[0]));
 let phraseBusy = null;
-async function addPhrases(items) {
+async function addPhrases(items, btn = "phraseBtn") {
   if (phraseBusy) return;
   const list = phraseMissing(items); if (!list.length) return;
-  phraseBusy = { done: 0, total: list.length }; render();
+  phraseBusy = { done: 0, total: list.length, btn }; render();
   let n = 0;
   try {
     for (const [f, fa, ex, en] of list) {
       await addCard(f, isFa() ? fa : en, ex, "phrase"); n++; phraseBusy.done = n;
-      const b = document.getElementById("phraseBtn"); if (b) b.textContent = tx("در حال افزودن… {0} از {1}", faNum(n), faNum(list.length));
+      const b = document.getElementById(btn); if (b) b.textContent = tx("در حال افزودن… {0} از {1}", faNum(n), faNum(list.length));
     }
     toast(tx("{0} اصطلاح به واژه‌ها اضافه شد", faNum(n)));
   } catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : n ? tx("{0} واژه اضافه شد؛ برای بقیه دوباره بزن.", faNum(n)) : tx("افزوده نشد؛ دوباره امتحان کن.")); }
@@ -1274,11 +1274,51 @@ function renderPhrases() {
   if (P.mix && !P.items.length) body.append(el("p", { class: "note info", text: tx("همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.") }));
   else body.append(phraseList(P.items));
   body.append(el("div", { class: "row" }, m || phraseBusy ? el("button", { id: "phraseBtn", class: "primary", disabled: !!phraseBusy,
-    text: phraseBusy ? tx("در حال افزودن… {0} از {1}", faNum(phraseBusy.done), faNum(phraseBusy.total)) : tx("افزودن {0} اصطلاح به واژه‌ها", faNum(m)), onclick: () => addPhrases(all) })
+    text: phraseBusy && phraseBusy.btn === "phraseBtn" ? tx("در حال افزودن… {0} از {1}", faNum(phraseBusy.done), faNum(phraseBusy.total)) : tx("افزودن {0} اصطلاح به واژه‌ها", faNum(m)), onclick: () => addPhrases(all) })
     : el("span", { class: "pill resolved", text: tx("همه در واژه‌هایت هست") })));
   return [head, body];
 }
 const phrasesFor = di => { const P = dayPhrases(di); return P && !P.mix ? P.items.map(x => x[0]) : []; };
+/* Phrase list page (#allphrases, in the More section): every everyday phrase of the course, by week and day,
+   with a search over the target-language text, the meanings and the examples. Weeks are collapsed except the current one. */
+function phraseAddButton(items, id) {
+  const m = phraseMissing(items).length;
+  if (!m && !(phraseBusy && phraseBusy.btn === id)) return el("span", { class: "pill resolved", text: tx("همه در واژه‌هایت هست") });
+  return el("button", { id, class: "primary", disabled: !!phraseBusy, onclick: () => addPhrases(items, id),
+    text: phraseBusy && phraseBusy.btn === id ? tx("در حال افزودن… {0} از {1}", faNum(phraseBusy.done), faNum(phraseBusy.total)) : tx("افزودن {0} اصطلاح به واژه‌ها", faNum(m)) });
+}
+function renderAllPhrases() {
+  const P = C().phrases || [];
+  const head = el("section", { class: "block" }, el("h2", { text: tx("فهرست اصطلاحات") }));
+  const weeks = P.map((wk, i) => ({ n: i + 1, groups: wk.map((g, d) => ({ d: d + 1, t: isFa() ? g.t : g.e, items: g.w || [] })).filter(g => g.items.length) })).filter(w => w.groups.length);
+  const all = weeks.flatMap(w => w.groups.flatMap(g => g.items));
+  if (!all.length) { head.append(el("p", { class: "note info", text: tx("این دوره هنوز فهرست اصطلاحات روزمره ندارد.") })); return [head]; }
+  const have = all.length - phraseMissing(all).length;
+  head.append(el("p", { class: "small muted", text: tx("همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.", faNum(all.length), faNum(have)) }));
+  const q = el("input", { id: "phraseSearch", type: "search", placeholder: tx("جست‌وجو…") });
+  q.value = transient.phraseSearch || "";
+  head.append(q);
+  const results = el("div");
+  const weekBlocks = weeks.map(w => {
+    const items = w.groups.flatMap(g => g.items), m = items.length - phraseMissing(items).length, plan = tPlan(C().weekPlan[w.n - 1]);
+    return el("section", { class: "block" }, el("details", { class: "exday", "data-k": "aph-" + w.n, open: w.n === weekInfo().week },
+      el("summary", null, el("span", { text: tx("هفته {0}", faNum(w.n)) + (plan && plan.t ? ": " + plan.t : "") }), el("span", { class: "small muted", style: "font-weight:400", text: tx("{0} اصطلاح · {1} در واژه‌ها", faNum(items.length), faNum(m)) })),
+      ...w.groups.map(g => el("div", { style: "margin-top:12px" }, el("h3", { text: tx("روز {0}: {1}", faNum(g.d), g.t) }), phraseList(g.items))),
+      el("div", { class: "row", style: "margin-top:10px" }, phraseAddButton(items, "phraseBtn-w" + w.n))));
+  });
+  const draw = () => {
+    const t = norm(q.value);
+    weekBlocks.forEach(b => { b.hidden = !!t; });
+    if (!t) { results.replaceChildren(); results.hidden = true; return; }
+    const hits = all.filter(it => it.some(x => norm(x).includes(t)));
+    results.hidden = false;
+    results.replaceChildren(el("section", { class: "block" }, el("p", { class: "small muted", text: hits.length ? tx("{0} اصطلاح پیدا شد", faNum(hits.length)) : tx("اصطلاحی پیدا نشد.") }),
+      hits.length ? phraseList(hits.slice(0, 60)) : null, hits.length > 60 ? el("p", { class: "small muted", text: tx("فقط ۶۰ مورد اول نشان داده شده؛ جست‌وجو را دقیق‌تر کن.") }) : null,
+      hits.length ? el("div", { class: "row" }, phraseAddButton(hits, "phraseBtn-s")) : null));
+  };
+  q.oninput = () => { transient.phraseSearch = q.value; draw(); }; draw();
+  return [head, results, ...weekBlocks];
+}
 /* Fill missing phonetics (IPA + Persian-letter approximation) for cards, in batches, and store them on the card. */
 const pronBusy = new Set();
 async function ensurePron(cards, onDone) {
@@ -1819,8 +1859,8 @@ function analysisReview(result, source, minutesInput, onSaved) {
 const NAV_ICONS = { plan: "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"/></svg>", cards: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"6\" width=\"13\" height=\"15\" rx=\"2\"/><path d=\"M8 3h11a2 2 0 0 1 2 2v13\"/></svg>", drill: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"0.8\"/></svg>", talk: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></svg>", more: "<svg viewBox=\"0 0 24 24\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg>", lesson: "<svg viewBox=\"0 0 24 24\"><path d=\"M12 6c-2.5-1.6-5.5-2-8-1.5v14c2.5-.5 5.5-.1 8 1.5 2.5-1.6 5.5-2 8-1.5v-14c-2.5-.5-5.5-.1-8 1.5z\"/><path d=\"M12 6v14\"/></svg>", leitner: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9h18v11H3z\"/><path d=\"M3 9l2-5h14l2 5\"/><path d=\"M9 13h6\"/></svg>", reading: "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/><path d=\"M12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z\"/></svg>", writing: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13 7l4 4\"/></svg>", pron: "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/></svg>", exercises: "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3\"/></svg>", verbs: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h10M4 18h6\"/><path d=\"M17 15l3 3-3 3\"/></svg>", setup: "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/></svg>", scores: "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>" };
 const NAV_GROUPS = [
   { id: "plan", label: "تکلیف", pages: [["plan", "تکلیف"]] },
-  { id: "practice", label: "تمرین", icon: "drill", pages: [["drill", "تمرین روز"], ["phrases", "اصطلاحات روزمره"], ["cards", "واژه‌ها"], ["leitner", "جعبه لایتنر"], ["reading", "خواندن"], ["writing", "نوشتن"], ["pron", "سایه‌خوانی"], ["talk", "گفت‌وگو"], ["exercises", "همه تمرین‌ها"]] },
-  { id: "more", label: "بیشتر", pages: [["lesson", "درس گرامر"], ["verbs", "صرف فعل"], ["scores", "نمره‌ها"], ["setup", "تنظیمات"]] }
+  { id: "practice", label: "تمرین", icon: "drill", pages: [["drill", "تمرین روز"], ["phrases", "اصطلاحات روزمره"], ["cards", "واژه‌ها"], ["reading", "خواندن"], ["writing", "نوشتن"], ["pron", "سایه‌خوانی"], ["talk", "گفت‌وگو"], ["exercises", "همه تمرین‌ها"]] },
+  { id: "more", label: "بیشتر", pages: [["lesson", "درس گرامر"], ["verbs", "صرف فعل"], ["leitner", "جعبه لایتنر"], ["allphrases", "فهرست اصطلاحات"], ["scores", "نمره‌ها"], ["setup", "تنظیمات"]] }
 ];
 const navGroupOf = tab => NAV_GROUPS.find(g => g.pages.some(p => p[0] === tab)) || NAV_GROUPS[0];
 const navLast = {};
@@ -1859,7 +1899,7 @@ function syncSubNav() {
 }
 window.addEventListener("scroll", () => requestAnimationFrame(syncSubNav), { passive: true });
 /* ---------- Views ---------- */
-const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], drill: renderDaily, phrases: renderPhrases, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
+const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], drill: renderDaily, phrases: renderPhrases, allphrases: renderAllPhrases, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
 const freshTransient = () => ({ stepMin: {}, editSess: null, planIdx: null, selDay: null, calOpen: null, fromPlan: false, lessons: {}, cardSession: null, leitner: null, practiceTab: "reading", exDraft: {}, exBusy: {}, exT0: {}, exOpen: {}, exFilter: "open", exKinds: null, exAuto: {}, exRecent: {}, reading: null, writing: null, roleplay: null, rpPick: null, rpGen: null, analysis: null, cardGen: null });
 const transient = freshTransient();
@@ -1906,7 +1946,7 @@ let renderPending = false;
 const talkQuiet = () => !transient.roleplay && !(transient.rpGen && transient.rpGen.busy) && !(transient.rpPick && transient.rpPick.result) && !(transient.analysis && transient.analysis.result);
 function rerenderIfQuiet() {
   if (!document || !document.body) return; // page already torn down
-  const quietView = current === "plan" || current === "lesson" || current === "drill" || current === "exercises" || current === "pron" || current === "phrases" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading) || (current === "talk" && talkQuiet());
+  const quietView = current === "plan" || current === "lesson" || current === "drill" || current === "exercises" || current === "pron" || current === "phrases" || current === "allphrases" || current === "scores" || current === "setup" || current === "verbs" || (current === "cards" && !transient.cardSession) || (current === "leitner" && !transient.leitner) || (current === "reading" && !transient.reading) || (current === "talk" && talkQuiet());
   if (!quietView) { const w = weekInfo(); $("#hdrWeek").textContent = w.started ? tx("هفته {0} از {1}", faNum(w.week), faNum(courseWeeks())) : tx("شروع دوره به‌زودی"); return; }
   const a = document.activeElement;
   if (a && $("#view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
@@ -2549,11 +2589,14 @@ function closeBrowse() {
   render();
   if (id) requestAnimationFrame(() => { const n = document.querySelector(`[data-card="${CSS.escape(id)}"]`); if (n) { n.scrollIntoView({ block: "center" }); n.focus({ preventScroll: true }); } });
 }
+/* A card added by hand skips today's word review (due from tomorrow) and goes straight into Leitner box 1,
+   due now and outside the daily limit of new Leitner cards. */
+const manualCardStart = () => ({ due: startOfToday() + DAY, lbox: 1, llearned: false, ldue: Date.now() });
 function addCardBlock() {
   const f = el("input", { id: "cFront", lang: TL(), dir: "ltr", placeholder: C().ph.front }), b = el("input", { id: "cBack", placeholder: tx(C().ph.back) }), ex = el("input", { id: "cEx", lang: TL(), dir: "ltr", placeholder: C().ph.ex });
   const btn = el("button", { text: tx("افزودن کارت") });
-  btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast(tx("واژه و معنی را بنویس.")); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual"); f.value = b.value = ex.value = ""; toast(tx("کارت اضافه شد")); } catch { toast(tx("افزوده نشد.")); } done(); };
-  return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: tx("افزودن کارت دستی") }), el("div", { class: "plain", style: "margin-top:10px" },
+  btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast(tx("واژه و معنی را بنویس.")); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual", null, manualCardStart()); f.value = b.value = ex.value = ""; toast(tx("کارت اضافه شد؛ امروز در جعبه لایتنر می‌آید و از فردا در مرور واژه‌ها.")); } catch { toast(tx("افزوده نشد.")); } done(); };
+  return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: tx("افزودن کارت دستی") }), el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: tx("کارت دستی امروز فقط در جعبه لایتنر تمرین می‌شود و از فردا به مرور واژه‌ها هم می‌آید.") }),
     el("label", { for: "cFront" }, tx("واژه یا عبارت"), f), el("label", { for: "cBack" }, tx("معنی فارسی"), b), el("label", { for: "cEx" }, tx("جمله نمونه (اختیاری)"), ex), el("div", { class: "row" }, btn))));
 }
 function genCardsBlock() {
@@ -3901,7 +3944,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.6.2", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.7.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4372,6 +4415,16 @@ const UI_EN = {
 "همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.": "All the phrases of these weeks are in your words, and you have not forgotten any of them.",
 "باز کردن اصطلاحات روزمره": "Open everyday phrases",
 "اصطلاحات روزمره": "Everyday phrases",
+"فهرست اصطلاحات": "Phrase list",
+"هفته {0}": "Week {0}",
+"همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.": "Every everyday phrase of the course, week by week and day by day. {0} phrases, {1} of them in your words.",
+"{0} اصطلاح · {1} در واژه‌ها": "{0} phrases · {1} in your words",
+"روز {0}: {1}": "Day {0}: {1}",
+"{0} اصطلاح پیدا شد": "{0} phrases found",
+"اصطلاحی پیدا نشد.": "No phrase found.",
+"فقط ۶۰ مورد اول نشان داده شده؛ جست‌وجو را دقیق‌تر کن.": "Only the first 60 are shown; narrow the search.",
+"کارت اضافه شد؛ امروز در جعبه لایتنر می‌آید و از فردا در مرور واژه‌ها.": "Card added: in the Leitner box today, in word review from tomorrow.",
+"کارت دستی امروز فقط در جعبه لایتنر تمرین می‌شود و از فردا به مرور واژه‌ها هم می‌آید.": "A card added by hand is practised only in the Leitner box today, and joins word review from tomorrow.",
 "اصطلاحات امروز": "Today's phrases",
 "قاعده: ": "Rule: ",
 "این دوره هنوز فهرست اصطلاحات روزمره ندارد.": "This course has no list of everyday phrases yet.",

@@ -261,3 +261,39 @@ test("settings show the app version", async () => {
   await until(() => /\d+\.\d+\.\d+/.test([...app.doc.querySelectorAll("section.block h2")].find(h => h.textContent === "درباره برنامه")?.parentNode.textContent || ""), "version in about block");
   app.close();
 });
+
+test("a card added by hand goes to the Leitner box today and to word review from tomorrow", async () => {
+  const db = createFakeDb();
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: "2026-11-03" });
+  const app = boot(db);
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.location.hash = "#cards";
+  await until(() => app.doc.querySelector("#cFront"), "add card form");
+  app.doc.querySelector("#cFront").value = "en katt"; app.doc.querySelector("#cBack").value = "گربه";
+  await app.click("افزودن کارت");
+  const key = await until(() => userPaths(db).find(p => p.startsWith("course-sv/cards/")), "card saved");
+  const card = userData(db)[key], t = new Date(); t.setHours(0, 0, 0, 0);
+  assert.equal(card.source, "manual");
+  assert.equal(card.lbox, 1);
+  assert.ok(card.ldue <= Date.now());
+  assert.equal(card.due, t.getTime() + 864e5);
+  await until(() => app.doc.querySelector("#cFront").value === "", "form cleared"); await sleep(200);
+  app.close();
+});
+
+test("the phrase list in More shows every week and finds phrases by search", async () => {
+  const db = createFakeDb();
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: "2026-11-03" });
+  const app = boot(db);
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.location.hash = "#allphrases";
+  await until(() => app.doc.querySelector("#phraseSearch"), "phrase list");
+  const more = [...app.doc.querySelectorAll(".subnav a")].map(a => a.dataset.tab);
+  assert.deepEqual(more.slice(0, 4), ["lesson", "verbs", "leitner", "allphrases"]);
+  assert.equal(app.doc.querySelectorAll('details[data-k^="aph-"]').length, 8);
+  const q = app.doc.querySelector("#phraseSearch"); q.value = "god morgon"; q.dispatchEvent(new app.w.Event("input"));
+  assert.ok(app.text().includes("صبح بخیر"));
+  app.close();
+});
