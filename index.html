@@ -2477,7 +2477,10 @@ function renderCards() {
       el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: tx("همه کارت‌ها") })),
       el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: tx("تثبیت‌شده") }))));
   const start = reviewButton(f => { f(); render(); });
-  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: tx("کارتی سررسید نیست. ") + nextDueText() + tx(" «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن.") }), el("p", { class: "small muted", text: tx("{0} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.", faNum(fresh)) }),
+  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: tx("کارتی سررسید نیست. ") + nextDueText() + tx(" «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن.") }), due.length ? el("p", { class: "small muted", text: tx("از {0} کارت آماده مرور، {1} کارت تازه است که هنوز هیچ‌وقت مرور نشده و {2} کارت قبلاً مرور شده و موعد مرور دوباره‌اش رسیده (از هر روزی که اضافه شده باشد، نه فقط امروز).", faNum(due.length), faNum(due.filter(c => !c.reps).length), faNum(due.filter(c => c.reps).length))
+      + " " + tx("{0} کارت دیگر یا امروز دیده شده یا موعدش بعداً است.", faNum(S.cards.length - due.length))
+      + (due.length > vol(100, 20, 200) ? " " + tx("هر نوبت مرور حداکثر {0} کارت دارد؛ بقیه در نوبت بعدی می‌آیند.", faNum(vol(100, 20, 200))) : "") }) : null,
+    el("p", { class: "small muted", text: tx("{0} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.", faNum(fresh)) + (mature ? "" : " " + tx("«تثبیت‌شده» یعنی فاصله مرور کارت به ۲۱ روز یا بیشتر رسیده؛ برای همین هنوز صفر است.")) }),
     lbPracticedToday() ? el("p", { class: "note info", text: tx("امروز {0} واژه در جعبه لایتنر تمرین شده و در فهرست زیر علامت «تمرین شده» دارد.", faNum(lbPracticedToday())) }) : null].filter(Boolean));
   out.push(head);
   if ((!S.cards.length || starterBusy) && C().starter.length) {
@@ -3944,7 +3947,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.7.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.7.1", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4415,6 +4418,10 @@ const UI_EN = {
 "همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.": "All the phrases of these weeks are in your words, and you have not forgotten any of them.",
 "باز کردن اصطلاحات روزمره": "Open everyday phrases",
 "اصطلاحات روزمره": "Everyday phrases",
+"از {0} کارت آماده مرور، {1} کارت تازه است که هنوز هیچ‌وقت مرور نشده و {2} کارت قبلاً مرور شده و موعد مرور دوباره‌اش رسیده (از هر روزی که اضافه شده باشد، نه فقط امروز).": "Of the {0} cards ready for review, {1} are new and never reviewed, and {2} were reviewed before and are due again (added on any day, not only today).",
+"{0} کارت دیگر یا امروز دیده شده یا موعدش بعداً است.": "The other {0} cards were seen today or are due later.",
+"هر نوبت مرور حداکثر {0} کارت دارد؛ بقیه در نوبت بعدی می‌آیند.": "One review session takes at most {0} cards; the rest come in the next one.",
+"«تثبیت‌شده» یعنی فاصله مرور کارت به ۲۱ روز یا بیشتر رسیده؛ برای همین هنوز صفر است.": "Mature means a card's review interval has reached 21 days or more, which is why it is still zero.",
 "فهرست اصطلاحات": "Phrase list",
 "هفته {0}": "Week {0}",
 "همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.": "Every everyday phrase of the course, week by week and day by day. {0} phrases, {1} of them in your words.",
