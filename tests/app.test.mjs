@@ -16,6 +16,8 @@ async function until(fn, what, ms = 4000) {
 }
 const userPaths = db => [...db._store.keys()].filter(k => k.startsWith(ROOT + "/")).map(k => k.slice(ROOT.length + 1)).sort();
 const userData = db => Object.fromEntries(userPaths(db).map(p => [p, db._store.get(ROOT + "/" + p)]));
+// The day's phrases are added to the cards by themselves when the plan shows today; leave them out of store comparisons.
+const sansPhrases = d => Object.fromEntries(Object.entries(d).filter(([, v]) => !(v && v.source === "phrase")));
 
 const open = [];
 after(() => { for (const a of open) a.close(); });
@@ -85,6 +87,7 @@ test("save to file, then restore from file, gives back the whole store", async (
   await db.doc(ROOT + "/course-sv/days/2026-11-04").set({ date: "2026-11-04", done: { grammar: 5 } });
   await db.doc(ROOT + "/course-sv/audio/azs-1-5").set({ text: "snäll", b64: "QUJD", mime: "audio/mpeg", created: 2 });
   await db.doc(ROOT + "/course-sv/lessons/w1-d1").set({ week: 1, part: 1, text: "درس", created: 3 });
+  await sleep(300);
   const before = structuredClone(userData(db));
   app.w.location.hash = "#setup";
   await app.click("ذخیره تنظیمات در فایل");
@@ -104,10 +107,10 @@ test("save to file, then restore from file, gives back the whole store", async (
   Object.defineProperty(input, "files", { value: [f], configurable: true });
   input.dispatchEvent(new app.w.Event("change"));
   await until(() => app.doc.querySelector(".modal"), "confirmation dialog");
-  assert.match(app.doc.querySelector(".modal").textContent, /۱ کارت/);
+  assert.match(app.doc.querySelector(".modal").textContent, /[۰-۹]+ کارت/);
   await app.click("بازیابی کن");
   await until(() => !app.doc.querySelector(".modal") && app.text().includes("تکالیف روز"), "plan after restore", 8000);
-  assert.deepEqual(userData(db), before);
+  assert.deepEqual(sansPhrases(userData(db)), sansPhrases(before));
   app.close();
 });
 
@@ -179,7 +182,7 @@ test("restoring from the setup page brings a wiped learner back", async () => {
   await until(() => app.doc.querySelector(".modal"), "dialog");
   await app.click("بازیابی کن");
   await until(() => app.text().includes("تکالیف روز"), "plan after restore", 8000);
-  assert.deepEqual(userData(db), file.docs);
+  assert.deepEqual(sansPhrases(userData(db)), file.docs);
   app.close();
 });
 
@@ -225,7 +228,7 @@ test("a second course can be started from settings, and switching back keeps the
   await until(() => app.doc.querySelector("#hdrSub").textContent.includes("سوئدی"), "Swedish course open");
   assert.equal(db._store.get(ROOT + "/profile").activeCourse, "sv");
   app.w.location.hash = "#cards";
-  await until(() => app.text().includes("مانده برای مرور"), "Swedish cards back");
+  await until(() => app.w.eval("S.cards.some(c => c.front === 'hej')"), "Swedish cards back");
   app.close();
 });
 
@@ -268,7 +271,7 @@ test("a card added by hand goes to the Leitner box today and to word review from
   await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: "2026-11-03" });
   const app = boot(db);
   await until(() => app.text().includes("تکالیف روز"), "plan");
-  app.w.location.hash = "#cards";
+  app.w.location.hash = "#words";
   await until(() => app.doc.querySelector("#cFront"), "add card form");
   app.doc.querySelector("#cFront").value = "en katt"; app.doc.querySelector("#cBack").value = "گربه";
   await app.click("افزودن کارت");
@@ -333,14 +336,14 @@ test("the plan's words step opens the review itself, and a day without words get
   const key = ymd(d0.getTime() - 2 * 864e5);
   await until(() => [...db._store.values()].filter(v => v.day === key && v.source === "generated").length === 2, "words of that day");
   assert.ok(prompts.some(p => p.includes("ett bord")), "words already in the cards are avoided");
-  await until(() => app.text().includes("en lampa") && app.text().includes("واژه‌های این روز"), "words listed on that day");
-  assert.ok(!app.text().includes("ett bord"), "today's words stay on today");
+  await until(() => app.button("مرور واژه‌های این روز"), "review of that day's words");
+  assert.ok(!app.text().includes("en lampa"), "no list of words on the words page");
   // They are not today's words, and they don't wait in the Leitner box of a future day.
-  assert.equal(app.w.eval("todayCards().map(c => c.front).join()"), "ett bord");
+  assert.ok(!app.w.eval("todayCards().some(c => c.day)"), "no other day's words among today's");
   app.close();
 });
 
-test("a written lesson becomes a deck: short explanation parts, examples, one card per mistake and per self-check question with its answer", async () => {
+test("a written lesson becomes a deck: examples, one card per mistake and per self-check question with its answer; no topic or explanation cards", async () => {
   const db = createFakeDb(), app = boot(db);
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
   const text = ["موضوع امروز: ترتیب V2", "توضیح: " + "فعل همیشه دوم است. ".repeat(40), "الگو: Idag + فعل + فاعل",
@@ -349,8 +352,9 @@ test("a written lesson becomes a deck: short explanation parts, examples, one ca
     "خودآزمایی:", "1. جای خالی: Nu ___ jag.", "2. ترجمه کن: من خسته‌ام.", "پاسخ‌ها:", "1. äter", "2. Jag är trött."].join("\n");
   const cards = JSON.parse(app.w.eval(`JSON.stringify(lessonCards(${JSON.stringify(text)}).map(c => ({ tag: c.tag, text: el("div", null, ...c.body()).textContent })))`));
   const tags = cards.map(c => c.tag);
-  assert.ok(tags.filter(t => t.startsWith("توضیح")).length >= 2, "long explanation split");
-  assert.ok(cards[0].text.includes("ترتیب V2"), "topic on the first card");
+  assert.ok(!tags.some(t => t && t.startsWith("توضیح")), "no explanation cards");
+  assert.ok(!cards.some(c => c.text.includes("ترتیب V2")), "no topic");
+  assert.ok(tags[0].startsWith("الگو"), "pattern first");
   assert.equal(tags.filter(t => t.startsWith("مثال‌ها")).length, 2, "examples four to a card");
   assert.equal(tags.filter(t => t.startsWith("اشتباه رایج")).length, 2, "one card per mistake");
   const qs = cards.filter(c => c.tag.startsWith("خودآزمایی"));

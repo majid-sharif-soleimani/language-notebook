@@ -45,7 +45,8 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 - Every published change raises `APP_VERSION` in `index.html` (shown in Settings → «درباره برنامه») and sets `APP_DATE` to the release day: minor for a new feature or changed behaviour, patch for a fix or small adjustment, major only for a breaking change such as a data migration.
 - `index.html` in the repo is the page exactly as the artifact service returns it (with its `<!doctype html>…<body>` wrapper). To publish, send only what is between `<body>` and `</body></html>`, without the one newline right after `<body>` and the one right before `</body>`: the service adds both back. With `publish_files` (preferred), publish the whole `index.html` unchanged instead (a body-only file is stored as is, without the wrapper). Then compare sha256 as above.
 - Keep it a single file with no build step and no external libraries (Google Fonts only).
-- UI text is Persian, right-to-left, and goes through `tx("…")`; every new or changed Persian text needs its English entry in `UI_EN` (the English interface, left-to-right). `npm test` fails on a missing one. Target-language text uses `lang` of the course (`TL()`), left-to-right, serif face.
+- **Persian only for now (since 1.15.0, Majid's decision, until he asks again):** `FA_ONLY = true` in `HELPERS` makes `UI()` always Persian and hides the interface-language choice; the English tests in `tests/ui-en.test.mjs` are skipped. New texts still go through `tx("…")` but need no `UI_EN` entry while this holds. To bring English back: set `FA_ONLY` to false, remove the skip, and add the missing `UI_EN` entries.
+- UI text is Persian, right-to-left, and goes through `tx("…")`; (while English is on) every new or changed Persian text needs its English entry in `UI_EN` (the English interface, left-to-right). `npm test` fails on a missing one. Target-language text uses `lang` of the course (`TL()`), left-to-right, serif face.
 - The Persian interface must stay exactly as it is when the English one changes: `tx()` returns Persian keys unchanged.
 - Colours come from the theme tokens in `:root` (light and dark).
 - Database writes are awaited one at a time, never from render code or snapshot callbacks.
@@ -58,7 +59,7 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 Every change to `index.html` is tested before it is pushed. One run is enough; don't repeat a passing run to be sure.
 
 - `npm run check` does everything at once: installs dev dependencies if `node_modules` is missing, checks the code map, and runs all tests with a 60-second limit per test, so a stuck test fails fast instead of hanging.
-- For a change limited to one area, running only the files for that area is enough: `node --test --test-timeout=60000 tests/<file>`. Always include `tests/ui-en.test.mjs` (it catches missing English strings) plus the file for the area:
+- For a change limited to one area, running only the files for that area is enough: `node --test --test-timeout=60000 tests/<file>`. Always include `tests/views.test.mjs` (every view opens without script errors; `tests/ui-en.test.mjs` is skipped while the app is Persian-only) (it catches missing English strings) plus the file for the area:
 
 | Area | Test file |
 |---|---|
@@ -67,6 +68,7 @@ Every change to `index.html` is tested before it is pushed. One run is enough; d
 | Day practice, all exercises | `tests/exercises.test.mjs` |
 | Conversation page, role-plays | `tests/roleplay.test.mjs` |
 | Letter and number lists kept out of the cards | `tests/phrase-lists.test.mjs` |
+| Every view opens; lesson, phrases and shadowing decks | `tests/views.test.mjs` |
 
 - Run the full `npm run check` when the change touches data, setup, backup, reset or boot, or when unsure.
 - If a test times out or fails without a clear reason, stop and report it; don't rerun it in a loop.

@@ -1,7 +1,10 @@
 // The English interface: every view is opened with an English-language store, and the test fails if any
 // Persian text is left (visible text, titles, placeholders, aria labels) or any text has no translation.
 // Run with: npm test
-import { test, after } from "node:test";
+import { test as nodeTest, after } from "node:test";
+// The app is Persian-only for now (FA_ONLY in index.html), so these English-interface tests are skipped.
+// Set FA_ONLY to false and remove this skip to bring the English interface back.
+const test = (name, fn) => nodeTest(name, { skip: "Persian-only interface (FA_ONLY)" }, fn);
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
