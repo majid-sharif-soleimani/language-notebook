@@ -40,3 +40,7 @@ test("letter and number lists are not cards: old ones are removed, add buttons s
   const missing = JSON.parse(w.eval('JSON.stringify(phraseMissing(C().phrases[0].flatMap(g => g.w || [])).map(x => x[0]))'));
   assert.ok(missing.length > 0 && !missing.some(f => /^(noll|sex|elva|sexton), /.test(f)), "no number lists to add");
 });
+
+test("the page file starts with its doctype, so the artifact service accepts it as HTML", () => {
+  assert.match(html.slice(0, 15), /^<!doctype html>/i);
+});

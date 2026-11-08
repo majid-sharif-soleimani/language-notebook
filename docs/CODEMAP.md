@@ -56,88 +56,88 @@ index.html: 5135 lines, 29 regions. Line numbers are refreshed by the script; se
 
 | Region | Lines | What is in it |
 |---|---|---|
-| `CSS` | 9-254 | All styles: theme variables (light/dark), layout, tabs, cards, buttons, word popup |
-| `MARKUP` | 257-267 | Static page shell: header, #view, bottom nav |
-| `COURSES` | 271-700 | Course content per language (sv, en): links, tips, verb forms/groups, error categories, weekPlan, scenarios, starter words, letters, phrases |
-| `GPT_PROMPTS` | 701-754 | SKILLS, KIND_FA and the ChatGPT voice-session prompts (GPT_PROMPTS, gptPrompt) |
-| `HELPERS` | 756-824 | Helpers and interface language: UI(), isFa(), tx() translation, el() DOM builder, sv(), dates/numbers, toast, aiErrorText |
-| `TTS` | 826-926 | Device text-to-speech (speechSynthesis) |
-| `CLOUD_VOICE` | 928-1097 | Cloud Swedish voice via Speko, cached audio in col('audio'), TTS prefs and sayBtn() |
-| `STATE` | 1099-1151 | Global state S, C() active course, db paths (base, courseRef, col), week info, error status/score, due cards |
-| `DATA` | 1153-1494 | Writes: sessions, readings, applyAnalysis, cards, starter words, day words (makeDayWords), day phrases, pronunciation/example fill, card sessions and grading |
-| `EXERCISES_DATA` | 1495-1549 | Exercise documents in col('exercises'): kinds, save, drafts, legacy drill migration, recordPractice |
-| `PROMPTS` | 1551-1644 | Claude prompts: analysis, day exercises, grading, reading, card generation, pronunciation, writing task, roleplay rules; ai()/aiJson() |
-| `UI_SHARED` | 1646-1653 | Small shared UI pieces: busyButton, aiMissingNote, errPair |
-| `LOOKUP` | 1655-1940 | Word lookup popup (hover/tap), lookup cache and prefetch, findCard, analysisReview (review of an analysed report) |
-| `NAV` | 1942-1989 | Bottom navigation groups, icons, sub-navigation |
-| `VIEWS` | 1990-2103 | VIEWS router table, route(), render(), home view, session rows |
-| `PLAN` | 2105-2762 | Daily plan: day/calendar math, grammar and pronunciation lessons, buildSteps(), ChatGPT session prompt, plan/lesson/pron/scores/cards pages, card generation |
-| `VERBS` | 2764-2882 | Verb conjugation tables: scan, build with Claude, verbs page, verb groups guide, practicePage() |
-| `DRILL` | 2883-3081 | Day practice (#drill) and all exercises (#exercises): make, check, similar, delete, render |
-| `READING_TALK` | 3082-3482 | Reading aloud (RA player), reading, writing, talk page, ChatGPT report import, roleplay list/pick/chat |
-| `LEITNER` | 3483-3652 | Leitner box: config, boxes, due queue, grading, settings, Leitner page |
-| `PROGRESS` | 3653-3764 | Progress page, weekly score heatmap, settings block (UI language, voice source) |
-| `COURSE_SWITCH` | 3766-3827 | Course documents per language, switchCourse(), new course form, courses block |
-| `BACKUP` | 3829-3964 | Backup module (dump/validate/wipe/restore). Keep BACKUP-BEGIN/END: tests/backup.test.mjs extracts it |
-| `LIVE_DATA` | 3966-4021 | Realtime listeners for profile and course collections into S |
-| `CONFIRM` | 4023-4045 | In-page confirm dialog askConfirm() (window.confirm is blocked) |
-| `MAINT_UI` | 4047-4141 | Backup/restore/reset UI, APP_VERSION, about and danger blocks |
-| `SETUP` | 4143-4192 | Setup page for an empty store: levels, UI languages, setupView() |
-| `I18N_EN` | 4193-5108 | UI_EN: English strings keyed by the Persian text, used by tx() |
+| `CSS` | 8-253 | All styles: theme variables (light/dark), layout, tabs, cards, buttons, word popup |
+| `MARKUP` | 256-266 | Static page shell: header, #view, bottom nav |
+| `COURSES` | 270-699 | Course content per language (sv, en): links, tips, verb forms/groups, error categories, weekPlan, scenarios, starter words, letters, phrases |
+| `GPT_PROMPTS` | 700-753 | SKILLS, KIND_FA and the ChatGPT voice-session prompts (GPT_PROMPTS, gptPrompt) |
+| `HELPERS` | 755-823 | Helpers and interface language: UI(), isFa(), tx() translation, el() DOM builder, sv(), dates/numbers, toast, aiErrorText |
+| `TTS` | 825-925 | Device text-to-speech (speechSynthesis) |
+| `CLOUD_VOICE` | 927-1096 | Cloud Swedish voice via Speko, cached audio in col('audio'), TTS prefs and sayBtn() |
+| `STATE` | 1098-1150 | Global state S, C() active course, db paths (base, courseRef, col), week info, error status/score, due cards |
+| `DATA` | 1152-1493 | Writes: sessions, readings, applyAnalysis, cards, starter words, day words (makeDayWords), day phrases, pronunciation/example fill, card sessions and grading |
+| `EXERCISES_DATA` | 1494-1548 | Exercise documents in col('exercises'): kinds, save, drafts, legacy drill migration, recordPractice |
+| `PROMPTS` | 1550-1643 | Claude prompts: analysis, day exercises, grading, reading, card generation, pronunciation, writing task, roleplay rules; ai()/aiJson() |
+| `UI_SHARED` | 1645-1652 | Small shared UI pieces: busyButton, aiMissingNote, errPair |
+| `LOOKUP` | 1654-1939 | Word lookup popup (hover/tap), lookup cache and prefetch, findCard, analysisReview (review of an analysed report) |
+| `NAV` | 1941-1988 | Bottom navigation groups, icons, sub-navigation |
+| `VIEWS` | 1989-2102 | VIEWS router table, route(), render(), home view, session rows |
+| `PLAN` | 2104-2761 | Daily plan: day/calendar math, grammar and pronunciation lessons, buildSteps(), ChatGPT session prompt, plan/lesson/pron/scores/cards pages, card generation |
+| `VERBS` | 2763-2881 | Verb conjugation tables: scan, build with Claude, verbs page, verb groups guide, practicePage() |
+| `DRILL` | 2882-3080 | Day practice (#drill) and all exercises (#exercises): make, check, similar, delete, render |
+| `READING_TALK` | 3081-3481 | Reading aloud (RA player), reading, writing, talk page, ChatGPT report import, roleplay list/pick/chat |
+| `LEITNER` | 3482-3651 | Leitner box: config, boxes, due queue, grading, settings, Leitner page |
+| `PROGRESS` | 3652-3763 | Progress page, weekly score heatmap, settings block (UI language, voice source) |
+| `COURSE_SWITCH` | 3765-3826 | Course documents per language, switchCourse(), new course form, courses block |
+| `BACKUP` | 3828-3963 | Backup module (dump/validate/wipe/restore). Keep BACKUP-BEGIN/END: tests/backup.test.mjs extracts it |
+| `LIVE_DATA` | 3965-4020 | Realtime listeners for profile and course collections into S |
+| `CONFIRM` | 4022-4044 | In-page confirm dialog askConfirm() (window.confirm is blocked) |
+| `MAINT_UI` | 4046-4140 | Backup/restore/reset UI, APP_VERSION, about and danger blocks |
+| `SETUP` | 4142-4191 | Setup page for an empty store: levels, UI languages, setupView() |
+| `I18N_EN` | 4192-5108 | UI_EN: English strings keyed by the Persian text, used by tx() |
 | `BOOT` | 5110-5130 | Boot: connect db/user/sample, start listeners, first render |
 
 ### Top-level names per region
 
-**COURSES**: `COURSES:273`
+**COURSES**: `COURSES:272`
 
-**GPT_PROMPTS**: `SKILLS:702`, `KIND_FA:703`, `GPT_PROMPTS:704`, `gptEn:737`, `GPT_PROMPTS_EN:752`, `gptPrompt:753`
+**GPT_PROMPTS**: `SKILLS:701`, `KIND_FA:702`, `GPT_PROMPTS:703`, `gptEn:736`, `GPT_PROMPTS_EN:751`, `gptPrompt:752`
 
-**HELPERS**: `UI:763`, `isFa:764`, `uiDir:765`, `NL:766`, `sameLang:767`, `markRule:768`, `tx:769`, `cName:775`, `tPlan:776`, `uiApplied:777`, `applyUiLang:778`, `$:788`, `el:789`, `TL:803`, `sv:804`, `LOC:806`, `faNum:807`, `DAY:808`, `fmtDate:809`, `clean:810`, `norm:811`, `toast:813`, `aiErrorText:814`
+**HELPERS**: `UI:762`, `isFa:763`, `uiDir:764`, `NL:765`, `sameLang:766`, `markRule:767`, `tx:768`, `cName:774`, `tPlan:775`, `uiApplied:776`, `applyUiLang:777`, `$:787`, `el:788`, `TL:802`, `sv:803`, `LOC:805`, `faNum:806`, `DAY:807`, `fmtDate:808`, `clean:809`, `norm:810`, `toast:812`, `aiErrorText:813`
 
-**TTS**: `ttsText:828`, `TTS:831`
+**TTS**: `ttsText:827`, `TTS:830`
 
-**CLOUD_VOICE**: `Cloud:932`, `prefetchText:1024`, `prefetchProgress:1029`, `compressAudio:1030`, `voiceHelp:1058`, `ttsPrefs:1076`, `TTS_RATES:1078`, `ttsRate:1079`, `deviceFirst:1081`, `setTtsPref:1082`, `SPEAKER_SVG:1087`, `sayBtn:1088`
+**CLOUD_VOICE**: `Cloud:931`, `prefetchText:1023`, `prefetchProgress:1028`, `compressAudio:1029`, `voiceHelp:1057`, `ttsPrefs:1075`, `TTS_RATES:1077`, `ttsRate:1078`, `deviceFirst:1080`, `setTtsPref:1081`, `SPEAKER_SVG:1086`, `sayBtn:1087`
 
-**STATE**: `S:1101`, `C:1102`, `courseWeeks:1104`, `catLabel:1105`, `base:1106`, `courseRef:1107`, `col:1108`, `weekInfo:1110`, `level:1116`, `VOL_RATES:1118`, `volRate:1119`, `vol:1120`, `errStatus:1122`, `STATUS_FA:1128`, `errScore:1129`, `activeErrors:1130`, `seenToday:1132`, `addedToday:1135`, `todayCards:1136`, `dueCards:1137`, `extraCards:1139`, `nextDueText:1140`, `reviewButton:1141`, `weekMinutes:1147`
+**STATE**: `S:1100`, `C:1101`, `courseWeeks:1103`, `catLabel:1104`, `base:1105`, `courseRef:1106`, `col:1107`, `weekInfo:1109`, `level:1115`, `VOL_RATES:1117`, `volRate:1118`, `vol:1119`, `errStatus:1121`, `STATUS_FA:1127`, `errScore:1128`, `activeErrors:1129`, `seenToday:1131`, `addedToday:1134`, `todayCards:1135`, `dueCards:1136`, `extraCards:1138`, `nextDueText:1139`, `reviewButton:1140`, `weekMinutes:1146`
 
-**DATA**: `sessionDay:1157`, `addSession:1158`, `newId:1162`, `saveReading:1164`, `applyAnalysis:1169`, `addCard:1187`, `starterBusy:1194`, `starterMissing:1195`, `addStarter:1199`, `starterButton:1215`, `dayWordsBusy:1223`, `startTodayReview:1224`, `makeDayWords:1229`, `dayPhrases:1255`, `phraseRule:1267`, `phraseNoCard:1274`, `phraseCardable:1275`, `phraseMissing:1276`, `dropListCards:1278`, `phraseBusy:1283`, `addPhrases:1284`, `phraseEx:1299`, `morePhraseExamples:1300`, `phraseList:1316`, `phraseStep:1329`, `renderPhrases:1339`, `phrasesFor:1352`, `phraseAddButton:1355`, `renderAllPhrases:1362`, `pronBusy:1400`, `ensurePron:1401`, `exFaBusy:1425`, `ensureExampleFa:1426`, `mixQueue:1453`, `startCardSession:1476`, `gradeCard:1483`
+**DATA**: `sessionDay:1156`, `addSession:1157`, `newId:1161`, `saveReading:1163`, `applyAnalysis:1168`, `addCard:1186`, `starterBusy:1193`, `starterMissing:1194`, `addStarter:1198`, `starterButton:1214`, `dayWordsBusy:1222`, `startTodayReview:1223`, `makeDayWords:1228`, `dayPhrases:1254`, `phraseRule:1266`, `phraseNoCard:1273`, `phraseCardable:1274`, `phraseMissing:1275`, `dropListCards:1277`, `phraseBusy:1282`, `addPhrases:1283`, `phraseEx:1298`, `morePhraseExamples:1299`, `phraseList:1315`, `phraseStep:1328`, `renderPhrases:1338`, `phrasesFor:1351`, `phraseAddButton:1354`, `renderAllPhrases:1361`, `pronBusy:1399`, `ensurePron:1400`, `exFaBusy:1424`, `ensureExampleFa:1425`, `mixQueue:1452`, `startCardSession:1475`, `gradeCard:1482`
 
-**EXERCISES_DATA**: `EX_KINDS:1501`, `exKindOf:1502`, `exKindLabel:1503`, `exKindsAllowed:1508`, `exOpen:1509`, `exChain:1510`, `exWrite:1512`, `saveExDraft:1513`, `exRecord:1514`, `saveExercises:1520`, `migrateDrill:1527`, `recordPractice:1541`
+**EXERCISES_DATA**: `EX_KINDS:1500`, `exKindOf:1501`, `exKindLabel:1502`, `exKindsAllowed:1507`, `exOpen:1508`, `exChain:1509`, `exWrite:1511`, `saveExDraft:1512`, `exRecord:1513`, `saveExercises:1519`, `migrateDrill:1526`, `recordPractice:1540`
 
-**PROMPTS**: `catSpec:1553`, `analysisPrompt:1554`, `exKindSpec:1578`, `exJsonSpec:1587`, `dayExercisePrompt:1592`, `similarPrompt:1606`, `gradePrompt:1613`, `readingPrompt:1618`, `cardGenPrompt:1623`, `pronSpec:1626`, `pronFaSpec:1627`, `pronPrompt:1628`, `writingTaskPrompt:1633`, `roleplayRules:1637`, `ai:1642`, `aiJson:1643`
+**PROMPTS**: `catSpec:1552`, `analysisPrompt:1553`, `exKindSpec:1577`, `exJsonSpec:1586`, `dayExercisePrompt:1591`, `similarPrompt:1605`, `gradePrompt:1612`, `readingPrompt:1617`, `cardGenPrompt:1622`, `pronSpec:1625`, `pronFaSpec:1626`, `pronPrompt:1627`, `writingTaskPrompt:1632`, `roleplayRules:1636`, `ai:1641`, `aiJson:1642`
 
-**UI_SHARED**: `busyButton:1648`, `aiMissingNote:1649`, `errPair:1650`
+**UI_SHARED**: `busyButton:1647`, `aiMissingNote:1648`, `errPair:1649`
 
-**LOOKUP**: `fnv:1657`, `WORD_RE:1658`, `str:1659`, `svText:1661`, `LAT_RUN:1675`, `mixedText:1676`, `markedText:1687`, `unmark:1697`, `sentenceAround:1698`, `cardKey:1704`, `findCard:1705`, `lookupPrompt:1706`, `lookMem:1713`, `rememberLookup:1714`, `lookupWord:1715`, `lookKey:1733`, `pfLookTimer:1734`, `pausePrefetch:1736`, `storeLookup:1737`, `schedulePrefetchLookups:1738`, `prefetchLookups:1739`, `batchLookupPrompt:1769`, `WP:1775`, `wordPopEl:1776`, `hideWordPopSoon:1786`, `hideWordPop:1787`, `placeWordPop:1793`, `fillWordPop:1803`, `openWord:1830`, `openSelection:1835`, `openLookup:1852`, `analysisReview:1898`
+**LOOKUP**: `fnv:1656`, `WORD_RE:1657`, `str:1658`, `svText:1660`, `LAT_RUN:1674`, `mixedText:1675`, `markedText:1686`, `unmark:1696`, `sentenceAround:1697`, `cardKey:1703`, `findCard:1704`, `lookupPrompt:1705`, `lookMem:1712`, `rememberLookup:1713`, `lookupWord:1714`, `lookKey:1732`, `pfLookTimer:1733`, `pausePrefetch:1735`, `storeLookup:1736`, `schedulePrefetchLookups:1737`, `prefetchLookups:1738`, `batchLookupPrompt:1768`, `WP:1774`, `wordPopEl:1775`, `hideWordPopSoon:1785`, `hideWordPop:1786`, `placeWordPop:1792`, `fillWordPop:1802`, `openWord:1829`, `openSelection:1834`, `openLookup:1851`, `analysisReview:1897`
 
-**NAV**: `NAV_ICONS:1946`, `NAV_GROUPS:1947`, `navGroupOf:1953`, `navLast:1954`, `navLink:1955`, `buildNav:1961`, `subNav:1973`, `subNavCollapsed:1982`, `syncSubNav:1983`
+**NAV**: `NAV_ICONS:1945`, `NAV_GROUPS:1946`, `navGroupOf:1952`, `navLast:1953`, `navLink:1954`, `buildNav:1960`, `subNav:1972`, `subNavCollapsed:1981`, `syncSubNav:1982`
 
-**VIEWS**: `VIEWS:1992`, `current:1993`, `freshTransient:1994`, `transient:1995`, `route:1997`, `render:2007`, `renderPending:2034`, `talkQuiet:2036`, `rerenderIfQuiet:2037`, `renderHome:2047`, `sessionRow:2083`, `logTimeBlock:2095`
+**VIEWS**: `VIEWS:1991`, `current:1992`, `freshTransient:1993`, `transient:1994`, `route:1996`, `render:2006`, `renderPending:2033`, `talkQuiet:2035`, `rerenderIfQuiet:2036`, `renderHome:2046`, `sessionRow:2082`, `logTimeBlock:2094`
 
-**PLAN**: `dayKey:2109`, `startOfToday:2110`, `totalDays:2111`, `courseStartDate:2112`, `dayInfo:2114`, `todayN:2122`, `fmtLongDate:2123`, `sessionsOn:2124`, `didOn:2125`, `manualOn:2126`, `skippedOn:2128`, `isSetup:2129`, `setStepDone:2132`, `minutesField:2143`, `stepMinutes:2147`, `goTo:2148`, `dayCards:2150`, `openDayWords:2154`, `linkList:2160`, `LK:2162`, `lessonId:2165`, `LESSON_LABELS:2167`, `LL_ALL:2171`, `reEsc:2172`, `lessonPrompt:2173`, `lessonTopic:2187`, `lessonBlock:2193`, `pronLessonId:2219`, `pronPrompt2:2220`, `pronBlock:2226`, `fillLesson:2267`, `buildSteps:2281`, `linkButtons:2333`, `copyStartButton:2334`, `copyPromptButton:2337`, `lessonExamples:2341`, `sessionPrompt:2347`, `sessionPromptBlock:2369`, `stepDone:2375`, `dayStatus:2377`, `REL_FA:2382`, `selectDay:2384`, `calendarBlock:2385`, `dayHeader:2410`, `dayRecord:2428`, `currentDay:2443`, `taskItem:2448`, `renderPlan:2466`, `dayPageHead:2488`, `renderPron:2498`, `pageDoneRow:2506`, `renderScores:2513`, `markDoneRow:2515`, `renderLesson:2521`, `renderAllGrammar:2534`, `renderCards:2556`, `cardRows:2632`, `renderAllWords:2640`, `exMoreBusy:2654`, `moreExamples:2655`, `cardFace:2688`, `openBrowse:2717`, `closeBrowse:2722`, `manualCardStart:2730`, `addCardBlock:2731`, `genCardsBlock:2738`
+**PLAN**: `dayKey:2108`, `startOfToday:2109`, `totalDays:2110`, `courseStartDate:2111`, `dayInfo:2113`, `todayN:2121`, `fmtLongDate:2122`, `sessionsOn:2123`, `didOn:2124`, `manualOn:2125`, `skippedOn:2127`, `isSetup:2128`, `setStepDone:2131`, `minutesField:2142`, `stepMinutes:2146`, `goTo:2147`, `dayCards:2149`, `openDayWords:2153`, `linkList:2159`, `LK:2161`, `lessonId:2164`, `LESSON_LABELS:2166`, `LL_ALL:2170`, `reEsc:2171`, `lessonPrompt:2172`, `lessonTopic:2186`, `lessonBlock:2192`, `pronLessonId:2218`, `pronPrompt2:2219`, `pronBlock:2225`, `fillLesson:2266`, `buildSteps:2280`, `linkButtons:2332`, `copyStartButton:2333`, `copyPromptButton:2336`, `lessonExamples:2340`, `sessionPrompt:2346`, `sessionPromptBlock:2368`, `stepDone:2374`, `dayStatus:2376`, `REL_FA:2381`, `selectDay:2383`, `calendarBlock:2384`, `dayHeader:2409`, `dayRecord:2427`, `currentDay:2442`, `taskItem:2447`, `renderPlan:2465`, `dayPageHead:2487`, `renderPron:2497`, `pageDoneRow:2505`, `renderScores:2512`, `markDoneRow:2514`, `renderLesson:2520`, `renderAllGrammar:2533`, `renderCards:2555`, `cardRows:2631`, `renderAllWords:2639`, `exMoreBusy:2653`, `moreExamples:2654`, `cardFace:2687`, `openBrowse:2716`, `closeBrowse:2721`, `manualCardStart:2729`, `addCardBlock:2730`, `genCardsBlock:2737`
 
-**VERBS**: `verbScanTimer:2768`, `saveVerb:2769`, `scheduleVerbScan:2770`, `scanVerbs:2771`, `verbForms:2792`, `verbTablePrompt:2793`, `verbBusy:2797`, `buildVerbTable:2798`, `verbList:2810`, `renderVerbs:2815`, `verbGroupsGuide:2858`, `seg:2871`, `practicePage:2874`
+**VERBS**: `verbScanTimer:2767`, `saveVerb:2768`, `scheduleVerbScan:2769`, `scanVerbs:2770`, `verbForms:2791`, `verbTablePrompt:2792`, `verbBusy:2796`, `buildVerbTable:2797`, `verbList:2809`, `renderVerbs:2814`, `verbGroupsGuide:2857`, `seg:2870`, `practicePage:2873`
 
-**DRILL**: `dayNOf:2887`, `exDayLabel:2888`, `exShownOpen:2894`, `exAnswer:2895`, `exOrder:2897`, `exKindsSel:2904`, `kindPicker:2905`, `exClean:2911`, `exSaveError:2912`, `makeDayExercises:2913`, `makeSimilar:2924`, `showNewSet:2938`, `deleteExercise:2946`, `checkExercises:2951`, `exItem:2980`, `exGroup:3010`, `exRootSet:3021`, `renderDaily:3022`, `renderAllExercises:3059`
+**DRILL**: `dayNOf:2886`, `exDayLabel:2887`, `exShownOpen:2893`, `exAnswer:2894`, `exOrder:2896`, `exKindsSel:2903`, `kindPicker:2904`, `exClean:2910`, `exSaveError:2911`, `makeDayExercises:2912`, `makeSimilar:2923`, `showNewSet:2937`, `deleteExercise:2945`, `checkExercises:2950`, `exItem:2979`, `exGroup:3009`, `exRootSet:3020`, `renderDaily:3021`, `renderAllExercises:3058`
 
-**READING_TALK**: `splitSentences:3086`, `RA:3087`, `sentPlayBtn:3185`, `openReading:3191`, `readingDay:3196`, `readingView:3197`, `writingView:3257`, `renderTalk:3287`, `importView:3295`, `RP_MAX:3322`, `savedRoleplays:3323`, `rpTitle:3324`, `saveRoleplays:3325`, `deleteRoleplay:3326`, `rpScenarioPrompt:3330`, `rpGptPrompt:3338`, `freeScenario:3361`, `newPick:3366`, `openFreeTalk:3367`, `roleplayView:3368`, `pickRoleplay:3373`, `rpListView:3374`, `rpPickView:3408`, `rpGptView:3421`, `roleplayChat:3442`, `startRoleplay:3469`, `rpReply:3470`
+**READING_TALK**: `splitSentences:3085`, `RA:3086`, `sentPlayBtn:3184`, `openReading:3190`, `readingDay:3195`, `readingView:3196`, `writingView:3256`, `renderTalk:3286`, `importView:3294`, `RP_MAX:3321`, `savedRoleplays:3322`, `rpTitle:3323`, `saveRoleplays:3324`, `deleteRoleplay:3325`, `rpScenarioPrompt:3329`, `rpGptPrompt:3337`, `freeScenario:3360`, `newPick:3365`, `openFreeTalk:3366`, `roleplayView:3367`, `pickRoleplay:3372`, `rpListView:3373`, `rpPickView:3407`, `rpGptView:3420`, `roleplayChat:3441`, `startRoleplay:3468`, `rpReply:3469`
 
-**LEITNER**: `LB_UNITS:3491`, `LB_PRESETS:3492`, `LB_MAX:3498`, `lbConf:3499`, `lbCount:3506`, `lbName:3507`, `lbEvery:3508`, `lbLearned:3509`, `lbBox:3511`, `lbNextDue:3512`, `lbDue:3516`, `lbPracticedToday:3517`, `lbNewToday:3518`, `lbFresh:3519`, `lbTodayQueue:3520`, `lbNextText:3527`, `startLeitner:3534`, `setLeitnerBox:3543`, `gradeLeitner:3550`, `saveLbConf:3558`, `lbSettingsBlock:3561`, `renderLeitner:3590`
+**LEITNER**: `LB_UNITS:3490`, `LB_PRESETS:3491`, `LB_MAX:3497`, `lbConf:3498`, `lbCount:3505`, `lbName:3506`, `lbEvery:3507`, `lbLearned:3508`, `lbBox:3510`, `lbNextDue:3511`, `lbDue:3515`, `lbPracticedToday:3516`, `lbNewToday:3517`, `lbFresh:3518`, `lbTodayQueue:3519`, `lbNextText:3526`, `startLeitner:3533`, `setLeitnerBox:3542`, `gradeLeitner:3549`, `saveLbConf:3557`, `lbSettingsBlock:3560`, `renderLeitner:3589`
 
-**PROGRESS**: `renderProgress:3654`, `heatStyle:3674`, `scoresBlock:3675`, `uiLangRow:3695`, `settingsBlock:3705`, `voiceSourceRow:3736`
+**PROGRESS**: `renderProgress:3653`, `heatStyle:3673`, `scoresBlock:3674`, `uiLangRow:3694`, `settingsBlock:3704`, `voiceSourceRow:3735`
 
-**COURSE_SWITCH**: `courseDocs:3769`, `readCourseDocs:3770`, `switchCourse:3775`, `newCourseForm:3784`, `coursesBlock:3809`
+**COURSE_SWITCH**: `courseDocs:3768`, `readCourseDocs:3769`, `switchCourse:3774`, `newCourseForm:3783`, `coursesBlock:3808`
 
-**BACKUP**: `Backup:3831`
+**BACKUP**: `Backup:3830`
 
-**LIVE_DATA**: `courseUnsubs:3970`, `clearCourseState:3971`, `stopCourseListeners:3977`, `startProfileListener:3978`, `startCourseListeners:3992`
+**LIVE_DATA**: `courseUnsubs:3969`, `clearCourseState:3970`, `stopCourseListeners:3976`, `startProfileListener:3977`, `startCourseListeners:3991`
 
-**CONFIRM**: `askConfirm:4025`
+**CONFIRM**: `askConfirm:4024`
 
-**MAINT_UI**: `allCodes:4049`, `maintView:4050`, `maintTick:4057`, `setMaint:4058`, `saveBackupFile:4059`, `countsText:4071`, `readFileText:4075`, `restoreFromFile:4079`, `startOver:4093`, `runMaint:4102`, `backupBlock:4117`, `APP_VERSION:4130`, `aboutBlock:4131`, `dangerBlock:4136`
+**MAINT_UI**: `allCodes:4048`, `maintView:4049`, `maintTick:4056`, `setMaint:4057`, `saveBackupFile:4058`, `countsText:4070`, `readFileText:4074`, `restoreFromFile:4078`, `startOver:4092`, `runMaint:4101`, `backupBlock:4116`, `APP_VERSION:4129`, `aboutBlock:4130`, `dangerBlock:4135`
 
-**SETUP**: `LEVELS:4145`, `LEVEL_FA:4146`, `levelOpt:4147`, `UI_LANGS:4148`, `setupView:4149`
+**SETUP**: `LEVELS:4144`, `LEVEL_FA:4145`, `levelOpt:4146`, `UI_LANGS:4147`, `setupView:4148`
 
-**I18N_EN**: `UI_EN:4195`
+**I18N_EN**: `UI_EN:4194`
 
 <!-- AUTO-END -->
