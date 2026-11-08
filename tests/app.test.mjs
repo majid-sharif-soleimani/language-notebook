@@ -291,7 +291,7 @@ test("the phrase list in More shows every week and finds phrases by search", asy
   app.w.location.hash = "#allphrases";
   await until(() => app.doc.querySelector("#phraseSearch"), "phrase list");
   const more = [...app.doc.querySelectorAll(".subnav a")].map(a => a.dataset.tab);
-  assert.deepEqual(more.slice(0, 4), ["lesson", "verbs", "leitner", "allphrases"]);
+  assert.deepEqual(more, ["grammar", "verbs", "leitner", "allphrases", "words", "exercises", "scores", "setup"]);
   assert.equal(app.doc.querySelectorAll('details[data-k^="aph-"]').length, 9);
   // Letters and their sounds are their own first section, not part of week 1.
   assert.equal(app.doc.querySelector('details[data-k^="aph-"]').dataset.k, "aph-letters");

@@ -83,14 +83,17 @@ for (const course of ["sv", "en"]) {
     await app.click("Show the meaning"); app.persian("leitner shown"); await app.click("End practice");
     // The reading page lists only the texts of the selected day; the fixture text is from yesterday.
     await app.go("#reading"); app.persian("reading, no text today"); assert.equal(app.d.querySelector(".rlist"), null);
-    await app.click("← Previous day"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
+    // Practice pages have no day buttons: the day is chosen in the plan.
+    assert.equal(app.button("← Previous day"), undefined);
+    await app.go("#plan"); app.d.querySelector(`.dchip[data-n="${app.w.todayN() - 1}"]`).click(); await sleep(80);
+    await app.go("#reading"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
     app.d.querySelector(".opts button").click(); await sleep(120); app.persian("reading answered");
     await app.go("#verbs"); app.d.querySelector("#view .li.open").click(); await sleep(120); app.persian("verb table");
     await app.go("#talk"); app.persian("conversation list");
     await app.click("Free conversation"); await app.click("By voice in ChatGPT"); app.persian("free conversation in ChatGPT");
     await app.click("Back to the list"); app.d.querySelectorAll(".opts button")[1].click(); await sleep(120);
     await app.click("By voice in ChatGPT"); app.persian("role-play in ChatGPT"); await app.click("Back to the list");
-    await app.go("#cards"); const card = app.d.querySelector("[data-card]"); card.click(); await sleep(120); app.persian("card from list");
+    await app.go("#words"); const card = app.d.querySelector("[data-card]"); card.click(); await sleep(120); app.persian("card from list");
     // A word popup on a pointable word.
     await app.go("#reading"); const rb = app.d.querySelector(".rlist button"); if (rb) { rb.click(); await sleep(120); }
     app.d.querySelector("#view .tw .w").click(); await sleep(120); app.persian("word popup");
