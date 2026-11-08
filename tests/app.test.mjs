@@ -225,7 +225,7 @@ test("a second course can be started from settings, and switching back keeps the
   await until(() => app.doc.querySelector("#hdrSub").textContent.includes("سوئدی"), "Swedish course open");
   assert.equal(db._store.get(ROOT + "/profile").activeCourse, "sv");
   app.w.location.hash = "#cards";
-  await until(() => app.text().includes("۱") && app.text().includes("همه کارت‌ها"), "Swedish cards back");
+  await until(() => app.text().includes("مانده برای مرور"), "Swedish cards back");
   app.close();
 });
 

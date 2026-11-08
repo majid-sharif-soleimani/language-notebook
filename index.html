@@ -2482,7 +2482,6 @@ function renderCards() {
     if (!card) { Cloud.stopPrefetch(); transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + tx(" کارت") }).catch(() => {}); toast(tx("مرور تمام شد")); return renderCards(); }
     const { stage, voiceNote } = cardFace(sess, card);
     out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? tx("کارت") : tx("مرور") }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: tx("{0} از {1}", faNum(sess.i + 1), faNum(sess.queue.length)) })), stage,
-      sess.browse ? el("p", { class: "small muted", text: tx("مرور بعدی: ") + ((card.due || 0) <= Date.now() ? tx("امروز") : fmtDate(card.due)) + (card.llast ? tx(" · آخرین تمرین در لایتنر: ") + ((card.llast >= startOfToday()) ? tx("امروز") : fmtDate(card.llast)) + (lbBox(card) > lbCount() ? tx(" (آموخته)") : " (" + lbName(Math.min(lbBox(card), lbCount())) + ")") : "") + tx(" · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد.") }) : null,
       voiceNote));
     if (sess.browse) {
       const step = k => { TTS.stop(); sess.i += k; sess.shown = false; render(); };
@@ -2504,49 +2503,36 @@ function renderCards() {
     out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: tx("پایان مرور"), onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
     return out;
   }
+  /* The page lists only today's words. New hand-added cards and older cards that are due are practised in the Leitner box. */
   const due = dueCards();
-  const today = todayCards().length;
+  const todays = todayCards();
   const head = el("section", { class: "block" },
     el("h2", { text: tx("مرور واژه‌های امروز") }),
     el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: tx("مانده برای مرور") })),
-      el("div", { class: "stat" }, el("b", { text: faNum(today) }), el("span", { text: tx("واژه‌های امروز") })),
-      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: tx("همه کارت‌ها") }))));
+      el("div", { class: "stat" }, el("b", { text: faNum(todays.length) }), el("span", { text: tx("واژه‌های امروز") }))));
   const start = reviewButton(f => { f(); render(); });
-  head.append(...[start ? el("div", { class: "row" }, start) : null,
-    lbPracticedToday() ? el("p", { class: "note info", text: tx("امروز {0} واژه در جعبه لایتنر تمرین شده و در فهرست زیر علامت «تمرین شده» دارد.", faNum(lbPracticedToday())) }) : null].filter(Boolean));
+  const lbq = lbTodayQueue().length;
+  const toLb = lbq ? el("button", { text: tx("جعبه لایتنر") + " (" + faNum(lbq) + ")", onclick: () => { location.hash = "#leitner"; } }) : null;
+  if (start || toLb) head.append(el("div", { class: "row" }, start, toLb));
+  if (todays.length) {
+    const missing = todays.filter(c => !c.ipa).length;
+    if (missing && S.sample) {
+      const fb = el("button", { class: "ghost", text: tx("افزودن آوانویسی به {0} کارت", faNum(missing)) });
+      fb.onclick = async () => { const done = busyButton(fb, tx("Claude در حال آوانویسی…")); const n = await ensurePron(todayCards().filter(c => !c.ipa)); done(); toast(n ? tx("آوانویسی {0} کارت اضافه شد", faNum(n)) : tx("آوانویسی انجام نشد؛ دوباره امتحان کن.")); };
+      head.append(el("div", { class: "row" }, fb));
+    }
+    head.append(el("div", { class: "list" }, ...todays.map((c, k) => {
+      const open = () => openBrowse(todays, k);
+      return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": tx("باز کردن کارت ") + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
+        el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: TL() + "-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))));
+    })));
+  }
   out.push(head);
   if ((!S.cards.length || starterBusy) && C().starter.length) {
     const b = starterButton(m => tx("افزودن {0} واژه پایه A1", faNum(m)));
     if (b) out.push(el("section", { class: "block" }, el("h2", { text: tx("شروع سریع") }), el("p", { class: "small muted", text: tx("یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه.") }), el("div", { class: "row" }, b)));
   }
   out.push(addCardBlock(), genCardsBlock());
-  if (S.cards.length) {
-    const q = el("input", { id: "cardSearch", type: "search", placeholder: tx("جست‌وجو…") });
-    q.value = transient.cardSearch || "";
-    const list = el("div", { class: "list" });
-    const draw = () => {
-      const t = norm(q.value);
-      const items = S.cards.filter(c => !t || norm(c.front).includes(t) || norm(c.back).includes(t)).slice(0, 60);
-      list.replaceChildren(...items.map((c, k) => {
-        const open = () => openBrowse(items, k);
-        return el("div", { class: "li open", "data-card": c.id, role: "button", tabindex: "0", "aria-label": tx("باز کردن کارت ") + c.front, onclick: open, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } } },
-          el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap;align-items:flex-start" }, sayBtn(c.front, { small: true }), el("div", { style: "min-width:0" }, sv(c.front, "b"), c.ipa ? el("span", { class: "small muted sv", lang: TL() + "-fonipa", text: "  /" + c.ipa.replace(/^\/|\/$/g, "") + "/" }) : null, el("div", { class: "small muted", text: c.back }))),
-          el("div", { class: "row", style: "flex:none;gap:6px;flex-wrap:nowrap" },
-            (c.llast || 0) >= startOfToday() ? el("span", { class: "pill resolved", title: tx("امروز در جعبه لایتنر تمرین شد"), text: tx("✓ تمرین شده") }) : null,
-            el("span", { class: "small muted", text: (c.due || 0) <= Date.now() ? tx("امروز") : fmtDate(c.due) })));
-      }));
-    };
-    q.oninput = () => { transient.cardSearch = q.value; draw(); }; draw();
-    const missing = S.cards.filter(c => !c.ipa).length;
-    let fillRow = null;
-    if (missing && S.sample) {
-      const fb = el("button", { text: tx("افزودن آوانویسی به {0} کارت", faNum(missing)) });
-      fb.onclick = async () => { const done = busyButton(fb, tx("Claude در حال آوانویسی…")); let total = 0; for (let k = 0; k < 4; k++) { const left = S.cards.filter(c => !c.ipa); if (!left.length) break; const n = await ensurePron(left); total += n; if (!n) break; } done(); toast(total ? tx("آوانویسی {0} کارت اضافه شد", faNum(total)) : tx("آوانویسی انجام نشد؛ دوباره امتحان کن.")); };
-      fillRow = el("div", { class: "row" }, fb);
-    }
-    const listOpen = !!transient.cardListOpen; transient.cardListOpen = false;
-    out.push(el("section", { class: "block" }, el("details", { "data-k": "cardList", open: listOpen }, el("summary", { text: tx("فهرست کارت‌ها") }), el("div", { class: "plain", style: "margin-top:10px" }, fillRow, el("p", { class: "small muted", text: tx("روی هر واژه بزن تا کارتش باز شود.") }), q, list))));
-  }
   return out;
 }
 /* Extra example sentences for a card, saved on the card (examples: [{sv, fa}]) so they come back on every review. */
@@ -2620,7 +2606,7 @@ function openBrowse(items, k) {
 }
 function closeBrowse() {
   const s = transient.cardSession, id = s && s.queue[Math.min(s.i, s.queue.length - 1)] && s.queue[Math.min(s.i, s.queue.length - 1)].id;
-  TTS.stop(); transient.cardSession = null; transient.cardListOpen = true;
+  TTS.stop(); transient.cardSession = null;
   render();
   if (id) requestAnimationFrame(() => { const n = document.querySelector(`[data-card="${CSS.escape(id)}"]`); if (n) { n.scrollIntoView({ block: "center" }); n.focus({ preventScroll: true }); } });
 }
@@ -2630,8 +2616,8 @@ const manualCardStart = () => ({ due: startOfToday() + DAY, lbox: 1, llearned: f
 function addCardBlock() {
   const f = el("input", { id: "cFront", lang: TL(), dir: "ltr", placeholder: C().ph.front }), b = el("input", { id: "cBack", placeholder: tx(C().ph.back) }), ex = el("input", { id: "cEx", lang: TL(), dir: "ltr", placeholder: C().ph.ex });
   const btn = el("button", { text: tx("افزودن کارت") });
-  btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast(tx("واژه و معنی را بنویس.")); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual", null, manualCardStart()); f.value = b.value = ex.value = ""; toast(tx("کارت اضافه شد؛ امروز در جعبه لایتنر می‌آید و از فردا در مرور واژه‌ها.")); } catch { toast(tx("افزوده نشد.")); } done(); };
-  return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: tx("افزودن کارت دستی") }), el("div", { class: "plain", style: "margin-top:10px" }, el("p", { class: "small muted", text: tx("کارت دستی امروز فقط در جعبه لایتنر تمرین می‌شود و از فردا به مرور واژه‌ها هم می‌آید.") }),
+  btn.onclick = async () => { if (!f.value.trim() || !b.value.trim()) return toast(tx("واژه و معنی را بنویس.")); const done = busyButton(btn, "…"); try { await addCard(f.value.trim(), b.value.trim(), ex.value.trim(), "manual", null, manualCardStart()); f.value = b.value = ex.value = ""; toast(tx("کارت اضافه شد؛ در جعبه لایتنر می‌آید.")); } catch { toast(tx("افزوده نشد.")); } done(); };
+  return el("section", { class: "block" }, el("details", { "data-k": "addCard" }, el("summary", { text: tx("افزودن کارت دستی") }), el("div", { class: "plain", style: "margin-top:10px" },
     el("label", { for: "cFront" }, tx("واژه یا عبارت"), f), el("label", { for: "cBack" }, tx("معنی فارسی"), b), el("label", { for: "cEx" }, tx("جمله نمونه (اختیاری)"), ex), el("div", { class: "row" }, btn))));
 }
 function genCardsBlock() {
@@ -4001,7 +3987,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.8.1", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.8.2", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4487,8 +4473,7 @@ const UI_EN = {
 "{0} اصطلاح پیدا شد": "{0} phrases found",
 "اصطلاحی پیدا نشد.": "No phrase found.",
 "فقط ۶۰ مورد اول نشان داده شده؛ جست‌وجو را دقیق‌تر کن.": "Only the first 60 are shown; narrow the search.",
-"کارت اضافه شد؛ امروز در جعبه لایتنر می‌آید و از فردا در مرور واژه‌ها.": "Card added: in the Leitner box today, in word review from tomorrow.",
-"کارت دستی امروز فقط در جعبه لایتنر تمرین می‌شود و از فردا به مرور واژه‌ها هم می‌آید.": "A card added by hand is practised only in the Leitner box today, and joins word review from tomorrow.",
+"کارت اضافه شد؛ در جعبه لایتنر می‌آید.": "Card added: it comes up in the Leitner box.",
 "اصطلاحات امروز": "Today's phrases",
 "قاعده: ": "Rule: ",
 "این دوره هنوز فهرست اصطلاحات روزمره ندارد.": "This course has no list of everyday phrases yet.",
@@ -4566,10 +4551,6 @@ const UI_EN = {
 "کارت": "Card",
 "مرور": "Review",
 "{0} از {1}": "{0} of {1}",
-"مرور بعدی: ": "Next review:",
-" · آخرین تمرین در لایتنر: ": " · last Leitner practice:",
-" (آموخته)": " (learned)",
-" · دیدن کارت از فهرست، زمان‌بندی مرور را تغییر نمی‌دهد.": " · Opening a card from the list does not change its review schedule.",
 "قبلی": "Previous",
 "بعدی": "Next",
 "بازگشت به فهرست": "Back to the list",
@@ -4579,24 +4560,18 @@ const UI_EN = {
 "به ": "to",
 "پایان مرور": "End review",
 "آماده مرور": "ready to review",
-"همه کارت‌ها": "all cards",
 "کارتی سررسید نیست. ": "No cards are due.",
 " «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن.": " «Review again» does not change the schedule. Practise the words you don't know in the «Leitner box».",
 "{0} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.": "{0} new cards not seen yet. About 20 minutes of review a day is enough.",
-"امروز {0} واژه در جعبه لایتنر تمرین شده و در فهرست زیر علامت «تمرین شده» دارد.": "Today {0} words were practised in the Leitner box; they are marked «practised» in the list below.",
 "افزودن {0} واژه پایه A1": "Add {0} A1 starter words",
 "شروع سریع": "Quick start",
 "یک بسته کوچک از واژه‌های پرکاربرد هفته اول، هر کدام با جمله نمونه.": "A small pack of common first-week words, each with an example sentence.",
 "جست‌وجو…": "Search…",
 "باز کردن کارت ": "Open the card",
-"امروز در جعبه لایتنر تمرین شد": "Practised in the Leitner box today",
-"✓ تمرین شده": "✓ practised",
 "افزودن آوانویسی به {0} کارت": "Add phonetics to {0} cards",
 "Claude در حال آوانویسی…": "Claude is adding phonetics…",
 "آوانویسی {0} کارت اضافه شد": "Phonetics added to {0} cards",
 "آوانویسی انجام نشد؛ دوباره امتحان کن.": "Phonetics were not added; try again.",
-"فهرست کارت‌ها": "Card list",
-"روی هر واژه بزن تا کارتش باز شود.": "Tap a word to open its card.",
 "Claude در حال نوشتن مثال…": "Claude is writing an example…",
 "یک مثال دیگر": "Another example",
 "مثال دیگر": "More examples",
