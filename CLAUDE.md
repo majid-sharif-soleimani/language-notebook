@@ -26,7 +26,7 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 | `tests/` | Unit tests for backup/restore/reset and jsdom tests of the page (`npm test`) |
 | `docs/swedish-8-week-plan.md` | Majid's original 8-week Swedish plan (Persian) |
 | `docs/glossary.md` | Names of the app's parts used in conversation with Majid (Persian), with their names in the code; keep it updated when UI parts are added or renamed |
-| `docs/claude-project/project-instructions.md` | Instructions for the claude.ai Project (Persian) |
+| `docs/claude-project/project-instructions.md` | Full instructions for the claude.ai Project (Persian). The Project's own instructions field holds only a short pointer to this file plus the Persian writing rule, so rule changes are made here and reach the Project by a repo Sync |
 
 ## Code map: always keep it current
 
