@@ -66,6 +66,7 @@ Every change to `index.html` is tested before it is pushed. One run is enough; d
 | Backup module alone | `tests/backup.test.mjs` |
 | Day practice, all exercises | `tests/exercises.test.mjs` |
 | Conversation page, role-plays | `tests/roleplay.test.mjs` |
+| Letter and number lists kept out of the cards | `tests/phrase-lists.test.mjs` |
 
 - Run the full `npm run check` when the change touches data, setup, backup, reset or boot, or when unsure.
 - If a test times out or fails without a clear reason, stop and report it; don't rerun it in a loop.

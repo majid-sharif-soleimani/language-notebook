@@ -84,5 +84,14 @@ test("the old drill becomes exercises, today's set is made by itself, answers ar
   const again = [...app.d.querySelectorAll(`#view .q[data-ex="${fill.id}"] button`)].find(b => b.textContent.includes("دوباره تمرین"));
   again.click(); await sleep(50);
   assert.ok(app.d.querySelector("#ex-" + fill.id), "input back for a solved exercise");
+  // «One more set like this» sits in the task box at the bottom and copies the newest set into a new set.
+  const more = app.button("یک سری دیگر مثل این");
+  assert.ok(more && more.closest("section").textContent.includes("تکلیف: "), "button in the task box");
+  assert.equal(app.d.querySelectorAll("#view section[data-set] button").length > 0, true);
+  assert.ok(![...app.d.querySelectorAll("#view section[data-set] button")].some(b => b.textContent === "یک سری دیگر مثل این"), "not inside a set");
+  const before = new Set(exs(db).map(x => x.set)).size;
+  more.click();
+  await until(() => exs(db).some(x => x.parentSet), "copied set");
+  await until(() => app.d.querySelectorAll("#view section[data-set]").length === before - 1 + 1 || new Set(exs(db).map(x => x.set)).size > before, "new set listed");
   app.close();
 });
