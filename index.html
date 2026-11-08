@@ -267,7 +267,7 @@ details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-
 
 <script>
 "use strict";
-// #region COURSES — Course content per language (sv, en): links, tips, verb forms/groups, error categories, weekPlan, scenarios, starter words, phrases
+// #region COURSES — Course content per language (sv, en): links, tips, verb forms/groups, error categories, weekPlan, scenarios, starter words, letters, phrases
 /* ---------- Course content ---------- */
 const COURSES = {
   sv: {
@@ -352,13 +352,10 @@ const COURSES = {
     /* Everyday phrases, apart from the grammar: phrases[week-1][day-1] for days 1 to 6. Each item is
        [Swedish, Persian meaning, example, English meaning]. A day with rev reviews the phrases of those weeks;
        day 7 (test day) reviews the whole week. */
-    phrases: [
-      [
-        { t: "سلام و خداحافظی", e: "Greetings and goodbyes", r: [["hej", "«hej» هم سلام است و هم، در «hej då»، خداحافظی.", "⟦hej⟧ is hello, and in ⟦hej då⟧ goodbye."], ["förlåt", "«förlåt» برای عذرخواهی از اشتباه خودت است: پایت را لگد کردم، Förlåt!", "⟦förlåt⟧ apologises for your own mistake: you stepped on someone's foot, ⟦Förlåt!⟧"], ["ursäkta", "«ursäkta» برای جلب توجه یا رد شدن از کنار کسی است، نه برای عذرخواهی از اشتباه.", "⟦ursäkta⟧ gets attention or asks to pass; it is not an apology for a mistake."]], w: [
-          ["hej","سلام","Hej! Hur mår du?","hi, hello"],["god morgon","صبح بخیر","God morgon! Har du sovit gott?","good morning"],["god kväll","عصر بخیر","God kväll och välkomna!","good evening"],
-          ["hej då","خداحافظ","Hej då, vi ses i morgon!","goodbye"],["vi ses","می‌بینمت","Vi ses på måndag!","see you"],["ha det bra","خوش باشی، مواظب خودت باش","Ha det bra, Majid!","take care"],
-          ["tack","ممنون","Tack för hjälpen!","thank you"],["förlåt","ببخشید (برای عذرخواهی)","Förlåt, jag är sen.","sorry"],["ursäkta","ببخشید (برای جلب توجه)","Ursäkta, var är toaletten?","excuse me"]] },
-        { t: "الفبا و هجی", e: "The alphabet and spelling", r: [["ve, dubbelve, eks, y, säta, å, ä, ö", "å، ä و ö حرف‌های جدا هستند و آخر الفبا می‌آیند (در واژه‌نامه بعد از z). حرف y با لب‌های گرد گفته می‌شود، مثل ü آلمانی.", "⟦å⟧, ⟦ä⟧ and ⟦ö⟧ are separate letters at the end of the alphabet (after ⟦z⟧ in dictionaries). ⟦y⟧ is said with rounded lips, like German ü."],
+    /* Letters and their sounds: letter names and the sound rules of letter combinations, one rule per item.
+       Shown as their own section at the top of the phrase list (#allphrases), not on a course day. Same shape as a phrase group. */
+    letters: { r: [
+          ["ve, dubbelve, eks, y, säta, å, ä, ö", "å، ä و ö حرف‌های جدا هستند و آخر الفبا می‌آیند (در واژه‌نامه بعد از z). حرف y با لب‌های گرد گفته می‌شود، مثل ü آلمانی.", "⟦å⟧, ⟦ä⟧ and ⟦ö⟧ are separate letters at the end of the alphabet (after ⟦z⟧ in dictionaries). ⟦y⟧ is said with rounded lips, like German ü."],
           ["göra, gärna, gym", "حرف g قبل از واکه‌های نرم e، i، y، ä و ö مثل «ی» خوانده می‌شود: göra «یورا»، gärna «یَرنا».", "⟦g⟧ before the soft vowels ⟦e⟧, ⟦i⟧, ⟦y⟧, ⟦ä⟧, ⟦ö⟧ is said like English y: ⟦göra⟧, ⟦gärna⟧."],
           ["gata, god, gul, gå", "حرف g قبل از واکه‌های سخت a، o، u و å همان «گ» است.", "⟦g⟧ before the hard vowels ⟦a⟧, ⟦o⟧, ⟦u⟧, ⟦å⟧ is a hard g."],
           ["berget, gitarr", "استثنا: در هجای بی‌تکیه و در بعضی واژه‌های قرضی، g حتی قبل از واکه نرم هم «گ» می‌ماند.", "Exception: in unstressed syllables and some loanwords ⟦g⟧ stays hard even before a soft vowel."],
@@ -382,10 +379,10 @@ const COURSES = {
           ["sol, sommar, vit, vitt", "بیشتر واکه‌های سوئدی دو صدای جدا دارند، یکی بلند و یکی کوتاه: o در sol «او» و در sommar «اُ»؛ i در vit «ای» کشیده و در vitt «ای» کوتاه و تند.", "Most Swedish vowels have two distinct sounds, long and short: ⟦o⟧ in ⟦sol⟧ / ⟦sommar⟧, ⟦i⟧ in ⟦vit⟧ / ⟦vitt⟧."],
           ["tala, svenska, vakna", "تکیه در بیشتر واژه‌های سوئدی روی هجای اول است: TAla، SVENska، VAKna. واکه بی‌تکیه همیشه کوتاه است.", "Most Swedish words are stressed on the first syllable: TAla, SVENska, VAKna. Unstressed vowels are always short."],
           ["betala, förstå, berätta", "واژه‌هایی که با be- یا för- شروع می‌شوند، تکیه را روی هجای بعد می‌برند: beTAla، förSTÅ.", "Words beginning with ⟦be-⟧ or ⟦för-⟧ stress the next syllable: beTAla, förSTÅ."],
-          ["restaurang, telefon, musik", "بیشتر واژه‌های قرضی تکیه را روی هجای آخر می‌گیرند: restauRANG، teleFON.", "Most loanwords stress the last syllable: restauRANG, teleFON."]], w: [
+          ["restaurang, telefon, musik", "بیشتر واژه‌های قرضی تکیه را روی هجای آخر می‌گیرند: restauRANG، teleFON.", "Most loanwords stress the last syllable: restauRANG, teleFON."]
+        ], w: [
           ["a, be, ce, de, e, eff, ge","اسم حروف A تا G","Bil stavas be, i, ell.","letter names A to G"],["hå, i, ji, kå, ell, emm, enn","اسم حروف H تا N","Hej stavas hå, e, ji.","letter names H to N"],
           ["o, pe, ku, ärr, ess, te, u","اسم حروف O تا U","Ost stavas o, ess, te.","letter names O to U"],["ve, dubbelve, eks, y, säta, å, ä, ö","اسم حروف V تا Ö","Öl stavas ö, ell.","letter names V to Ö"],
-          ["Hur stavas det?","چطور نوشته می‌شود؟","Hur stavas ditt efternamn?","How is it spelled?"],["Kan du stava det?","می‌توانی هجی‌اش کنی؟","Kan du stava det, tack?","Can you spell it?"],
           ["göra, gärna, gym", "انجام دادن، با کمال میل، باشگاه ورزشی (g نرم مثل «ی»)", "Jag vill gärna göra det i dag.", "do, gladly, gym (soft g like y)"],
           ["gata, god, gul, gå", "خیابان، خوشمزه، زرد، رفتن (g سخت)", "Vi går på gatan.", "street, tasty, yellow, go (hard g)"],
           ["berget, gitarr", "کوه (معرفه)، گیتار (g سخت با وجود واکه نرم)", "Jag spelar gitarr.", "the mountain, guitar (hard g before a soft vowel)"],
@@ -409,7 +406,16 @@ const COURSES = {
           ["sol, sommar, vit, vitt", "خورشید، تابستان، سفید، سفید (خنثی) (دو صدای هر واکه)", "Solen skiner i sommar.", "sun, summer, white, white (neuter) (two sounds per vowel)"],
           ["tala, svenska, vakna", "صحبت کردن، سوئدی، بیدار شدن (تکیه روی هجای اول)", "Jag talar lite svenska.", "speak, Swedish, wake up (first-syllable stress)"],
           ["betala, förstå, berätta", "پول دادن، فهمیدن، تعریف کردن (تکیه بعد از be- و för-)", "Jag förstår inte. Kan du berätta igen?", "pay, understand, tell (stress after be- and för-)"],
-          ["restaurang, telefon, musik", "رستوران، تلفن، موسیقی (تکیه آخر در واژه‌های قرضی)", "Vi äter på en restaurang.", "restaurant, phone, music (final stress in loanwords)"]] },
+          ["restaurang, telefon, musik", "رستوران، تلفن، موسیقی (تکیه آخر در واژه‌های قرضی)", "Vi äter på en restaurang.", "restaurant, phone, music (final stress in loanwords)"]
+        ] },
+    phrases: [
+      [
+        { t: "سلام و خداحافظی", e: "Greetings and goodbyes", r: [["hej", "«hej» هم سلام است و هم، در «hej då»، خداحافظی.", "⟦hej⟧ is hello, and in ⟦hej då⟧ goodbye."], ["förlåt", "«förlåt» برای عذرخواهی از اشتباه خودت است: پایت را لگد کردم، Förlåt!", "⟦förlåt⟧ apologises for your own mistake: you stepped on someone's foot, ⟦Förlåt!⟧"], ["ursäkta", "«ursäkta» برای جلب توجه یا رد شدن از کنار کسی است، نه برای عذرخواهی از اشتباه.", "⟦ursäkta⟧ gets attention or asks to pass; it is not an apology for a mistake."]], w: [
+          ["hej","سلام","Hej! Hur mår du?","hi, hello"],["god morgon","صبح بخیر","God morgon! Har du sovit gott?","good morning"],["god kväll","عصر بخیر","God kväll och välkomna!","good evening"],
+          ["hej då","خداحافظ","Hej då, vi ses i morgon!","goodbye"],["vi ses","می‌بینمت","Vi ses på måndag!","see you"],["ha det bra","خوش باشی، مواظب خودت باش","Ha det bra, Majid!","take care"],
+          ["tack","ممنون","Tack för hjälpen!","thank you"],["förlåt","ببخشید (برای عذرخواهی)","Förlåt, jag är sen.","sorry"],["ursäkta","ببخشید (برای جلب توجه)","Ursäkta, var är toaletten?","excuse me"]] },
+        { t: "الفبا و هجی", e: "The alphabet and spelling", w: [
+          ["Hur stavas det?","چطور نوشته می‌شود؟","Hur stavas ditt efternamn?","How is it spelled?"],["Kan du stava det?","می‌توانی هجی‌اش کنی؟","Kan du stava det, tack?","Can you spell it?"]] },
         { t: "اعداد صفر تا بیست", e: "Numbers 0 to 20", r: [["noll, ett, två, tre, fyra, fem", "عدد یک در شمردن و با واژه‌های ett «ett» است (ett barn) و با واژه‌های en «en» (en bok).", "One is ⟦ett⟧ when counting and with ett-words (⟦ett barn⟧), ⟦en⟧ with en-words (⟦en bok⟧)."], ["elva, tolv, tretton, fjorton, femton", "عددهای ۱۳ تا ۱۹ با ‎-ton تمام می‌شوند.", "13 to 19 end in ⟦-ton⟧."]], w: [
           ["noll, ett, två, tre, fyra, fem","اعداد ۰ تا ۵","Jag har två barn.","numbers 0 to 5"],["sex, sju, åtta, nio, tio","اعداد ۶ تا ۱۰","Kursen börjar klockan tio.","numbers 6 to 10"],
           ["elva, tolv, tretton, fjorton, femton","اعداد ۱۱ تا ۱۵","Bussen går om tolv minuter.","numbers 11 to 15"],["sexton, sjutton, arton, nitton, tjugo","اعداد ۱۶ تا ۲۰","Hon är sjutton år.","numbers 16 to 20"],
@@ -1226,7 +1232,8 @@ function dayPhrases(di) {
 }
 /* Rule notes sit on the group (r: [[front, Persian, English]]) and are shown above the phrase they explain. */
 function phraseRule(front) {
-  for (const wk of C().phrases || []) for (const g of wk) for (const r of g.r || []) if (r[0] === front) return isFa() ? r[1] : r[2];
+  const groups = [C().letters, ...(C().phrases || []).flat()].filter(Boolean);
+  for (const g of groups) for (const r of g.r || []) if (r[0] === front) return isFa() ? r[1] : r[2];
   return "";
 }
 const phraseMissing = items => items.filter(it => !findCard(it[0]));
@@ -1312,7 +1319,8 @@ function renderAllPhrases() {
   const P = C().phrases || [];
   const head = el("section", { class: "block" }, el("h2", { text: tx("فهرست اصطلاحات") }));
   const weeks = P.map((wk, i) => ({ n: i + 1, groups: wk.map((g, d) => ({ d: d + 1, t: isFa() ? g.t : g.e, items: g.w || [] })).filter(g => g.items.length) })).filter(w => w.groups.length);
-  const all = weeks.flatMap(w => w.groups.flatMap(g => g.items));
+  const letters = (C().letters && C().letters.w) || [];
+  const all = [...letters, ...weeks.flatMap(w => w.groups.flatMap(g => g.items))];
   if (!all.length) { head.append(el("p", { class: "note info", text: tx("این دوره هنوز فهرست اصطلاحات روزمره ندارد.") })); return [head]; }
   const have = all.length - phraseMissing(all).length;
   head.append(el("p", { class: "small muted", text: tx("همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.", faNum(all.length), faNum(have)) }));
@@ -1337,6 +1345,11 @@ function renderAllPhrases() {
       hits.length ? phraseList(hits.slice(0, 60)) : null, hits.length > 60 ? el("p", { class: "small muted", text: tx("فقط ۶۰ مورد اول نشان داده شده؛ جست‌وجو را دقیق‌تر کن.") }) : null,
       hits.length ? el("div", { class: "row" }, phraseAddButton(hits, "phraseBtn-s")) : null));
   };
+  /* Letters and their sounds come first, as their own section; they belong to no course day. */
+  if (letters.length) weekBlocks.unshift(el("section", { class: "block" }, el("details", { class: "exday", "data-k": "aph-letters" },
+    el("summary", null, el("span", { text: tx("حروف و تلفظ آنها") }), el("span", { class: "small muted", style: "font-weight:400", text: tx("{0} اصطلاح · {1} در واژه‌ها", faNum(letters.length), faNum(letters.length - phraseMissing(letters).length)) })),
+    el("div", { style: "margin-top:12px" }, phraseList(letters)),
+    el("div", { class: "row", style: "margin-top:10px" }, phraseAddButton(letters, "phraseBtn-letters")))));
   q.oninput = () => { transient.phraseSearch = q.value; draw(); }; draw();
   return [head, results, ...weekBlocks];
 }
@@ -3987,7 +4000,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.8.2", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.9.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4465,6 +4478,7 @@ const UI_EN = {
 "مانده برای مرور": "Left to review",
 "واژه‌های امروز": "Today's words",
 "مرور دوباره کارت‌های امروز": "Review today's cards again",
+"حروف و تلفظ آنها": "Letters and their sounds",
 "فهرست اصطلاحات": "Phrase list",
 "هفته {0}": "Week {0}",
 "همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.": "Every everyday phrase of the course, week by week and day by day. {0} phrases, {1} of them in your words.",
