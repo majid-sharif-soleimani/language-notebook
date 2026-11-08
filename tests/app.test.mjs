@@ -19,13 +19,13 @@ const userData = db => Object.fromEntries(userPaths(db).map(p => [p, db._store.g
 
 const open = [];
 after(() => { for (const a of open) a.close(); });
-function boot(db) {
+function boot(db, sample) {
   const saved = [];
   const dom = new JSDOM(html, {
     url: "https://example.test/#plan", runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(w) {
       w.scrollTo = () => {};
-      w.claude = { use: async name => name === "db" ? db : name === "user" ? { id: async () => UID } : name === "downloads" ? { save: async f => { saved.push(f); } } : null };
+      w.claude = { use: async name => name === "db" ? db : name === "user" ? { id: async () => UID } : name === "downloads" ? { save: async f => { saved.push(f); } } : name === "sample" ? sample || null : null };
     },
   });
   const w = dom.window, doc = w.document;
@@ -303,15 +303,20 @@ test("the phrase list in More shows every week and finds phrases by search", asy
   app.close();
 });
 
-test("the plan's words step opens the review itself: a past day's words, or today's when that day has none", async () => {
+test("the plan's words step opens the review itself, and a day without words gets them by itself", async () => {
   const db = createFakeDb(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
   await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: ymd(d0.getTime() - 3 * 864e5) });
   await db.doc(ROOT + "/course-sv/cards/y1").set({ front: "en stol", back: "صندلی", source: "generated", created: d0.getTime() - 864e5 + 3600e3, due: d0.getTime() + 5 * 864e5 });
   await db.doc(ROOT + "/course-sv/cards/t1").set({ front: "ett bord", back: "میز", source: "generated", created: Date.now(), due: 1 });
-  const app = boot(db);
+  const prompts = [];
+  const json = async p => { prompts.push(p); return p.startsWith("Give ") ? { words: [{ sv: "en lampa", fa: "چراغ", example_sv: "Lampan är ny." }, { sv: "ett fönster", fa: "پنجره", example_sv: "Fönstret är öppet." }] } : {}; };
+  const sample = async p => ({ text: JSON.stringify(await json(p)) }); sample.json = json;
+  const app = boot(db, sample);
   await until(() => app.text().includes("تکالیف روز"), "plan");
+  // Today has its words already, so the plan makes none.
+  await sleep(200); assert.ok(!prompts.some(p => p.startsWith("Give ")), "no words made for today");
   // Yesterday: its one word is reviewed at once, without the words page in between.
   await app.click("→ روز قبل");
   await app.click("شروع مرور واژه‌ها");
@@ -319,12 +324,38 @@ test("the plan's words step opens the review itself: a past day's words, or toda
   assert.ok(app.text().includes("en stol")); assert.ok(app.text().includes("۱ از ۱"));
   await app.click("پایان مرور");
   await until(() => app.text().includes("مرور تمام شد") || !app.text().includes("پایان مرور"), "review ended");
-  // Two days ago has no words: today's review starts instead.
+  // Two days ago has no words: its words page opens and makes them for that day, on its own.
   app.w.location.hash = "#plan";
   await until(() => app.text().includes("تکالیف روز"), "plan again");
   await app.click("→ روز قبل");
   await until(() => app.text().includes("گذشته"), "a past day");
   await app.click("شروع مرور واژه‌ها");
-  await until(() => app.doc.querySelector("#view h2")?.textContent === "مرور" && app.text().includes("ett bord"), "today's review started");
+  const key = ymd(d0.getTime() - 2 * 864e5);
+  await until(() => [...db._store.values()].filter(v => v.day === key && v.source === "generated").length === 2, "words of that day");
+  assert.ok(prompts.some(p => p.includes("ett bord")), "words already in the cards are avoided");
+  await until(() => app.text().includes("en lampa") && app.text().includes("واژه‌های این روز"), "words listed on that day");
+  assert.ok(!app.text().includes("ett bord"), "today's words stay on today");
+  // They are not today's words, and they don't wait in the Leitner box of a future day.
+  assert.equal(app.w.eval("todayCards().map(c => c.front).join()"), "ett bord");
+  app.close();
+});
+
+test("a written lesson becomes a deck: short explanation parts, examples, one card per mistake and per self-check question with its answer", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  const text = ["موضوع امروز: ترتیب V2", "توضیح: " + "فعل همیشه دوم است. ".repeat(40), "الگو: Idag + فعل + فاعل",
+    "مثال‌ها:", ...[1, 2, 3, 4, 5].map(k => `${k}. Idag äter jag. — امروز غذا می‌خورم.`),
+    "اشتباه رایج:", "Idag jag äter ✗", "Idag äter jag ✓",
+    "خودآزمایی:", "1. جای خالی: Nu ___ jag.", "2. ترجمه کن: من خسته‌ام.", "پاسخ‌ها:", "1. äter", "2. Jag är trött."].join("\n");
+  const cards = JSON.parse(app.w.eval(`JSON.stringify(lessonCards(${JSON.stringify(text)}).map(c => ({ tag: c.tag, text: el("div", null, ...c.body()).textContent })))`));
+  const tags = cards.map(c => c.tag);
+  assert.ok(tags.filter(t => t.startsWith("توضیح")).length >= 2, "long explanation split");
+  assert.ok(cards[0].text.includes("ترتیب V2"), "topic on the first card");
+  assert.equal(tags.filter(t => t.startsWith("مثال‌ها")).length, 2, "examples four to a card");
+  assert.equal(tags.filter(t => t.startsWith("اشتباه رایج")).length, 2, "one card per mistake");
+  const qs = cards.filter(c => c.tag.startsWith("خودآزمایی"));
+  assert.equal(qs.length, 2);
+  assert.ok(qs[1].text.includes("Jag är trött."), "answer kept with its question");
+  assert.ok(!tags.some(t => t.startsWith("پاسخ")), "no separate answers card when every question has one");
   app.close();
 });

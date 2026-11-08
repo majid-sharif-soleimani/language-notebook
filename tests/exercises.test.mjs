@@ -60,15 +60,24 @@ test("the old drill becomes exercises, today's set is made by itself, answers ar
   await app.go("#drill");
   await until(() => exs(db).filter(x => x.day === today()).length === 4, "today's exercises");
   assert.ok(prompts.some(p => p.includes("Course week")), "day prompt used");
-  await until(() => app.text().includes("سری ۱"), "set shown");
-  assert.equal(app.d.querySelectorAll("#view .q").length, 4);
-  // Answer the gap correctly and check: kept as a try, status done, practice session recorded.
+  // One card at a time, starting at the first exercise not tried yet.
+  await until(() => app.d.querySelector("#view [data-deck] .q"), "deck shown");
+  assert.equal(app.d.querySelectorAll("#view .q").length, 1);
+  assert.ok(app.text().includes("۱ از ۴"));
+  // Find the gap card with «بعدی», answer it and check that card alone: kept as a try, status done, practice session recorded.
   const fill = exs(db).find(x => x.prompt === "Idag ___ jag hemma.");
+  for (let k = 0; k < 4 && !app.d.querySelector("#ex-" + fill.id); k++) { app.button("بعدی").click(); await sleep(30); }
   const inp = app.d.querySelector("#ex-" + fill.id); inp.value = "arbetar"; inp.dispatchEvent(new app.w.Event("input"));
-  app.button("بررسی پاسخ‌ها").click();
+  app.button("بررسی").click();
   await until(() => exs(db).find(x => x.id === fill.id).status === "done", "checked");
   assert.equal(exs(db).find(x => x.id === fill.id).attempts.length, 1);
   await until(() => [...db._store.entries()].some(([k, v]) => k.includes("/sessions/") && v.kind === "practice" && v.score === 100), "practice session");
+  await until(() => app.d.querySelector(`#view .q[data-ex="${fill.id}"] .res`), "result on the card");
+  // A second card checked in the same visit adds to the same session.
+  app.button("بعدی").click(); await sleep(30);
+  const next = app.d.querySelector("#view .q input"); next.value = "fel"; next.dispatchEvent(new app.w.Event("input"));
+  app.button("بررسی").click();
+  await until(() => [...db._store.entries()].filter(([k, v]) => k.includes("/sessions/") && v.kind === "practice" && !k.endsWith("/s-practice")).map(([, v]) => v.score).join() === "50", "one session, two cards");
   // All exercises: open ones by default (the wrong legacy one and three new ones; the checked one stays visible this visit).
   await app.go("#exercises");
   await until(() => app.text().includes("همه تمرین‌ها"), "all exercises");
@@ -78,20 +87,20 @@ test("the old drill becomes exercises, today's set is made by itself, answers ar
   btn.click();
   await until(() => exs(db).filter(x => x.parent === fill.id).length === 3, "similar exercises");
   assert.ok(exs(db).filter(x => x.parent === fill.id).every(x => x.day === today() && x.origin === "similar"));
-  // Done items can be practised again.
+  // Done items can be practised again: the deck stays on the card it was on.
   await app.go("#drill");
-  await until(() => app.d.querySelector(`#view .q[data-ex="${fill.id}"]`), "item on day page");
+  await until(() => app.d.querySelector("#view [data-deck]"), "deck again");
+  for (let k = 0; k < 6 && !app.d.querySelector(`#view .q[data-ex="${fill.id}"]`); k++) { app.button("قبلی")?.click(); await sleep(30); }
   const again = [...app.d.querySelectorAll(`#view .q[data-ex="${fill.id}"] button`)].find(b => b.textContent.includes("دوباره تمرین"));
   again.click(); await sleep(50);
   assert.ok(app.d.querySelector("#ex-" + fill.id), "input back for a solved exercise");
-  // «One more set like this» sits in the task box at the bottom and copies the newest set into a new set.
+  // «One more set like this» sits in the task box at the bottom and copies the newest set; the deck jumps to it.
   const more = app.button("یک سری دیگر مثل این");
   assert.ok(more && more.closest("section").textContent.includes("تکلیف: "), "button in the task box");
-  assert.equal(app.d.querySelectorAll("#view section[data-set] button").length > 0, true);
-  assert.ok(![...app.d.querySelectorAll("#view section[data-set] button")].some(b => b.textContent === "یک سری دیگر مثل این"), "not inside a set");
-  const before = new Set(exs(db).map(x => x.set)).size;
+  assert.ok(!more.closest("[data-deck]"), "not inside the deck");
   more.click();
   await until(() => exs(db).some(x => x.parentSet), "copied set");
-  await until(() => app.d.querySelectorAll("#view section[data-set]").length === before - 1 + 1 || new Set(exs(db).map(x => x.set)).size > before, "new set listed");
+  const first = exs(db).filter(x => x.parentSet).sort((a, b) => a.created - b.created)[0];
+  await until(() => app.d.querySelector(`#view .q[data-ex="${first.id}"]`), "deck on the new set");
   app.close();
 });
