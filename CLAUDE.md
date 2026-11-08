@@ -19,12 +19,22 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 
 | File | Contents |
 |---|---|
-| `index.html` | The whole v1 app; course content is in the `COURSES` object |
+| `docs/CODEMAP.md` | Map of `index.html`: its regions with line ranges, where each kind of change goes, short data model. Read it first |
+| `index.html` | The whole v1 app, split into `#region` sections; course content is in the `COURSES` object |
+| `scripts/codemap.mjs` | Regenerates the generated part of `docs/CODEMAP.md` from the region markers (`--check` to verify) |
 | `README.md` | Features, data model, progress rules, prompts, limitations, roadmap |
 | `tests/` | Unit tests for backup/restore/reset and jsdom tests of the page (`npm test`) |
 | `docs/swedish-8-week-plan.md` | Majid's original 8-week Swedish plan (Persian) |
 | `docs/glossary.md` | Names of the app's parts used in conversation with Majid (Persian), with their names in the code; keep it updated when UI parts are added or renamed |
 | `docs/claude-project/project-instructions.md` | Instructions for the claude.ai Project (Persian) |
+
+## Code map: always keep it current
+
+- Start every task by reading `docs/CODEMAP.md`, not the whole `index.html`. Then read only the region(s) the task needs: `grep -n "#region KEY\|#endregion KEY" index.html` gives the line range.
+- Read the whole `index.html` only for structural changes (a new region, moving code between regions, boot order).
+- Every line of the main `<script>` stays inside exactly one `#region KEY — description` / `#endregion KEY` pair. New code goes into the region it belongs to; a feature that fits nowhere gets a new region with a one-line description.
+- **Every change to `index.html` updates the code map in the same commit:** run `node scripts/codemap.mjs`, and if what a region holds has changed, update its description in the marker and the "Where to find things" table and data model in `docs/CODEMAP.md`. A commit that changes `index.html` without an up-to-date `docs/CODEMAP.md` is incomplete.
+- CI (`.github/workflows/codemap.yml`) fails on broken markers and regenerates the map on `main` as a safety net; don't rely on it instead of running the script.
 
 ## Rules for changes to v1
 

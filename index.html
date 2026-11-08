@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <style>
+/* #region CSS — All styles: theme variables (light/dark), layout, tabs, cards, buttons, word popup */
 /* Layout: one narrow notebook column, sticky header, bottom tab bar on every width. */
 :root{
   --bg:#EEF2EF; --surface:#FFFFFF; --sunk:#E3E9E5; --ink:#16211D; --muted:#5B6862; --line:#D3DBD6;
@@ -249,8 +250,10 @@ body.gated nav.tabs{display:none}
 details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:10px}.stat b{font-size:20px}.grade{gap:5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* #endregion CSS */
 </style>
 
+<!-- #region MARKUP — Static page shell: header, #view, bottom nav -->
 <div class="wrap" dir="rtl" lang="fa">
   <header class="top">
     <div class="brand">دفتر زبان<small id="hdrSub">در حال بارگذاری…</small></div>
@@ -260,9 +263,11 @@ details.exday>summary{display:flex;justify-content:space-between;gap:10px;align-
 </div>
 
 <nav class="tabs" dir="rtl" aria-label="بخش‌ها"><div class="in"></div></nav>
+<!-- #endregion MARKUP -->
 
 <script>
 "use strict";
+// #region COURSES — Course content per language (sv, en): links, tips, verb forms/groups, error categories, weekPlan, scenarios, starter words, phrases
 /* ---------- Course content ---------- */
 const COURSES = {
   sv: {
@@ -685,6 +690,8 @@ const COURSES = {
     ]
   }
 };
+// #endregion COURSES
+// #region GPT_PROMPTS — SKILLS, KIND_FA and the ChatGPT voice-session prompts (GPT_PROMPTS, gptPrompt)
 const SKILLS = [["listening","شنیدار"],["reading","خواندن"],["writing","نوشتن"],["speaking","صحبت"],["grammar","گرامر"],["vocab","واژگان"]];
 const KIND_FA = { chatgpt:"گزارش ChatGPT", roleplay:"نقش‌آفرینی", writing:"نوشتن", practice:"تمرین", reading:"خواندن", cards:"مرور واژه", leitner:"جعبه لایتنر", log:"ثبت زمان" };
 const GPT_PROMPTS = {
@@ -737,7 +744,9 @@ Three strengths and three things to practise.
 An estimate of this session's CEFR level with a one-sentence reason.`;
 const GPT_PROMPTS_EN = { sv: gptEn("Swedish", "Säg det på svenska:"), en: gptEn("English", "Say it again:") };
 const gptPrompt = () => (isFa() ? GPT_PROMPTS : GPT_PROMPTS_EN)[C().code] || GPT_PROMPTS.sv;
+// #endregion GPT_PROMPTS
 
+// #region HELPERS — Helpers and interface language: UI(), isFa(), tx() translation, el() DOM builder, sv(), dates/numbers, toast, aiErrorText
 /* ---------- Helpers ---------- */
 /* ---------- Interface language ----------
    The Persian text in the code is the key: tx() gives it back unchanged in the Persian interface and looks it up
@@ -805,7 +814,9 @@ function aiErrorText(e) {
   if (c === "cancelled") return tx("متوقف شد.");
   return tx("ارتباط با Claude برقرار نشد؛ دوباره امتحان کن.");
 }
+// #endregion HELPERS
 
+// #region TTS — Device text-to-speech (speechSynthesis)
 /* ---------- Text to speech (browser speechSynthesis, no network) ---------- */
 const ttsText = text => String(text || "").replace(/\s*\(([^)]*)\)/g, ", $1").replace(/\.\.\.|…/g, " ").replace(/\s+/g, " ").trim();
 /* Strict rule: text is spoken ONLY with a voice of the course language. If the device has no such voice,
@@ -905,7 +916,9 @@ const TTS = {
     if (this.audio) { try { this.audio.pause(); } catch {} this.audio = null; }
   }
 };
+// #endregion TTS
 
+// #region CLOUD_VOICE — Cloud Swedish voice via Speko, cached audio in col('audio'), TTS prefs and sayBtn()
 /* ---------- Cloud voice: Azure "sv-SE-SofieNeural" (a Swedish-only voice) via the Speko connector, stored per text in the db.
    The voice is pinned on purpose: Azure's default multilingual HD voice guesses the language from the text and reads
    short words like "hej" or "en dag" with an English accent. ---------- */
@@ -1074,7 +1087,9 @@ function sayBtn(text, opts = {}) {
   b.onkeydown = e => e.stopPropagation();
   return b;
 }
+// #endregion CLOUD_VOICE
 
+// #region STATE — Global state S, C() active course, db paths (base, courseRef, col), week info, error status/score, due cards
 /* ---------- State ---------- */
 const S = { verbs: {}, db: null, sample: null, uid: null, profile: null, course: null, errors: new Map(), cards: [], sessions: [], scores: [], readings: [], exercises: [], days: {}, lessons: {}, loaded: {}, writeOk: true };
 const C = () => COURSES[(S.profile && S.profile.activeCourse) || "sv"] || COURSES.sv;
@@ -1126,7 +1141,9 @@ function weekMinutes() {
   const w = weekInfo(); const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00").getTime() + (w.week - 1) * 7 * DAY;
   return S.sessions.filter(s => s.date >= start && s.date < start + 7 * DAY).reduce((a, s) => a + (Number(s.minutes) || 0), 0);
 }
+// #endregion STATE
 
+// #region DATA — Writes: sessions, readings, applyAnalysis, cards, starter words, day phrases, pronunciation/example fill, card sessions and grading
 /* ---------- Data layer ---------- */
 /* A session counts for the course day it was done for: the day open in the calendar (or forDay, a YYYY-MM-DD key),
    stamped at noon of that day when it is not today, so its step is ticked on that day and not on today. */
@@ -1418,6 +1435,8 @@ async function gradeCard(card, g) {
   }
   await col("cards").doc(card.id).update({ interval, ease, reps, lapses, due, last: Date.now() });
 }
+// #endregion DATA
+// #region EXERCISES_DATA — Exercise documents in col('exercises'): kinds, save, drafts, legacy drill migration, recordPractice
 /* ---------- Exercises: one document per exercise in exercises/<id>, so every exercise of every day stays and can be tried again.
    An exercise belongs to a course day (day = YYYY-MM-DD) and to the batch it was made in (set). status: "new" (not tried yet),
    "wrong" (last try was wrong) or "done" (last try was right); "new" and "wrong" count as open.
@@ -1471,7 +1490,9 @@ async function recordPractice(results) {
     await col("errors").doc(k).update({ pTotal: (old.pTotal || 0) + oks.length, pCorrect: (old.pCorrect || 0) + oks.filter(Boolean).length, recent: [...(old.recent || []), ...oks].slice(-10) });
   }
 }
+// #endregion EXERCISES_DATA
 
+// #region PROMPTS — Claude prompts: analysis, day exercises, grading, reading, card generation, pronunciation, writing task, roleplay rules; ai()/aiJson()
 /* ---------- AI prompts ---------- */
 function catSpec() { return C().categories.map(c => `- ${c[0]}: ${c[2]}`).join("\n"); }
 function analysisPrompt(material, source) {
@@ -1564,14 +1585,18 @@ Rules: speak only simple ${C().english} suited to the level; 1 to 3 short senten
 }
 async function ai(prompt, opts = {}) { if (!S.sample) throw { code: "not_granted" }; return S.sample(prompt, opts); }
 async function aiJson(prompt, opts = {}) { if (!S.sample) throw { code: "not_granted" }; return S.sample.json(prompt, opts); }
+// #endregion PROMPTS
 
+// #region UI_SHARED — Small shared UI pieces: busyButton, aiMissingNote, errPair
 /* ---------- Shared UI pieces ---------- */
 function busyButton(btn, label) { const old = btn.textContent; btn.disabled = true; btn.textContent = label; return () => { btn.disabled = false; btn.textContent = old; }; }
 function aiMissingNote() { return S.sample ? null : el("p", { class: "note", text: tx("دسترسی به Claude در این نما فعال نیست؛ بخش‌های هوش مصنوعی غیرفعال‌اند.") }); }
 function errPair(ex) {
   return el("div", { class: "pair" }, svText(ex.mine, { class: "sv mine" }), svText(ex.correct, { class: "sv fix" }), ex.note ? el("span", { class: "small muted", text: ex.note }) : null);
 }
+// #endregion UI_SHARED
 
+// #region LOOKUP — Word lookup popup (hover/tap), lookup cache and prefetch, findCard, analysisReview (review of an analysed report)
 /* ---------- Word lookup: hover a word for meaning and phonetics, click (or tap) to add it to the cards ---------- */
 function fnv(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36) + "-" + t.length; }
 const WORD_RE = /[\p{L}\p{M}\p{N}]+(?:[-'’][\p{L}\p{M}\p{N}]+)*/gu;
@@ -1856,7 +1881,9 @@ function analysisReview(result, source, minutesInput, onSaved) {
   box.append(el("div", { class: "row" }, save));
   return box;
 }
+// #endregion LOOKUP
 
+// #region NAV — Bottom navigation groups, icons, sub-navigation
 /* ---------- Navigation ----------
    Three sections in the bottom bar; a section with several pages shows them as chips at the top of the page.
    Every screen width uses the same layout. A section's tab opens the page last used in it. */
@@ -1902,6 +1929,8 @@ function syncSubNav() {
   const s = document.querySelector(".subnav"); if (s) s.classList.toggle("collapsed", c);
 }
 window.addEventListener("scroll", () => requestAnimationFrame(syncSubNav), { passive: true });
+// #endregion NAV
+// #region VIEWS — VIEWS router table, route(), render(), home view, session rows
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], drill: renderDaily, phrases: renderPhrases, allphrases: renderAllPhrases, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
@@ -2014,7 +2043,9 @@ function logTimeBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("ثبت زمان مطالعه") }), el("p", { class: "small muted", text: tx(C().tips.log) }),
     el("div", { class: "row", style: "align-items:flex-end" }, el("label", { for: "logSkill" }, tx("مهارت"), skill), el("label", { for: "logMin", style: "max-width:110px" }, tx("دقیقه"), mins), btn));
 }
+// #endregion VIEWS
 
+// #region PLAN — Daily plan: day/calendar math, grammar and pronunciation lessons, buildSteps(), ChatGPT session prompt, plan/lesson/pron/scores/cards pages, card generation
 /* ---------- Daily plan (guided routine) and course calendar ---------- */
 /* Every course day (1 to weeks*7) can be opened: past days to look back and catch up, future days to read ahead.
    Manual ticks live in days/<YYYY-MM-DD>; grammar lessons are kept in lessons/w<week>-d<part> so they can be reread. */
@@ -2627,7 +2658,9 @@ function genCardsBlock() {
   return el("section", { class: "block" }, el("details", { "data-k": "genCards" }, el("summary", { text: tx("ساخت کارت برای یک موضوع") }), el("div", { class: "plain", style: "margin-top:10px" },
     aiMissingNote(), el("label", { for: "genTopic" }, tx("موضوع"), topic), el("div", { class: "row" }, btn), res)));
 }
+// #endregion PLAN
 
+// #region VERBS — Verb conjugation tables: scan, build with Claude, verbs page, verb groups guide, practicePage()
 /* ---------- Verb conjugation ----------
    Every card is checked once (verbs/<cardId>: {verb:false} or {verb:true, inf, fa}); a verb's table is written by Claude
    the first time it is opened and kept in the same document. New verb cards appear here by themselves. */
@@ -2745,6 +2778,8 @@ function practicePage(tab) {
   if (transient.practiceTab === "writing") out.push(...[].concat(writingView()));
   return out;
 }
+// #endregion VERBS
+// #region DRILL — Day practice (#drill) and all exercises (#exercises): make, check, similar, delete, render
 /* ---------- Day practice (#drill) and all exercises (#exercises) ----------
    Day practice makes exercises from the selected day's lesson (by itself on the first visit of today, and again whenever asked).
    All exercises lists every exercise of every day; open ones can be answered again, and any exercise can be the model for more. */
@@ -2922,6 +2957,8 @@ function renderAllExercises() {
   });
   return out;
 }
+// #endregion DRILL
+// #region READING_TALK — Reading aloud (RA player), reading, writing, talk page, ChatGPT report import, roleplay list/pick/chat
 /* ---------- Reading aloud: sentence by sentence, made on demand when Play is pressed.
    Same order as every speaker button: saved audio, then the cloud voice, then the device voice. Nothing is generated
    in advance, and new cloud audio for a sentence is not saved (it is kept in memory only for this visit). ---------- */
@@ -3317,6 +3354,8 @@ async function rpReply() {
   rp.pending = null; rp.focus = true; if (current === "talk") render();
 }
 
+// #endregion READING_TALK
+// #region LEITNER — Leitner box: config, boxes, due queue, grading, settings, Leitner page
 /* Progress */
 /* ---------- Leitner box ----------
    Boxes and their review intervals are the learner's own settings, saved on the course (course.leitner) so they follow every device.
@@ -3485,6 +3524,8 @@ function renderLeitner() {
 }
 /* Short intervals: refresh the box counts while the page is open. */
 setInterval(() => { if (current === "leitner" && !transient.leitner) rerenderIfQuiet(); }, 30e3);
+// #endregion LEITNER
+// #region PROGRESS — Progress page, weekly score heatmap, settings block (UI language, voice source)
 function renderProgress() {
   const out = [];
   const all = [...S.errors.values()].sort((a, b) => errScore(b) - errScore(a));
@@ -3595,7 +3636,9 @@ function voiceSourceRow() {
     el("div", { class: "row", style: "align-items:flex-end;margin-top:10px" }, el("label", { for: "setVoiceRate", style: "max-width:220px" }, tx("سرعت خواندن"), rate), test, heard),
     el("p", { class: "small muted", text: tx("سرعت همه صداها: دکمه‌های بلندگو و خواندن متن‌ها. با انتخاب، همان لحظه ذخیره می‌شود.") })) };
 }
+// #endregion PROGRESS
 
+// #region COURSE_SWITCH — Course documents per language, switchCourse(), new course form, courses block
 /* ---------- Courses: each language keeps its own course-<code> document and collections; the profile's
    activeCourse says which one is open. Switching never deletes anything. ---------- */
 const courseDocs = {};
@@ -3656,7 +3699,9 @@ function coursesBlock() {
   if (transient.newCourse && COURSES[transient.newCourse.code]) box.append(newCourseForm(transient.newCourse.code));
   return box;
 }
+// #endregion COURSE_SWITCH
 
+// #region BACKUP — Backup module (dump/validate/wipe/restore). Keep BACKUP-BEGIN/END: tests/backup.test.mjs extracts it
 /* BACKUP-BEGIN — full backup, restore and reset of the learner's data. Self-contained so tests/backup.test.mjs can run it against a fake store. */
 const Backup = (() => {
   const FORMAT = "language-notebook-backup", VERSION = 2;
@@ -3791,7 +3836,9 @@ const Backup = (() => {
   return { FORMAT, VERSION, SUBS, backoff: 400, dump, validate, wipe, restore, fromLegacy, count };
 })();
 /* BACKUP-END */
+// #endregion BACKUP
 
+// #region LIVE_DATA — Realtime listeners for profile and course collections into S
 /* ---------- Live data ----------
    The profile says which course is active; the course's listeners are (re)opened whenever that changes.
    No profile means a new or emptied store: the setup page is shown. */
@@ -3845,7 +3892,9 @@ function startCourseListeners() {
   on(col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
   on(col("lessons").onSnapshot(q => { S.lessons = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
 }
+// #endregion LIVE_DATA
 
+// #region CONFIRM — In-page confirm dialog askConfirm() (window.confirm is blocked)
 /* ---------- In-page confirmation (the viewer blocks window.confirm) ---------- */
 function askConfirm({ title, text, ok = tx("تأیید"), cancel = tx("انصراف"), danger = false, typeWord = "" }) {
   return new Promise(resolve => {
@@ -3867,7 +3916,9 @@ function askConfirm({ title, text, ok = tx("تأیید"), cancel = tx("انصر�
     (inp || noB).focus();
   });
 }
+// #endregion CONFIRM
 
+// #region MAINT_UI — Backup/restore/reset UI, APP_VERSION, about and danger blocks
 /* ---------- Backup, restore and reset (UI) ---------- */
 const allCodes = () => Object.keys(COURSES);
 function maintView() {
@@ -3950,7 +4001,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.8.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.8.1", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -3961,7 +4012,9 @@ function dangerBlock() {
     el("p", { class: "small muted", text: tx("دیتابیس این برنامه را کامل خالی می‌کند و صفحه راه‌اندازی را نشان می‌دهد.") }),
     el("div", { class: "row" }, el("button", { class: "danger", text: tx("شروع دوباره"), onclick: startOver })));
 }
+// #endregion MAINT_UI
 
+// #region SETUP — Setup page for an empty store: levels, UI languages, setupView()
 /* ---------- Setup page (empty store) ---------- */
 const LEVELS = ["A1", "A1+", "A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
 const LEVEL_FA = { A1: "مبتدی", "A1+": "", A2: "پایه", "A2+": "", B1: "متوسط", "B1+": "", B2: "بالاتر از متوسط", "B2+": "", C1: "پیشرفته" };
@@ -4010,6 +4063,8 @@ function setupView() {
       el("div", { class: "row" }, el("button", { text: tx("بازیابی تنظیمات از فایل"), onclick: () => fileIn.click() }), fileIn))];
 }
 
+// #endregion SETUP
+// #region I18N_EN — UI_EN: English strings keyed by the Persian text, used by tx()
 /* English interface: Persian text → English. Generated from the t(...) keys of this file; edit both together. */
 const UI_EN = {
 "زمان (دقیقه)": "Time (minutes)",
@@ -4922,7 +4977,9 @@ const UI_EN = {
 "{0} تمرین · {1} باز": "{0} exercises · {1} open",
 "تمرین امروز": "Today's practice"
 };
+// #endregion I18N_EN
 
+// #region BOOT — Boot: connect db/user/sample, start listeners, first render
 /* ---------- Boot ---------- */
 if (TTS.ok) { TTS.waitVoices(2500).then(() => { if (current === "cards" || current === "leitner") render(); }); try { speechSynthesis.addEventListener("voiceschanged", () => { TTS.voices(); if (current === "cards" && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) render(); }); } catch {} }
 window.addEventListener("hashchange", route);
@@ -4942,6 +4999,7 @@ route();
   setInterval(() => { if (lastKey !== dayKey()) { lastKey = dayKey(); if (transient.selDay == null) transient.planIdx = null; rerenderIfQuiet(); } }, 60e3);
   render();
 })();
+// #endregion BOOT
 </script>
 
 

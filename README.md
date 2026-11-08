@@ -329,6 +329,8 @@ An empty store (first visit, or after **Start over**) shows a setup page instead
 
 There is nothing to build. Edit `index.html` and republish it to the same artifact URL to keep the data. The page only works inside claude.ai, because it depends on the artifact runtime (`window.claude.use(...)`); opened elsewhere it shows a sign-in message.
 
+Code map: `index.html` is split into `#region KEY — description` / `#endregion KEY` sections, and `docs/CODEMAP.md` maps them (line ranges, top-level names, where each kind of change goes). After any change to `index.html`, run `node scripts/codemap.mjs` and commit the updated map with it; `node scripts/codemap.mjs --check` fails on broken markers or a stale map, and the `codemap` GitHub workflow runs it on every push.
+
 Tests: `npm install` once, then `npm test`. `tests/backup.test.mjs` runs the backup module (between `BACKUP-BEGIN` and `BACKUP-END` in `index.html`) against an in-memory store (`tests/fake-db.mjs`); `tests/app.test.mjs` loads the whole page in jsdom and goes through setup, save to file, restore, cancel, a wrong file, start over, restore from the setup page, an English course and switching courses. `tests/ui-en.test.mjs` opens every view in the English interface (both courses) with the store from `tests/fixture.mjs` and fails on Persian text or a missing translation. `tests/exercises.test.mjs` covers the move of the old drill into exercises, today's set made by itself, checking and keeping answers, and making similar exercises. Run them before publishing a change that touches data.
 
 Conventions:
