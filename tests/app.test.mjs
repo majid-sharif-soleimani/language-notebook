@@ -302,3 +302,29 @@ test("the phrase list in More shows every week and finds phrases by search", asy
   assert.ok(app.text().includes("صبح بخیر"));
   app.close();
 });
+
+test("the plan's words step opens the review itself: a past day's words, or today's when that day has none", async () => {
+  const db = createFakeDb(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: ymd(d0.getTime() - 3 * 864e5) });
+  await db.doc(ROOT + "/course-sv/cards/y1").set({ front: "en stol", back: "صندلی", source: "generated", created: d0.getTime() - 864e5 + 3600e3, due: d0.getTime() + 5 * 864e5 });
+  await db.doc(ROOT + "/course-sv/cards/t1").set({ front: "ett bord", back: "میز", source: "generated", created: Date.now(), due: 1 });
+  const app = boot(db);
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  // Yesterday: its one word is reviewed at once, without the words page in between.
+  await app.click("→ روز قبل");
+  await app.click("شروع مرور واژه‌ها");
+  await until(() => app.doc.querySelector("#view h2")?.textContent === "مرور", "review started");
+  assert.ok(app.text().includes("en stol")); assert.ok(app.text().includes("۱ از ۱"));
+  await app.click("پایان مرور");
+  await until(() => app.text().includes("مرور تمام شد") || !app.text().includes("پایان مرور"), "review ended");
+  // Two days ago has no words: today's review starts instead.
+  app.w.location.hash = "#plan";
+  await until(() => app.text().includes("تکالیف روز"), "plan again");
+  await app.click("→ روز قبل");
+  await until(() => app.text().includes("گذشته"), "a past day");
+  await app.click("شروع مرور واژه‌ها");
+  await until(() => app.doc.querySelector("#view h2")?.textContent === "مرور" && app.text().includes("ett bord"), "today's review started");
+  app.close();
+});

@@ -2135,6 +2135,17 @@ function minutesField(step, di, disabled) {
 }
 const stepMinutes = (step, di) => { const v = transient.stepMin[di.key + ":" + step.id]; return v != null ? v : step.minutes; };
 function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
+/* Words of a day (not hand-added ones), oldest first; today they are the cards added today. */
+function dayCards(di) { return di.rel === "today" ? todayCards() : S.cards.filter(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "manual").sort((a, b) => (a.created || 0) - (b.created || 0)); }
+/* The «واژه‌ها» step opens the review itself, not the words page: today's review (making the day's words first if
+   needed); on a past day the review of that day's words, or today's review when that day has none. Future days
+   only open the page. */
+function openDayWords(di) {
+  if (di.rel === "future") return goTo("#cards");
+  const cs = di.rel === "past" ? dayCards(di) : [];
+  if (cs.length) return goTo("#cards", () => { TTS.stop(); startCardSession(cs.slice(0, 20), true); });
+  goTo("#cards", () => { if (di.rel === "past") { transient.selDay = null; transient.planIdx = null; } transient.wordsReview = true; });
+}
 function linkList(items) { return el("div", { class: "links" }, ...items.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: t }))); }
 /* Links of the active course: grammar, dict, news, radio, tv. */
 const LK = k => [tx(C().links[k][0]), C().links[k][1]];
@@ -2272,7 +2283,7 @@ function buildSteps(di, withSetup) {
   /* Words of the day: opening it today makes the day's words if there are none yet and starts the review at once. */
   const cardsStep = { id: "cards", title: tx("واژه‌ها"), minutes: 25, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && todayCards().length > 0 && dueCards().length === 0),
     why: tx("واژه‌های تازه این روز را با مرور فاصله‌دار یاد بگیر. اگر هنوز ساخته نشده‌اند، با زدن دکمه ساخته می‌شوند و مرور همان‌جا شروع می‌شود."),
-    actions: () => [el("button", { class: "primary", text: di.rel === "today" ? tx("شروع مرور واژه‌ها") : tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards", di.rel === "today" ? () => { transient.wordsReview = true; } : null) })] };
+    actions: () => [el("button", { class: "primary", text: di.rel === "future" ? tx("باز کردن واژه‌ها") : tx("شروع مرور واژه‌ها"), onclick: () => openDayWords(di) })] };
   const phrases = phraseStep(di);
   if (d === 7) {
     steps.push(...[phrases].filter(Boolean), cardsStep,
@@ -2565,7 +2576,7 @@ function renderCards() {
   /* The page belongs to the day selected in the plan and lists only that day's words (not hand-added ones).
      Today they are reviewed here; new hand-added cards and older cards that are due are practised in the Leitner box. */
   const di = currentDay(), isToday = di.rel === "today", canAdd = isToday || todayN() < 1;
-  const todays = isToday ? todayCards() : S.cards.filter(c => (c.created || 0) >= di.t0 && (c.created || 0) < di.t1 && c.source !== "manual").sort((a, b) => (a.created || 0) - (b.created || 0));
+  const todays = dayCards(di);
   out.push(dayPageHead(di, tx("واژه‌ها"), null, tx("واژه‌های امروز")));
   /* Today: the day's words are made on the first visit if there are none, and opening the page from the plan
      («شروع مرور واژه‌ها») starts the review at once. */
@@ -4085,7 +4096,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.11.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.12.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
