@@ -39,19 +39,36 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 ## Rules for changes to v1
 
 - Always republish to the **same artifact URL** so learner data is kept. Never publish a new artifact for the app.
-- **The repo and the live artifact must always be identical.** Every publish is followed by a commit of the same `index.html` to `main`, and nothing is committed to `index.html` that is not also published. Before starting work, check that `index.html` on `main` matches the live page byte for byte; if not, stop and resolve it first.
-- Read the current `index.html` before editing.
+- **The repo is the source of truth.** Start from `git pull` on `main`; there is no need to download the live page and compare it before work. Every change goes in this order: edit, test (see "Testing"), commit and push to `main`, then publish that same `index.html` to the artifact. Nothing is published that is not pushed, and a change whose tests fail is neither pushed nor published. If the live page ever differs from `main`, `main` wins: republish it.
+- After publishing, check the page by its sha256 only: the `read_file` summary gives it; compare with `sha256sum index.html`. No full download is needed.
+- Read the current `index.html` (after `git pull`) before editing.
 - Every published change raises `APP_VERSION` in `index.html` (shown in Settings → «درباره برنامه») and sets `APP_DATE` to the release day: minor for a new feature or changed behaviour, patch for a fix or small adjustment, major only for a breaking change such as a data migration.
-- `index.html` in the repo is the page exactly as the artifact service returns it (with its `<!doctype html>…<body>` wrapper). To publish, send only what is between `<body>` and `</body></html>`, without the one newline right after `<body>` and the one right before `</body>`: the service adds both back. Then read the page back and check it is byte-identical to `index.html`. With `publish_files`, publish the whole `index.html` unchanged instead (a body-only file is stored as is, without the wrapper); compare with `read_file` and `paths`.
+- `index.html` in the repo is the page exactly as the artifact service returns it (with its `<!doctype html>…<body>` wrapper). To publish, send only what is between `<body>` and `</body></html>`, without the one newline right after `<body>` and the one right before `</body>`: the service adds both back. With `publish_files` (preferred), publish the whole `index.html` unchanged instead (a body-only file is stored as is, without the wrapper). Then compare sha256 as above.
 - Keep it a single file with no build step and no external libraries (Google Fonts only).
 - UI text is Persian, right-to-left, and goes through `tx("…")`; every new or changed Persian text needs its English entry in `UI_EN` (the English interface, left-to-right). `npm test` fails on a missing one. Target-language text uses `lang` of the course (`TL()`), left-to-right, serif face.
 - The Persian interface must stay exactly as it is when the English one changes: `tx()` returns Persian keys unchanged.
 - Colours come from the theme tokens in `:root` (light and dark).
 - Database writes are awaited one at a time, never from render code or snapshot callbacks.
 - Don't change document paths or field names without a migration for existing data. A new collection must be added to `Backup.SUBS`, or backup, restore and reset miss it.
-- Run `npm test` before publishing any change that touches data, setup, backup or reset.
 - Course content (week plan, error categories, scenarios, starter deck) lives in the `COURSES` object.
 - Keep v1 small and stable: the main risk of this project is that building the tool eats the time meant for learning Swedish.
+
+## Testing
+
+Every change to `index.html` is tested before it is pushed. One run is enough; don't repeat a passing run to be sure.
+
+- `npm run check` does everything at once: installs dev dependencies if `node_modules` is missing, checks the code map, and runs all tests with a 60-second limit per test, so a stuck test fails fast instead of hanging.
+- For a change limited to one area, running only the files for that area is enough: `node --test --test-timeout=60000 tests/<file>`. Always include `tests/ui-en.test.mjs` (it catches missing English strings) plus the file for the area:
+
+| Area | Test file |
+|---|---|
+| Setup page, plan, words, Leitner, phrases, backup/restore/reset end to end | `tests/app.test.mjs` |
+| Backup module alone | `tests/backup.test.mjs` |
+| Day practice, all exercises | `tests/exercises.test.mjs` |
+| Conversation page, role-plays | `tests/roleplay.test.mjs` |
+
+- Run the full `npm run check` when the change touches data, setup, backup, reset or boot, or when unsure.
+- If a test times out or fails without a clear reason, stop and report it; don't rerun it in a loop.
 
 ## Git
 
