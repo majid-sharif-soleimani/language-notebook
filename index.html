@@ -1201,7 +1201,7 @@ function phraseStep(di) {
   return { id: "phrases", title: tx("اصطلاحات روزمره: {0}", P.t), minutes: 15, auto: true, detect: () => !phraseBusy && !missing().length,
     why: P.mix ? tx("مرور اصطلاحات هفته‌های گذشته: اول آن‌هایی که در مرور کارت‌ها فراموش کرده بودی، بعد آن‌هایی که هنوز به واژه‌ها اضافه نشده‌اند.")
       : P.review ? tx("همه اصطلاحات این هفته یک‌جا. اگر روزی را جا انداخته‌ای، اینجا اضافه‌شان کن.")
-      : tx("این‌ها قاعده نیستند؛ باید همین‌طور یادشان بگیری. هر کدام را بلند بخوان، جمله نمونه را گوش بده و بعد به واژه‌ها اضافه کن تا در مرور فاصله‌دار بیایند."),
+      : "",
     actions: () => [el("button", { class: "primary", text: tx("باز کردن اصطلاحات روزمره"), onclick: () => goTo("#phrases") })] };
 }
 /* Everyday phrases page (#phrases, in the Practice section) for the day selected in the plan. */
@@ -1210,7 +1210,7 @@ function renderPhrases() {
   const head = dayPageHead(di, tx("اصطلاحات روزمره"), P ? el("p", { class: "small" }, el("b", { text: P.t })) : null, tx("اصطلاحات امروز"));
   if (!P) return [head, el("section", { class: "block" }, el("p", { class: "note info", text: tx("این دوره هنوز فهرست اصطلاحات روزمره ندارد.") }))];
   const all = P.mix ? P.all : P.items, m = phraseMissing(all).length;
-  const body = el("section", { class: "block" }, el("p", { text: st.why }));
+  const body = el("section", { class: "block" }, st.why ? el("p", { text: st.why }) : null);
   if (P.mix && !P.items.length) body.append(el("p", { class: "note info", text: tx("همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.") }));
   else body.append(phraseList(P.items));
   body.append(el("div", { class: "row" }, m || phraseBusy ? el("button", { id: "phraseBtn", class: "primary", disabled: !!phraseBusy,
@@ -1920,21 +1920,25 @@ const fmtLongDate = ts => { try { return new Intl.DateTimeFormat(LOC_DATE(), { w
 const sessionsOn = di => S.sessions.filter(x => x.date >= di.t0 && x.date < di.t1);
 const didOn = (di, ...kinds) => sessionsOn(di).some(x => kinds.includes(x.kind));
 const manualOn = (di, id) => !!(S.days[di.key] && S.days[di.key].done && S.days[di.key].done[id]);
+/* A step moved back to "to do" by hand stays undone even when the app would tick it by itself (skip), until it is marked done again. */
+const skippedOn = (di, id) => !!(S.days[di.key] && S.days[di.key].skip && S.days[di.key].skip[id]);
 const isSetup = () => !S.cards.length || !S.sessions.some(x => x.kind === "chatgpt" || x.kind === "roleplay");
 /* A step ticked by hand logs the minutes the learner enters (kind "log", with the step id);
-   unticking it removes that log again. Setup steps log no time. */
+   unticking it removes that log again. A step the app ticks by itself is kept undone with a skip mark. */
 async function setStepDone(st, on, di, minutes) {
-  const done = { ...((S.days[di.key] && S.days[di.key].done) || {}) };
-  if (on) done[st.id] = Date.now(); else delete done[st.id];
-  await col("days").doc(di.key).set(clean({ date: di.key, done, updated: Date.now() }));
+  const day = S.days[di.key] || {};
+  const done = { ...(day.done || {}) }, skip = { ...(day.skip || {}) };
+  if (on) { done[st.id] = Date.now(); delete skip[st.id]; }
+  else { delete done[st.id]; if ((st.auto && st.detect && st.detect()) || (st.doneFn && st.doneFn())) skip[st.id] = Date.now(); }
+  await col("days").doc(di.key).set(clean({ date: di.key, done, ...(Object.keys(skip).length ? { skip } : {}), updated: Date.now() }));
   const m = Math.round(Number(minutes) || 0);
-  if (on && m > 0 && !st.setup) await addSession({ kind: "log", minutes: m, topic: st.title, step: st.id, ...(di.rel === "today" ? {} : { date: di.t0 + 12 * 3600e3 }) });
+  if (on && m > 0) await addSession({ kind: "log", minutes: m, topic: st.title, step: st.id, ...(di.rel === "today" ? {} : { date: di.t0 + 12 * 3600e3 }) });
   if (!on) for (const x of sessionsOn(di).filter(x => x.kind === "log" && x.step === st.id)) await col("sessions").doc(x.id).delete();
 }
 /* Minutes field shown next to a "done" button; starts at the step's planned time. */
-function minutesField(step, di) {
+function minutesField(step, di, disabled) {
   const k = di.key + ":" + step.id, v = transient.stepMin[k] != null ? transient.stepMin[k] : String(step.minutes || "");
-  return el("label", { class: "minf" }, tx("زمان (دقیقه)"), el("input", { type: "number", min: "0", max: "600", step: "1", inputmode: "numeric", value: v, oninput: e => { transient.stepMin[k] = e.target.value; } }));
+  return el("label", { class: "minf" }, tx("زمان (دقیقه)"), el("input", { type: "number", min: "0", max: "600", step: "1", inputmode: "numeric", value: v, disabled: !!disabled, oninput: e => { transient.stepMin[k] = e.target.value; } }));
 }
 const stepMinutes = (step, di) => { const v = transient.stepMin[di.key + ":" + step.id]; return v != null ? v : step.minutes; };
 function goTo(hash, setup) { transient.fromPlan = true; if (setup) setup(); location.hash = hash; }
@@ -2070,7 +2074,7 @@ function buildSteps(di, withSetup) {
     steps.push({ id: "setup-starter", title: tx("ساختن بسته واژه پایه"), minutes: 3, setup: true, auto: true, detect: () => !starterBusy && (S.cards.some(c => c.source === "starter") || !starterMissing().length),
       why: tx("مرور فاصله‌دار از همین بسته شروع می‌شود: {0} واژه پرکاربرد هفته اول، هر کدام با جمله نمونه. این کار فقط یک بار لازم است.", faNum(C().starter.length)),
       body: () => { const m = starterMissing().length; return starterBusy || m ? [] : [el("p", { class: "note info", text: tx("بسته واژه پایه ساخته شده و همه واژه‌هایش در کارت‌هایت هست. برای مرور، به مرحله «مرور کارت‌ها» برو.") })]; },
-      actions: () => [starterButton(m => m === C().starter.length ? tx("افزودن واژه‌های پایه") : tx("افزودن {0} واژه پایه باقی‌مانده", faNum(m)))].filter(Boolean) });
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن واژه‌ها"), onclick: () => goTo("#cards") }), starterButton(m => m === C().starter.length ? tx("افزودن واژه‌های پایه") : tx("افزودن {0} واژه پایه باقی‌مانده", faNum(m)))].filter(Boolean) });
   }
   const cardsStep = { id: "cards", title: tx("مرور کارت‌ها"), minutes: 20, auto: true, detect: () => didOn(di, "cards", "leitner") || (di.rel === "today" && S.cards.length > 0 && dueCards().length === 0),
     why: tx("مرور در زمان درست، واژه را به حافظه بلندمدت می‌برد. کارت‌های امروز را تا آخر مرور کن."),
@@ -2078,9 +2082,9 @@ function buildSteps(di, withSetup) {
   const phrases = phraseStep(di);
   if (d === 7) {
     steps.push(...[phrases].filter(Boolean), cardsStep,
-      { id: "test-read", title: tx("آزمون خواندن"), minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده."), actions: () => [el("button", { class: "primary", text: tx("شروع خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
-      { id: "test-write", title: tx("آزمون نوشتن"), minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: tx("بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن."), actions: () => [el("button", { class: "primary", text: tx("شروع نوشتن"), onclick: () => goTo("#writing") })] },
-      { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.rpPick = null; }) }), el("button", { text: tx("مکالمه آزاد"), onclick: () => goTo("#talk", () => openFreeTalk("gpt")) })] },
+      { id: "test-read", title: tx("آزمون خواندن"), minutes: 20, auto: true, detect: () => didOn(di, "reading"), why: tx("یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده."), actions: () => [el("button", { class: "primary", text: tx("باز کردن آزمون خواندن"), onclick: () => goTo("#reading", () => { transient.reading = null; }) })] },
+      { id: "test-write", title: tx("آزمون نوشتن"), minutes: 25, auto: true, detect: () => didOn(di, "writing"), why: tx("بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن."), actions: () => [el("button", { class: "primary", text: tx("باز کردن آزمون نوشتن"), onclick: () => goTo("#writing") })] },
+      { id: "test-speak", title: tx("آزمون صحبت"), minutes: 15, auto: true, detect: () => didOn(di, "chatgpt", "roleplay"), why: tx("یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی."), actions: () => [el("button", { class: "primary", text: tx("باز کردن نقش‌آفرینی"), onclick: () => goTo("#talk", () => { transient.rpPick = null; }) }), el("button", { text: tx("مکالمه آزاد"), onclick: () => goTo("#talk", () => openFreeTalk("gpt")) })] },
       { id: "test-listen", title: tx("آزمون شنیدار"), minutes: 15, auto: false, logMinutes: true, why: tx(C().tips.testListen), actions: () => linkButtons([LK("news"), LK("radio")]) },
       { id: "test-score", title: tx("ثبت نمره‌های هفته"), minutes: 5, auto: true, detect: () => S.scores.some(x => x.week === w.week), why: tx("به هر مهارت از ۱ تا ۵ نمره بده. ۳ یعنی در سطح هدف این هفته. این نمره‌ها روند هشت‌هفته‌ای تو را نشان می‌دهند."), actions: () => [el("button", { class: "primary", text: tx("باز کردن نمره‌های هفته"), onclick: () => goTo("#scores") })] }
     );
@@ -2096,7 +2100,7 @@ function buildSteps(di, withSetup) {
   if ((di.rel === "today" && S.cards.filter(c => !c.reps).length < vol(20, 5, 50)) || manualOn(di, "newwords") || (di.rel === "past" && madeWords()))
     steps.push({ id: "newwords", title: tx("واژه‌های تازه"), minutes: 10, auto: true, optional: true, detect: madeWords,
       why: tx("کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته {0} واژه تازه بساز.", faNum(vol(20, 6, 40))),
-      actions: () => [el("button", { class: "primary", text: tx("ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
+      actions: () => [el("button", { class: "primary", text: tx("باز کردن ساخت واژه"), onclick: () => goTo("#cards", () => { transient.cardGen = { topic: w.plan ? w.plan.s : "", words: null, picks: [], error: "" }; }) })] });
   steps.push(
     { id: "drill", title: tx("تمرین روز"), minutes: 25, auto: true, detect: () => didOn(di, "practice"),
       why: (lessonTopic(di) ? tx("تمرین روی درس این روز: {0}.", lessonTopic(di)) : tx("تمرین روی گرامر این روز.")) + " " + tx("ترجمه، جای خالی و بازنویسی جمله، همراه با چند سؤال از خطاهای تکراری‌ات."),
@@ -2158,7 +2162,7 @@ function sessionPromptBlock(di) {
   const b = el("button", { class: "primary", text: tx("کپی پیام شروع امروز"), onclick: async () => { try { await navigator.clipboard.writeText(text); toast(tx("کپی شد")); } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(tx("متن انتخاب شد؛ کپی کن.")); } } });
   return el("div", { class: "plain" }, el("p", { class: "small", text: tx("این پیام را در یک گفت‌وگوی تازه، داخل همان Project {0} ChatGPT، اول بفرست و بعد حالت صوتی را روشن کن. این پیام به ChatGPT می‌گوید تا امروز چه یاد گرفته‌ای، تا مکالمه در همان محدوده بماند.", cName()) }), el("div", { class: "row" }, b), el("details", { "data-k": "sessPrompt" }, el("summary", { class: "small", text: tx("دیدن متن پیام") }), pre));
 }
-function stepDone(st, di) { return (st.doneFn && st.doneFn()) || manualOn(di, st.id) || (st.auto && st.detect && st.detect()); }
+function stepDone(st, di) { return !skippedOn(di, st.id) && !!((st.doneFn && st.doneFn()) || manualOn(di, st.id) || (st.auto && st.detect && st.detect())); }
 /* Completion of a day counts only its own steps, not the one-time setup or the optional fresh-words step. */
 function dayStatus(di) {
   const steps = buildSteps(di, false).filter(s => !s.optional);
@@ -2239,19 +2243,13 @@ function taskItem(step, isDone, di, steps) {
   const body = el("div", { class: "tbody" }, step.why ? el("p", { text: step.why }) : null, ...(step.body ? step.body() : []));
   const acts = step.actions ? step.actions() : [];
   if (acts.length) body.append(el("div", { class: "row" }, ...acts));
+  // Same controls on every task: time field and "done" while open, "move back" once done; on future days they are shown disabled.
   const canMark = di.rel !== "future" || step.setup;
-  if (canMark && !step.doneFn && (!step.auto || !isDone)) {
-    const mark = manualOn(di, step.id);
-    const mb = el("button", { class: step.auto ? "ghost" : (mark ? "" : "primary"), text: mark ? tx("برگرداندن به «مانده»") : step.auto ? tx("انجام‌شده بزن") : tx("انجام شد") });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !mark, di, stepMinutes(step, di)); if (!mark) { const nxt = steps.find(x => x.id !== step.id && !stepDone(x, di)); transient.planIdx = nxt ? nxt.id : ""; } } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
-    body.append(el("div", { class: "row", style: "align-items:flex-end" }, !mark && !step.setup ? minutesField(step, di) : null, mb));
-    if (!mark && !step.setup) body.append(el("p", { class: "small muted", text: step.auto ? tx("اگر این کار را بیرون از برنامه انجام دادی، زمانش را بنویس و تیک بزن.") : tx("زمانی را که واقعاً گذاشتی بنویس.") }));
-    if (step.auto && !isDone) body.append(el("p", { class: "small muted", text: di.rel === "today" ? tx("این تکلیف با انجام کار در برنامه خودکار تیک می‌خورد.") : tx("تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند.") }));
-  } else if (step.doneFn && !isDone && canMark) {
-    const mb = el("button", { class: "primary", text: tx("انجام شد") });
-    mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, true, di); } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
-    body.append(el("div", { class: "row" }, mb));
-  }
+  const mb = el("button", { class: isDone ? "" : "primary", disabled: !canMark, text: isDone ? tx("برگرداندن به «مانده»") : tx("انجام شد") });
+  mb.onclick = async () => { const done = busyButton(mb, "…"); try { await setStepDone(step, !isDone, di, stepMinutes(step, di)); if (!isDone) { const nxt = steps.find(x => x.id !== step.id && !stepDone(x, di)); transient.planIdx = nxt ? nxt.id : ""; } } catch { toast(tx("ذخیره نشد.")); } done(); render(); };
+  body.append(el("div", { class: "row tdone", style: "align-items:flex-end" }, isDone ? null : minutesField(step, di, !canMark), mb));
+  if (!isDone && canMark) body.append(el("p", { class: "small muted", text: tx("زمانی را که واقعاً گذاشتی بنویس.") }));
+  if (step.auto && !isDone && di.rel === "today") body.append(el("p", { class: "small muted", text: tx("این تکلیف با انجام کار در برنامه خودکار تیک می‌خورد.") }));
   det.append(body);
   return det;
 }
@@ -3813,7 +3811,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.4.2", APP_DATE = "2026-11-07";
+const APP_VERSION = "1.5.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -3877,7 +3875,6 @@ function setupView() {
 const UI_EN = {
 "زمان (دقیقه)": "Time (minutes)",
 "زمانی را که واقعاً گذاشتی بنویس.": "Enter the time you actually spent.",
-"اگر این کار را بیرون از برنامه انجام دادی، زمانش را بنویس و تیک بزن.": "If you did this outside the app, enter the time and tick it.",
 "زمان را برنامه اندازه گرفت؛ اگر درست نیست، عوضش کن.": "The app measured this time; change it if it is wrong.",
 "ویرایش زمان": "Edit time",
 "بیشتر": "More",
@@ -4217,10 +4214,10 @@ const UI_EN = {
 "با «مرور دوباره» می‌توانی کارت‌های نزدیک را باز هم مرور کنی. این مرور زمان‌بندی را عوض نمی‌کند.": "With «Review again» you can review the coming cards once more. This review does not change the schedule.",
 "آزمون خواندن": "Reading test",
 "یک متن تازه بخوان و به سؤال‌ها بدون واژه‌نامه جواب بده.": "Read a new text and answer the questions without a dictionary.",
-"شروع خواندن": "Start reading",
+"باز کردن آزمون خواندن": "Open reading test",
 "آزمون نوشتن": "Writing test",
 "بدون کمک بنویس، درباره موضوع این هفته. بعد تحلیل را ذخیره کن.": "Write without help, about this week's topic. Then save the analysis.",
-"شروع نوشتن": "Start writing",
+"باز کردن آزمون نوشتن": "Open writing test",
 "آزمون صحبت": "Speaking test",
 "یک نقش‌آفرینی کامل، یا ۱۰ دقیقه مکالمه در ChatGPT بدون آمادگی قبلی.": "A full role-play, or 10 minutes of conversation in ChatGPT without preparation.",
 "آزمون شنیدار": "Listening test",
@@ -4251,7 +4248,8 @@ const UI_EN = {
 "{0} واقعی گوش بده: اول بدون متن، بعد با متن. هر چیزی را که نفهمیدی، یادداشت کن.": "Listen to real {0}: first without the text, then with it. Note down anything you didn't understand.",
 "واژه‌های تازه": "New words",
 "کارت‌های دیده‌نشده‌ات کم شده. برای موضوع این هفته {0} واژه تازه بساز.": "You are running low on unseen cards. Make {0} new words for this week's topic.",
-"ساخت واژه": "Make words",
+"باز کردن ساخت واژه": "Open word maker",
+"باز کردن نقش‌آفرینی": "Open role-play",
 "کپی دستورالعمل ثابت": "Copy the standing instruction",
 "کپی شد": "Copied",
 "کپی نشد؛ از بخش گفت‌وگو کپی کن.": "Not copied; copy it from the Conversation section.",
@@ -4281,7 +4279,6 @@ const UI_EN = {
 "{0} اصطلاح به واژه‌ها اضافه شد": "{0} phrases added to your words",
 "مرور اصطلاحات هفته‌های گذشته: اول آن‌هایی که در مرور کارت‌ها فراموش کرده بودی، بعد آن‌هایی که هنوز به واژه‌ها اضافه نشده‌اند.": "Review of the phrases from earlier weeks: first the ones you forgot in card review, then the ones not yet added to your words.",
 "همه اصطلاحات این هفته یک‌جا. اگر روزی را جا انداخته‌ای، اینجا اضافه‌شان کن.": "All of this week's phrases in one place. If you skipped a day, add them here.",
-"این‌ها قاعده نیستند؛ باید همین‌طور یادشان بگیری. هر کدام را بلند بخوان، جمله نمونه را گوش بده و بعد به واژه‌ها اضافه کن تا در مرور فاصله‌دار بیایند.": "These are not rules; they are learned as they are. Read each one aloud, listen to the example, then add them to your words so they come up in spaced review.",
 "همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.": "All the phrases of these weeks are in your words, and you have not forgotten any of them.",
 "باز کردن اصطلاحات روزمره": "Open everyday phrases",
 "اصطلاحات روزمره": "Everyday phrases",
@@ -4332,11 +4329,9 @@ const UI_EN = {
 "انجام شد · ": "Done ·",
 "حدود ": "About",
 "برگرداندن به «مانده»": "Move back to «to do»",
-"انجام‌شده بزن": "Mark as done",
 "انجام شد": "Done",
 "ذخیره نشد.": "Not saved.",
 "این تکلیف با انجام کار در برنامه خودکار تیک می‌خورد.": "This task is ticked off automatically when you do the work in the app.",
-"تیک خودکار فقط برای کارهایی است که در همان روز انجام شده باشند.": "Automatic ticks only count work done on that same day.",
 "تکالیف روز": "Day's tasks",
 "{0} از {1} · {2} از {3} دقیقه": "{0} of {1} · {2} of {3} minutes",
 "همه تکالیف امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید.": "All of today's tasks are done. Tomorrow you'll see a new plan here.",
