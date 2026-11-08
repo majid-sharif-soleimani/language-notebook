@@ -1191,7 +1191,7 @@ function phraseList(items) {
     // The speaker comes first on every line, for the phrase and for its extra examples alike.
     return el("div", { class: "li phrase" }, rule ? el("div", { class: "note info prule" }, el("b", { text: tx("قاعده: ") }), ...mixedText(rule)) : null,
       sayBtn(f + ". " + ex, { small: true }),
-      el("div", { class: "pbody" }, el("div", null, sv(f, "b"), " · ", el("span", { text: isFa() ? fa : en })), svText(ex, { class: "sv small muted" }, "div"),
+      el("div", { class: "pbody" }, el("div", null, svText(f, { class: "sv" }, "b"), " · ", el("span", { text: isFa() ? fa : en })), svText(ex, { class: "sv small muted" }, "div"),
         ...(st ? st.items : []).map(x => el("div", { class: "row", style: "gap:6px;align-items:center" }, sayBtn(x.sv, { small: true }), el("div", null, svText(x.sv, { class: "sv small" }, "div"), x.fa ? el("div", { class: "small muted", text: x.fa }) : null))),
         more));
   }));
@@ -3814,7 +3814,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.5.1", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.5.2", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),

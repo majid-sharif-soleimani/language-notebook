@@ -23,6 +23,7 @@ Language Notebook (دفتر زبان): a personal, AI-assisted language-learning
 | `README.md` | Features, data model, progress rules, prompts, limitations, roadmap |
 | `tests/` | Unit tests for backup/restore/reset and jsdom tests of the page (`npm test`) |
 | `docs/swedish-8-week-plan.md` | Majid's original 8-week Swedish plan (Persian) |
+| `docs/glossary.md` | Names of the app's parts used in conversation with Majid (Persian), with their names in the code; keep it updated when UI parts are added or renamed |
 | `docs/claude-project/project-instructions.md` | Instructions for the claude.ai Project (Persian) |
 
 ## Rules for changes to v1
