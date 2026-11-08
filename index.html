@@ -68,6 +68,8 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .subnav::-webkit-scrollbar{display:none}
 .subnav a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .subnav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* With a mouse the chips wrap onto several rows; once the page is scrolled, only the current page's chip stays (clicking it goes back to the top). Touch screens keep one swipeable row. */
+@media (hover:hover) and (pointer:fine){.subnav{flex-wrap:wrap;overflow-x:visible}.subnav.collapsed a:not([aria-current="page"]){display:none}}
 .steps-bar{display:flex;gap:4px}
 .steps-bar button{flex:1;min-height:10px;height:10px;padding:0;border-radius:999px;border:0;background:var(--accent)}
 .steps-bar button.done{background:var(--good-soft);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1806,10 +1808,20 @@ function buildNav() {
 (() => { const h = document.querySelector("header.top"); if (!h || !window.ResizeObserver) return; new ResizeObserver(() => document.documentElement.style.setProperty("--hdrH", h.offsetHeight + "px")).observe(h); })();
 function subNav() {
   const g = navGroupOf(current); if (g.pages.length < 2) return null;
-  return el("nav", { class: "subnav", "aria-label": tx(g.label) }, ...g.pages.map(([tab, label]) => {
-    const a = navLink(tab, label); a.setAttribute("aria-current", tab === current ? "page" : "false"); return a;
+  return el("nav", { class: "subnav" + (subNavCollapsed ? " collapsed" : ""), "aria-label": tx(g.label) }, ...g.pages.map(([tab, label]) => {
+    const a = navLink(tab, label); a.setAttribute("aria-current", tab === current ? "page" : "false");
+    if (tab === current) a.addEventListener("click", e => { if (subNavCollapsed) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+    return a;
   }));
 }
+/* Collapsed state of the page chips (used by the wrapped layout only). Hysteresis keeps it from flickering when collapsing shortens the page. */
+let subNavCollapsed = false;
+function syncSubNav() {
+  const y = window.scrollY, c = subNavCollapsed ? y > 10 : y > 80;
+  if (c === subNavCollapsed) return; subNavCollapsed = c;
+  const s = document.querySelector(".subnav"); if (s) s.classList.toggle("collapsed", c);
+}
+window.addEventListener("scroll", () => requestAnimationFrame(syncSubNav), { passive: true });
 /* ---------- Views ---------- */
 const VIEWS = { plan: renderPlan, lesson: renderLesson, pron: renderPron, scores: renderScores, cards: renderCards, verbs: renderVerbs, setup: () => [coursesBlock(), settingsBlock(), backupBlock(), dangerBlock(), aboutBlock()], drill: renderDaily, phrases: renderPhrases, exercises: renderAllExercises, reading: () => practicePage("reading"), writing: () => practicePage("writing"), talk: renderTalk, leitner: renderLeitner };
 let current = "plan";
@@ -3852,7 +3864,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.6.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.6.1", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
