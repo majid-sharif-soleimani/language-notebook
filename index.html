@@ -1108,15 +1108,19 @@ function errScore(e) { const age = (Date.now() - (e.lastSeen || 0)) / DAY; retur
 function activeErrors() { return [...S.errors.values()].filter(e => errStatus(e) !== "resolved").sort((a, b) => errScore(b) - errScore(a)); }
 /* A card seen once today (in «واژه‌ها» or in the Leitner box) is not asked again the same day. */
 const seenToday = c => Math.max(c.last || 0, c.llast || 0) >= startOfToday();
-function dueCards() { const now = Date.now(); return S.cards.filter(c => (c.due || 0) <= now && !seenToday(c)); }
+/* Word review («واژه‌ها») covers only the cards added today, at most the daily limit of new words (lbConf().newPerDay).
+   The rest of today's cards, older cards and hand-added ones are practised in the Leitner box. */
+const addedToday = () => { const t0 = startOfToday(); return S.cards.filter(c => (c.created || 0) >= t0 && c.source !== "manual").sort((a, b) => (a.created || 0) - (b.created || 0)); };
+const todayCards = () => addedToday().slice(0, lbConf().newPerDay);
+function dueCards() { return todayCards().filter(c => !seenToday(c)); }
 /* Extra review when nothing is due: the cards coming up soonest. Grading them does not move their schedule. */
-function extraCards() { return S.cards.slice().sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, 20); }
+function extraCards() { return todayCards().slice(0, 20); }
 function nextDueText() { const n = S.cards.reduce((m, c) => Math.min(m, c.due || 0), Infinity); return isFinite(n) ? tx("کارت بعدی {0} ساعت {1} آماده می‌شود.", fmtDate(n), new Date(n).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })) : ""; }
 function reviewButton(after) {
   const due = dueCards();
   if (due.length) return el("button", { class: "primary", text: tx("شروع مرور {0} کارت", faNum(Math.min(due.length, vol(100, 20, 200)))), onclick: () => after(() => startCardSession(due.sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, vol(100, 20, 200)))) });
-  if (!S.cards.length) return null;
-  return el("button", { class: "primary", text: tx("مرور دوباره ۲۰ کارت"), onclick: () => after(() => startCardSession(extraCards(), true)) });
+  if (!todayCards().length) return null;
+  return el("button", { class: "primary", text: tx("مرور دوباره کارت‌های امروز"), onclick: () => after(() => startCardSession(extraCards(), true)) });
 }
 function weekMinutes() {
   const w = weekInfo(); const start = new Date(((S.course && S.course.startDate) || C().defaultStart) + "T00:00:00").getTime() + (w.week - 1) * 7 * DAY;
@@ -2470,17 +2474,14 @@ function renderCards() {
     return out;
   }
   const due = dueCards();
-  const fresh = S.cards.filter(c => !c.reps).length, mature = S.cards.filter(c => (c.interval || 0) >= 21).length;
+  const today = todayCards().length;
   const head = el("section", { class: "block" },
-    el("h2", { text: tx("مرور فاصله‌دار") }),
-    el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: tx("آماده مرور") })),
-      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: tx("همه کارت‌ها") })),
-      el("div", { class: "stat" }, el("b", { text: faNum(mature) }), el("span", { text: tx("تثبیت‌شده") }))));
+    el("h2", { text: tx("مرور واژه‌های امروز") }),
+    el("div", { class: "stats" }, el("div", { class: "stat" }, el("b", { text: faNum(due.length) }), el("span", { text: tx("مانده برای مرور") })),
+      el("div", { class: "stat" }, el("b", { text: faNum(today) }), el("span", { text: tx("واژه‌های امروز") })),
+      el("div", { class: "stat" }, el("b", { text: faNum(S.cards.length) }), el("span", { text: tx("همه کارت‌ها") }))));
   const start = reviewButton(f => { f(); render(); });
-  head.append(...[start ? el("div", { class: "row" }, start) : null, due.length || !S.cards.length ? null : el("p", { class: "small muted", text: tx("کارتی سررسید نیست. ") + nextDueText() + tx(" «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن.") }), due.length ? el("p", { class: "small muted", text: tx("از {0} کارت آماده مرور، {1} کارت تازه است که هنوز هیچ‌وقت مرور نشده و {2} کارت قبلاً مرور شده و موعد مرور دوباره‌اش رسیده (از هر روزی که اضافه شده باشد، نه فقط امروز).", faNum(due.length), faNum(due.filter(c => !c.reps).length), faNum(due.filter(c => c.reps).length))
-      + " " + tx("{0} کارت دیگر یا امروز دیده شده یا موعدش بعداً است.", faNum(S.cards.length - due.length))
-      + (due.length > vol(100, 20, 200) ? " " + tx("هر نوبت مرور حداکثر {0} کارت دارد؛ بقیه در نوبت بعدی می‌آیند.", faNum(vol(100, 20, 200))) : "") }) : null,
-    el("p", { class: "small muted", text: tx("{0} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.", faNum(fresh)) + (mature ? "" : " " + tx("«تثبیت‌شده» یعنی فاصله مرور کارت به ۲۱ روز یا بیشتر رسیده؛ برای همین هنوز صفر است.")) }),
+  head.append(...[start ? el("div", { class: "row" }, start) : null,
     lbPracticedToday() ? el("p", { class: "note info", text: tx("امروز {0} واژه در جعبه لایتنر تمرین شده و در فهرست زیر علامت «تمرین شده» دارد.", faNum(lbPracticedToday())) }) : null].filter(Boolean));
   out.push(head);
   if ((!S.cards.length || starterBusy) && C().starter.length) {
@@ -3354,8 +3355,10 @@ function lbNewToday() { const t0 = startOfToday(); return S.cards.filter(c => (c
 function lbFresh() { return S.cards.filter(c => !lbBox(c)).sort((a, b) => (a.created || 0) - (b.created || 0)); }
 function lbTodayQueue() {
   const due = lbDue().sort((a, b) => lbBox(a) - lbBox(b) || (a.ldue || 0) - (b.ldue || 0));
+  // Today's cards beyond the word-review limit go straight to the box, outside the limit of new cards.
+  const words = new Set(todayCards()), over = addedToday().filter(c => !words.has(c) && !lbBox(c));
   const room = Math.max(0, lbConf().newPerDay - lbNewToday());
-  return [...due, ...lbFresh().slice(0, room)];
+  return [...due, ...over, ...lbFresh().filter(c => !over.includes(c) && !words.has(c)).slice(0, room)];
 }
 function lbNextText() {
   const n = lbCount();
@@ -3947,7 +3950,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.7.1", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.8.0", APP_DATE = "2026-11-08";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4242,7 +4245,6 @@ const UI_EN = {
 "رفع‌شده": "Resolved",
 "کارت بعدی {0} ساعت {1} آماده می‌شود.": "The next card is ready on {0} at {1}.",
 "شروع مرور {0} کارت": "Review {0} cards",
-"مرور دوباره ۲۰ کارت": "Review 20 cards again",
 "همه واژه‌های پایه از قبل در کارت‌هایت هست.": "All the starter words are already in your cards.",
 "در حال افزودن… {0} از {1}": "Adding… {0} of {1}",
 "{0} واژه پایه به کارت‌ها اضافه شد": "{0} starter words added to the cards",
@@ -4418,10 +4420,10 @@ const UI_EN = {
 "همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.": "All the phrases of these weeks are in your words, and you have not forgotten any of them.",
 "باز کردن اصطلاحات روزمره": "Open everyday phrases",
 "اصطلاحات روزمره": "Everyday phrases",
-"از {0} کارت آماده مرور، {1} کارت تازه است که هنوز هیچ‌وقت مرور نشده و {2} کارت قبلاً مرور شده و موعد مرور دوباره‌اش رسیده (از هر روزی که اضافه شده باشد، نه فقط امروز).": "Of the {0} cards ready for review, {1} are new and never reviewed, and {2} were reviewed before and are due again (added on any day, not only today).",
-"{0} کارت دیگر یا امروز دیده شده یا موعدش بعداً است.": "The other {0} cards were seen today or are due later.",
-"هر نوبت مرور حداکثر {0} کارت دارد؛ بقیه در نوبت بعدی می‌آیند.": "One review session takes at most {0} cards; the rest come in the next one.",
-"«تثبیت‌شده» یعنی فاصله مرور کارت به ۲۱ روز یا بیشتر رسیده؛ برای همین هنوز صفر است.": "Mature means a card's review interval has reached 21 days or more, which is why it is still zero.",
+"مرور واژه‌های امروز": "Review of today's words",
+"مانده برای مرور": "Left to review",
+"واژه‌های امروز": "Today's words",
+"مرور دوباره کارت‌های امروز": "Review today's cards again",
 "فهرست اصطلاحات": "Phrase list",
 "هفته {0}": "Week {0}",
 "همه اصطلاحات روزمره دوره، هفته به هفته و روز به روز. {0} اصطلاح، {1} تا در واژه‌هایت هست.": "Every everyday phrase of the course, week by week and day by day. {0} phrases, {1} of them in your words.",
@@ -4521,10 +4523,8 @@ const UI_EN = {
 "به آموخته‌ها": "to learned",
 "به ": "to",
 "پایان مرور": "End review",
-"مرور فاصله‌دار": "Spaced review",
 "آماده مرور": "ready to review",
 "همه کارت‌ها": "all cards",
-"تثبیت‌شده": "well learned",
 "کارتی سررسید نیست. ": "No cards are due.",
 " «مرور دوباره» زمان‌بندی را عوض نمی‌کند. واژه‌هایی را که بلد نیستی در «جعبه لایتنر» تمرین کن.": " «Review again» does not change the schedule. Practise the words you don't know in the «Leitner box».",
 "{0} کارت جدید هنوز دیده نشده. مرور روزانه حدود ۲۰ دقیقه کافی است.": "{0} new cards not seen yet. About 20 minutes of review a day is enough.",
