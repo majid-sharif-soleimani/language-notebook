@@ -34,7 +34,8 @@ test("every view opens without errors, and lesson, phrases and shadowing are dec
   // Day 10 of the course (week 2, day 3) is today in the fixture.
   w.location.hash = "#lesson"; await sleep(150);
   assert.ok(d.querySelector("#view [data-deck]"), "lesson deck");
-  assert.ok(!d.querySelector("#view").textContent.includes("فعل دوم است"), "no explanation card");
+  assert.ok(d.querySelector("#view [data-deck]").textContent.includes("فعل دوم است"), "explanation card first");
+  assert.ok(d.querySelector("#view").textContent.includes("تکلیف: درس گرامر"), "task box");
   w.location.hash = "#pron"; await sleep(150);
   assert.ok(d.querySelector("#view [data-deck]").textContent.includes("Jag tar tåget."));
   [...d.querySelectorAll("#view button")].find(b => b.textContent === "بعدی").click(); await sleep(120);
@@ -43,6 +44,11 @@ test("every view opens without errors, and lesson, phrases and shadowing are dec
   assert.ok(d.querySelector("#view [data-deck]"), "phrase deck");
   w.location.hash = "#cards"; await sleep(150);
   assert.equal(d.querySelector("#view [data-card]"), null, "no word list on the words page");
+  // The end-of-week test day (day 7, past) has no grammar task, but its grammar page still has the time field and «انجام شد».
+  w.location.hash = "#plan"; await sleep(80); d.querySelector('.dchip[data-n="7"]').click(); await sleep(80);
+  w.location.hash = "#lesson"; await sleep(120);
+  assert.ok(d.querySelector("#view .minf"), "time field on the test day's grammar page");
+  assert.ok(!d.querySelector("#view .dayhead button"), "no day button in the page head");
   for (const n of [7, 1, 20, 56]) { w.location.hash = "#plan"; await sleep(80); d.querySelector(`.dchip[data-n="${n}"]`).click(); await sleep(80); for (const tab of ["lesson", "drill", "phrases", "cards", "pron"]) { w.location.hash = "#" + tab; await sleep(80); } }
   assert.deepEqual(errors, []);
 });

@@ -1382,12 +1382,12 @@ function autoPhrases(di) {
 /* Everyday phrases page (#phrases, in the Practice section) for the day selected in the plan: one phrase per card. */
 function renderPhrases() {
   const di = currentDay(), P = dayPhrases(di);
-  const head = dayPageHead(di, tx("اصطلاحات روزمره"), null, tx("اصطلاحات امروز"));
-  if (!P) return [head, el("section", { class: "block" }, el("p", { class: "note info", text: tx("این دوره هنوز فهرست اصطلاحات روزمره ندارد.") }))];
+  const head = dayPageHead(di, tx("اصطلاحات روزمره"), null);
+  if (!P) return [head, el("section", { class: "block" }, el("p", { class: "note info", text: tx("این دوره هنوز فهرست اصطلاحات روزمره ندارد.") })), pageDoneRow(di, "phrases", [], tx("اصطلاحات روزمره"))];
   autoPhrases(di);
   const dk = P.items.length ? deck("phr:" + di.key, P.items.map(it => ({ body: () => [phraseItem(it, true)] })), { progress: "pos" })
     : el("section", { class: "block" }, el("p", { class: "note info", text: tx("همه اصطلاحات این هفته‌ها در واژه‌هایت هست و هیچ‌کدام را فراموش نکرده‌ای.") }));
-  return [head, dk, pageDoneRow(di, "phrases")];
+  return [head, aiMissingNote(), dk, pageDoneRow(di, "phrases", [], tx("اصطلاحات روزمره"))];
 }
 const phrasesFor = di => { const P = dayPhrases(di); return P && !P.mix ? P.items.map(x => x[0]) : []; };
 /* Phrase list page (#allphrases, in the More section): every everyday phrase of the course, by week and day,
@@ -2348,9 +2348,9 @@ function pronDeck(di) {
   } });
   return deck(key, cards, { start: Math.min(said.size ? [...Array(saved.sentences.length).keys()].find(k => !said.has(k)) ?? saved.sentences.length : 0, saved.sentences.length) });
 }
-/* A written lesson as a deck: the pattern, examples four to a card with their voice, one card per common mistake,
-   and one per self-check question with its answer hidden. The topic and the long explanation are left out here
-   (they stay in «گرامر» under «بیشتر»); a lesson with none of these sections is shown whole on one card. */
+/* A written lesson as a deck, the whole lesson: the topic with the explanation (split over cards of about 700
+   characters), the pattern, examples four to a card with their voice, one card per common mistake, and one per
+   self-check question with its answer hidden. A lesson with none of these sections is shown whole on one card. */
 const NUM_RE = /^\s*([0-9۰-۹]+)\s*[.)\-:]\s*/;
 const numOf = x => { const m = String(x).match(NUM_RE); return m ? Number(m[1].replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))) : null; };
 function lessonCards(text) {
@@ -2369,9 +2369,25 @@ function lessonCards(text) {
     const sv = unmark(t.split(/\s+[—–-]\s+/)[0]).replace(NUM_RE, "").trim();
     return el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap;align-items:flex-start" }, /\p{L}/u.test(sv) ? sayBtn(sv, { small: true }) : null, P(t));
   };
+  const topic = (secs.find(x => x.k === 0 && x.lines.length) || {}).lines;
   for (const sec of secs) {
-    if (!sec.lines.length || sec.k <= 1 || sec.k === 6) continue;
-    if (sec.k === 3) {
+    if (sec.k === 0 && secs.some(x => x.k === 1 && x.lines.length)) continue;
+    if (!sec.lines.length || sec.k < 0 || sec.k === 6) continue;
+    if (sec.k === 1) {
+      // Paragraphs fill a card up to about 700 characters; a longer paragraph is cut between sentences.
+      const parts = [[]];
+      for (const line of sec.lines) {
+        let para = null;
+        for (const t of line.length > 700 ? line.split(/(?<=[.!?؟])\s+/) : [line]) {
+          const cur = parts[parts.length - 1], size = cur.join(" ").length;
+          if (size && size + t.length > 700) { para = t; parts.push([para]); }
+          else if (para != null) { cur[cur.length - 1] = para = para + " " + t; }
+          else { para = t; cur.push(para); }
+        }
+      }
+      parts.forEach((part, j) => cards.push({ tag: sec.label + (parts.length > 1 ? " " + faNum(j + 1) + "/" + faNum(parts.length) : ""),
+        body: () => [j === 0 && topic ? el("h3", null, ...mixedText(topic.join(" "))) : null, ...part.map(P)] }));
+    } else if (sec.k === 3) {
       const n = Math.ceil(sec.lines.length / 4);
       for (let j = 0; j < n; j++) { const part = sec.lines.slice(j * 4, j * 4 + 4); cards.push({ tag: sec.label + (n > 1 ? " " + faNum(j + 1) + "/" + faNum(n) : ""), body: () => part.map(exLine) }); }
     } else if (sec.k === 4) {
@@ -2623,28 +2639,35 @@ function renderPlan() {
 }
 /* Grammar lesson of the selected course day, on its own tab. */
 /* Heading of a page that belongs to one course day: title, day, a line about this week, and day navigation. */
-function dayPageHead(di, title, info, todayLabel) {
-  const tn = todayN();
+/* Same on every practice page. No day buttons here: the day is chosen in the plan («تکلیف»). */
+function dayPageHead(di, title, info) {
   return el("section", { class: "block dayhead" },
     el("div", { class: "step-meta" }, el("h2", { text: title }), el("span", { class: "chip", text: di.test ? tx("آزمون هفته {0}", faNum(di.week)) : tx("هفته {0} · روز {1}", faNum(di.week), faNum(di.d)) })),
     el("div", { class: "when", text: fmtLongDate(di.t0) + (di.rel === "today" ? tx(" · امروز") : "") }),
-    info,
-    // No previous/next day here: the day is chosen in the plan. Only a way back to today.
-    tn >= 1 && tn <= totalDays() && di.n !== tn ? el("div", { class: "nav" }, el("button", { class: "primary", text: todayLabel, onclick: () => selectDay(tn) })) : null);
+    info);
 }
 /* Pronunciation and shadowing of the selected course day, opened from the daily tasks. */
 function renderPron() {
   const di = currentDay(), id = pronLessonId(di), saved = S.lessons[id], L = transient.lessons[id];
   autoMake("pron:" + id, S.loaded.lessons, !saved || !(saved.sentences || []).length, () => makePron(di));
   const redo = remakeButton(tx("متن تازه"), L && L.busy, saved ? tx("متن فعلی با متن تازه جایگزین شود؟") : "", () => makePron(di));
-  return [dayPageHead(di, tx("سایه‌خوانی"), null, tx("سایه‌خوانی امروز")), aiMissingNote(), pronBlock(di), pronDeck(di), pageDoneRow(di, "pron", [redo])];
+  return [dayPageHead(di, tx("سایه‌خوانی"), null), aiMissingNote(), pronBlock(di), pronDeck(di), pageDoneRow(di, "pron", [redo], tx("تلفظ و سایه‌خوانی"))];
 }
 /* Task box at the bottom of a practice page: «تکلیف: …» with the buttons that remake or add to the page's content
    (extras) and the time field with «انجام شد» for the task of the selected day (first matching step id; none on
    future days). Nothing when there is neither. */
-function pageDoneRow(di, ids, extras) {
+/* A page whose task is not in this day's plan (e.g. the grammar page on the end-of-week test day) still gets the
+   time field and «انجام شد»: a task of its own with the page title and the minutes the same task has earlier in the week.
+   It is ticked and logged like any task but does not count in the day's progress. */
+function pageDoneRow(di, ids, extras, title) {
   ids = [].concat(ids); extras = (extras || []).filter(Boolean);
-  const step = buildSteps(di, false).find(x => ids.includes(x.id)), row = step && di.rel !== "future" ? markDoneRow(step, di) : null;
+  let step = buildSteps(di, false).find(x => ids.includes(x.id));
+  if (!step && title) {
+    let like = null;
+    for (let n = di.n - 1; !like && n >= Math.max(1, di.n - 6); n--) like = buildSteps(dayInfo(n), false).find(x => ids.includes(x.id));
+    step = { id: ids[0], title, minutes: like ? like.minutes : 20, auto: false, logMinutes: true };
+  }
+  const row = step && di.rel !== "future" ? markDoneRow(step, di) : null;
   if (!row && !extras.length) return null;
   return el("section", { class: "block" }, el("h3", { text: step ? tx("تکلیف: ") + step.title : tx("تکلیف") }), extras.length ? el("div", { class: "row" }, ...extras) : null, row);
 }
@@ -2666,7 +2689,7 @@ function renderLesson() {
   const di = currentDay(), id = lessonId(di), saved = S.lessons[id], L = transient.lessons[id];
   autoMake("les:" + id, S.loaded.lessons, !(saved && saved.text), () => writeLesson(di, false));
   const redo = remakeButton(tx("نوشتن دوباره درس"), L && L.busy, saved && saved.text ? tx("درس فعلی با درس تازه جایگزین شود؟") : "", () => writeLesson(di, true));
-  return [dayPageHead(di, tx("درس گرامر"), null, tx("درس امروز")), aiMissingNote(), lessonBlock(di), lessonDeck(di), pageDoneRow(di, "grammar", [redo])];
+  return [dayPageHead(di, tx("درس گرامر"), null), aiMissingNote(), lessonBlock(di), lessonDeck(di), pageDoneRow(di, "grammar", [redo], tx("درس گرامر"))];
 }
 /* Grammar of every course day (#grammar, in More), week by week, current week open. Only lessons already written are shown;
    a lesson is written on its own day's page (#lesson). */
@@ -2701,6 +2724,8 @@ function renderCards() {
     if (sess.browse) { ensurePron([card], n => { if (n && (current === "cards" || current === "words")) render(); }); ensureExampleFa([card], n => { if (n && (current === "cards" || current === "words")) render(); }); }
     if (!card) { Cloud.stopPrefetch(); transient.cardSession = null; addSession({ kind: "cards", minutes: Math.max(1, Math.round((Date.now() - sess.t0) / 60e3)), topic: faNum(sess.done) + tx(" کارت") }).catch(() => {}); toast(tx("مرور تمام شد")); return renderCards(); }
     const { stage, voiceNote } = cardFace(sess, card);
+    // While reviewing, the page keeps its day head and task box like the other practice pages (not when browsing from a list).
+    if (!sess.browse) out.push(dayPageHead(currentDay(), tx("واژه‌ها"), null));
     out.push(el("section", { class: "block" }, el("div", { class: "row", style: "justify-content:space-between" }, el("div", { class: "row", style: "gap:10px" }, el("h2", { text: sess.browse ? tx("کارت") : tx("مرور") }), sess.browse ? null : el("span", { id: "pfStatus", class: "small muted", text: prefetchText() })), el("span", { class: "small muted", text: tx("{0} از {1}", faNum(sess.i + 1), faNum(sess.queue.length)) })), stage,
       voiceNote));
     if (sess.browse) {
@@ -2721,13 +2746,14 @@ function renderCards() {
       } }, l, el("small", { style: g === 2 ? "color:inherit;opacity:.85" : "", text: box > nb ? tx("به آموخته‌ها") : tx("به ") + lbName(box) })))));
     }
     out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: tx("پایان مرور"), onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
+    out.push(pageDoneRow(currentDay(), "cards", [], tx("واژه‌ها")));
     return out;
   }
   /* The page belongs to the day selected in the plan and lists only that day's words (not hand-added ones).
      Today they are reviewed here; new hand-added cards and older cards that are due are practised in the Leitner box. */
   const di = currentDay(), isToday = di.rel === "today";
   const todays = dayCards(di);
-  out.push(dayPageHead(di, tx("واژه‌ها"), null, tx("واژه‌های امروز")));
+  out.push(dayPageHead(di, tx("واژه‌ها"), null));
   /* Today: the day's words are made on the first visit if there are none, and opening the page from the plan
      («شروع مرور واژه‌ها») starts the review at once. */
   if (isToday && transient.wordsReview && S.loaded.cards && hasDayWords(di.key) && !dayWordsBusy) { transient.wordsReview = false; setTimeout(() => makeDayWords(true, di), 0); }
@@ -2742,7 +2768,7 @@ function renderCards() {
   }
   const has = hasDayWords(di.key);
   const more = S.cards.length ? remakeButton(has ? tx("واژه‌های بیشتر") : tx("ساختن واژه‌های این روز"), dayWordsBusy || starterBusy, "", () => makeDayWords(false, di, has)) : null;
-  out.push(aiMissingNote(), pageDoneRow(di, "cards", [more]));
+  out.push(aiMissingNote(), pageDoneRow(di, "cards", [more], tx("واژه‌ها")));
   return out;
 }
 /* Rows of cards that open the card (without grading) on tap; shared by the words page and All words. */
@@ -2966,8 +2992,8 @@ function seg(options, value, onPick) {
 }
 function practicePage(tab) {
   transient.practiceTab = tab;
+  // Each view puts the day head first and the AI note after it, like the other practice pages.
   const out = [];
-  const miss = aiMissingNote(); if (miss) out.push(miss);
   if (transient.practiceTab === "reading") out.push(...[].concat(readingView()));
   if (transient.practiceTab === "writing") out.push(...[].concat(writingView()));
   return out;
@@ -3141,7 +3167,7 @@ function exGroup(items, gkey) {
 function exRootSet(it, byId) { let x = it, guard = 0; while (x.parent && byId.has(x.parent) && guard++ < 20) x = byId.get(x.parent); return x.set || x.id; }
 function renderDaily() {
   const di = currentDay();
-  const out = [dayPageHead(di, tx("تمرین روز"), null, tx("تمرین امروز")), aiMissingNote()];
+  const out = [dayPageHead(di, tx("تمرین روز"), null), aiMissingNote()];
   const mine = S.exercises.filter(x => (x.day || dayKey(x.created)) === di.key);
   const bk = "day:" + di.key, busy = !!transient.exBusy[bk];
   // The first visit of any day makes that day's exercises by itself.
@@ -3168,7 +3194,7 @@ function renderDaily() {
     const [set, items] = groups[0], sb = "set:" + set, roots = items.filter(x => !x.parent || !byId.has(x.parent)).slice(0, 10);
     like = remakeButton(tx("یک سری دیگر مثل این"), transient.exBusy[sb], "", async () => showNewSet(await makeSimilar(roots, 1, sb, { day: di.key, parentSet: set })));
   }
-  out.push(pageDoneRow(di, "drill", [fresh, like]));
+  out.push(pageDoneRow(di, "drill", [fresh, like], tx("تمرین روز")));
   return out;
 }
 function renderAllExercises() {
@@ -3327,12 +3353,14 @@ async function makeReading(di) {
 function readingView() {
   const r = transient.reading;
   const box = el("section", { class: "block" });
+  const di = currentDay(), busy = readingBusy.has(di.key);
+  const head = dayPageHead(di, tx("تمرین خواندن"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null);
+  const more = remakeButton(tx("متن تازه"), busy, "", () => makeReading(di));
+  const doneRow = () => pageDoneRow(di, ["reading", "test-read"], [more], tx("خواندن"));
   if (!r) {
     RA.stop();
-    const di = currentDay(), mine = S.readings.filter(d => readingDay(d) === di.key);
-    const head = dayPageHead(di, tx("تمرین خواندن"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null, tx("خواندن امروز"));
+    const mine = S.readings.filter(d => readingDay(d) === di.key);
     box.append(el("h2", { text: tx("متن کوتاه سطح‌بندی‌شده") }), el("p", { class: "small muted", text: tx("یک متن {0} تا {1} کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و {2} سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.", faNum(vol(280, 80, 500)), faNum(vol(350, 120, 600)), faNum(vol(8, 3, 15))) }));
-    const busy = readingBusy.has(di.key);
     autoMake("read:" + di.key, S.loaded.readings, !mine.length && !busy, () => makeReading(di));
     if (busy) box.append(el("p", { class: "muted", text: tx("Claude در حال نوشتن متن…") }));
     else if (readingErr[di.key]) box.append(el("p", { class: "note", text: readingErr[di.key] }));
@@ -3341,8 +3369,7 @@ function readingView() {
         el("div", null, sv(d.title || "Text", "b"), el("div", { class: "small muted", text: [fmtDate(d.date), d.reads ? tx("{0} بار خوانده شده", faNum(d.reads)) : tx("سؤال‌ها هنوز جواب داده نشده"), d.lastScore != null ? tx("آخرین امتیاز {0}٪", faNum(d.lastScore)) : ""].filter(Boolean).join(" · ") })),
         d.level ? el("span", { class: "chip", text: d.level }) : null))));
     } else if (!busy) box.append(el("p", { class: "small muted", text: tx("برای این روز هنوز متنی ساخته نشده.") }));
-    const more = remakeButton(tx("متن تازه"), busy, "", () => makeReading(di));
-    return [head, aiMissingNote(), box, pageDoneRow(di, ["reading", "test-read"], [more])];
+    return [head, aiMissingNote(), box, doneRow()];
   }
   RA.load(r.id || r, r.text);
   const textEl = el("p", { class: "readtext", lang: TL() }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
@@ -3374,18 +3401,22 @@ function readingView() {
       .then(() => { toast(tx("امتیاز خواندن {0}٪", faNum(score))); if (r.id) return saveReading({ ...r, reads, lastScore: score, lastRead: Date.now() }); })
       .catch(() => toast(tx("نتیجه ذخیره نشد.")));
   }
-  return box;
+  return [head, aiMissingNote(), box, doneRow()];
 }
 function writingView() {
-  const wv = transient.writing || (transient.writing = { task: null, text: "", result: null, t0: Date.now() });
-  const box = el("section", { class: "block" }, el("h2", { text: tx("نوشتن") }));
-  const w = weekInfo();
+  const di = currentDay(), w = di;
+  // The writing state belongs to the day shown; another day starts fresh.
+  if (transient.writing && transient.writing.day !== di.key) transient.writing = null;
+  const wv = transient.writing || (transient.writing = { day: di.key, task: null, text: "", result: null, t0: Date.now() });
+  const box = el("section", { class: "block" }, el("h2", { text: tx("موضوع نوشتن") }));
   const taskBox = el("div", { class: "plain" });
   if (wv.task) taskBox.append(el("p", { text: wv.task.task_fa }), el("p", { class: "small muted", text: tx("حدود {0} کلمه", faNum(wv.task.length || 150)) }), (wv.task.useful || []).length ? el("p", { class: "small" }, el("b", { text: tx("عبارت‌های مفید: ") }), svText((wv.task.useful || []).join(" · "), { class: "sv" })) : null);
   else taskBox.append(el("p", { class: "muted", text: w.plan ? tx("پیشنهاد این هفته: درباره «{0}» بنویس. یا از Claude یک موضوع دقیق بخواه.", w.plan.s) : tx("موضوع دلخواهت را بنویس.") }));
-  const tBtn = el("button", { text: wv.task ? tx("موضوع دیگر") : tx("گرفتن موضوع از Claude"), disabled: !S.sample });
-  tBtn.onclick = async () => { const done = busyButton(tBtn, "…"); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); render(); } catch (e) { done(); toast(aiErrorText(e)); } };
-  box.append(taskBox, el("div", { class: "row" }, tBtn));
+  // The topic is made by itself on the first visit of a day, like the content of the other pages; «موضوع دیگر» is in the task box.
+  const getTask = async () => { wv.busy = true; render(); try { wv.task = await aiJson(writingTaskPrompt(), { cache: false }); } catch (e) { toast(aiErrorText(e)); } wv.busy = false; render(); };
+  autoMake("wtask:" + di.key, true, !wv.task && !wv.busy && !wv.text.trim(), getTask);
+  if (wv.busy) taskBox.append(el("p", { class: "muted", text: tx("Claude در حال ساخت موضوع…") }));
+  box.append(taskBox);
   const ta = el("textarea", { id: "wText", lang: TL(), dir: "ltr", placeholder: C().ph.write, oninput: e => { wv.text = e.target.value; cnt.textContent = faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + tx(" کلمه"); } });
   ta.value = wv.text;
   const cnt = el("span", { class: "small muted", text: faNum(wv.text.trim().split(/\s+/).filter(Boolean).length) + tx(" کلمه") });
@@ -3398,20 +3429,20 @@ function writingView() {
     catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
   };
   box.append(el("label", { for: "wText" }, tx("متن تو"), ta), el("div", { class: "row", style: "justify-content:space-between" }, send, cnt), msg);
-  const di = currentDay();
-  const out = [dayPageHead(di, tx("نوشتن"), w.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), w.plan.s) : null, tx("برو به امروز")), box];
+  const out = [dayPageHead(di, tx("نوشتن"), w.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), w.plan.s) : null), aiMissingNote(), box];
   if (wv.result) out.push(analysisReview(wv.result, "writing", mins, () => { transient.writing = null; }));
-  out.push(pageDoneRow(di, ["writing", "test-write"]));
+  const other = remakeButton(wv.task ? tx("موضوع دیگر") : tx("گرفتن موضوع از Claude"), wv.busy, "", getTask);
+  out.push(pageDoneRow(di, ["writing", "test-write"], [other], tx("نوشتن")));
   return out;
 }
 
 /* Talk */
 function renderTalk() {
   const di = currentDay(), list = !transient.roleplay && !transient.rpPick;
-  const out = list ? [dayPageHead(di, tx("گفت‌وگو"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null, tx("برو به امروز"))] : [];
-  const miss = aiMissingNote(); if (miss) out.push(miss);
+  // Head and task box on every view of the page (list, chosen role-play, chat), like the other practice pages.
+  const out = [dayPageHead(di, tx("گفت‌وگو"), list && di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null), aiMissingNote()];
   out.push(...roleplayView());
-  if (!transient.roleplay) out.push(pageDoneRow(di, ["talk", "test-speak"]));
+  out.push(pageDoneRow(di, ["talk", "test-speak"], [], tx("مکالمه")));
   return out;
 }
 function importView() {
@@ -4250,7 +4281,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.16.0", APP_DATE = "2026-11-09";
+const APP_VERSION = "1.17.0", APP_DATE = "2026-11-09";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),

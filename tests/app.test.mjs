@@ -323,7 +323,8 @@ test("the plan's words step opens the review itself, and a day without words get
   // Yesterday: its one word is reviewed at once, without the words page in between.
   await app.click("→ روز قبل");
   await app.click("شروع مرور واژه‌ها");
-  await until(() => app.doc.querySelector("#view h2")?.textContent === "مرور", "review started");
+  await until(() => [...app.doc.querySelectorAll("#view h2")].some(h => h.textContent === "مرور"), "review started");
+  assert.ok(app.text().includes("تکلیف: واژه‌ها"), "task box stays during the review");
   assert.ok(app.text().includes("en stol")); assert.ok(app.text().includes("۱ از ۱"));
   await app.click("پایان مرور");
   await until(() => app.text().includes("مرور تمام شد") || !app.text().includes("پایان مرور"), "review ended");
@@ -343,7 +344,7 @@ test("the plan's words step opens the review itself, and a day without words get
   app.close();
 });
 
-test("a written lesson becomes a deck: examples, one card per mistake and per self-check question with its answer; no topic or explanation cards", async () => {
+test("a written lesson becomes a deck: examples, one card per mistake and per self-check question with its answer; topic and explanation first", async () => {
   const db = createFakeDb(), app = boot(db);
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
   const text = ["موضوع امروز: ترتیب V2", "توضیح: " + "فعل همیشه دوم است. ".repeat(40), "الگو: Idag + فعل + فاعل",
@@ -352,9 +353,11 @@ test("a written lesson becomes a deck: examples, one card per mistake and per se
     "خودآزمایی:", "1. جای خالی: Nu ___ jag.", "2. ترجمه کن: من خسته‌ام.", "پاسخ‌ها:", "1. äter", "2. Jag är trött."].join("\n");
   const cards = JSON.parse(app.w.eval(`JSON.stringify(lessonCards(${JSON.stringify(text)}).map(c => ({ tag: c.tag, text: el("div", null, ...c.body()).textContent })))`));
   const tags = cards.map(c => c.tag);
-  assert.ok(!tags.some(t => t && t.startsWith("توضیح")), "no explanation cards");
-  assert.ok(!cards.some(c => c.text.includes("ترتیب V2")), "no topic");
-  assert.ok(tags[0].startsWith("الگو"), "pattern first");
+  const ex = tags.filter(t => t && t.startsWith("توضیح"));
+  assert.ok(ex.length >= 2, "long explanation over several cards");
+  assert.ok(tags[0].startsWith("توضیح") && cards[0].text.includes("ترتیب V2"), "topic on the first explanation card");
+  assert.ok(!tags.some(t => t && t.startsWith("موضوع")), "no separate topic card");
+  assert.ok(tags[ex.length].startsWith("الگو"), "pattern after the explanation");
   assert.equal(tags.filter(t => t.startsWith("مثال‌ها")).length, 2, "examples four to a card");
   assert.equal(tags.filter(t => t.startsWith("اشتباه رایج")).length, 2, "one card per mistake");
   const qs = cards.filter(c => c.tag.startsWith("خودآزمایی"));
