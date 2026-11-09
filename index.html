@@ -3309,6 +3309,21 @@ function openReading(d) {
 }
 /* Course day a reading text belongs to; texts saved before the day field use the day they were made. */
 const readingDay = d => d.day || dayKey(d.date);
+/* A reading text for a day: made by itself the first time the page is opened for a day without one (autoMake), and
+   again with «متن تازه» in the task box. The new text opens if the page is still on that day's list. */
+const readingBusy = new Set(), readingErr = {};
+async function makeReading(di) {
+  if (readingBusy.has(di.key)) return;
+  readingBusy.add(di.key); delete readingErr[di.key]; render();
+  const words = S.cards.filter(c => (c.interval || 0) < 21).sort(() => Math.random() - .5).slice(0, 10).map(c => c.front);
+  try {
+    const x = await aiJson(readingPrompt(words, di), { cache: false }); if (!x.text) throw { code: "invalid_json" };
+    const rec = { title: str(x.title), text: str(x.text), text_fa: str(x.text_fa), glossary: x.glossary || [], questions: x.questions || [], date: Date.now(), day: di.key, level: level(), week: di.week, reads: 0, lastScore: null };
+    try { rec.id = await saveReading(rec); } catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد.") : tx("متن در فهرست ذخیره نشد.")); }
+    readingBusy.delete(di.key);
+    if (current === "reading" && transient.practiceTab === "reading" && !transient.reading && currentDay().key === di.key) openReading(rec); else render();
+  } catch (e) { readingBusy.delete(di.key); readingErr[di.key] = aiErrorText(e); render(); }
+}
 function readingView() {
   const r = transient.reading;
   const box = el("section", { class: "block" });
@@ -3317,25 +3332,17 @@ function readingView() {
     const di = currentDay(), mine = S.readings.filter(d => readingDay(d) === di.key);
     const head = dayPageHead(di, tx("تمرین خواندن"), di.plan ? el("p", { class: "small" }, el("b", { text: tx("موضوع این هفته: ") }), di.plan.s) : null, tx("خواندن امروز"));
     box.append(el("h2", { text: tx("متن کوتاه سطح‌بندی‌شده") }), el("p", { class: "small muted", text: tx("یک متن {0} تا {1} کلمه‌ای با واژه‌هایی که در حال یادگیری‌شان هستی، و {2} سؤال درک مطلب. هر متنی که ساخته شود در فهرست زیر می‌ماند.", faNum(vol(280, 80, 500)), faNum(vol(350, 120, 600)), faNum(vol(8, 3, 15))) }));
-    const btn = el("button", { class: "primary", text: tx("ساخت متن تازه"), disabled: !S.sample }); const msg = el("div");
-    btn.onclick = async () => {
-      const done = busyButton(btn, tx("Claude در حال نوشتن…"));
-      const words = S.cards.filter(c => (c.interval || 0) < 21).sort(() => Math.random() - .5).slice(0, 10).map(c => c.front);
-      try {
-        const x = await aiJson(readingPrompt(words, di), { cache: false }); if (!x.text) throw { code: "invalid_json" };
-        const rec = { title: str(x.title), text: str(x.text), text_fa: str(x.text_fa), glossary: x.glossary || [], questions: x.questions || [], date: Date.now(), day: di.key, level: level(), week: di.week, reads: 0, lastScore: null };
-        try { rec.id = await saveReading(rec); } catch (e) { toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است؛ متن در فهرست ذخیره نشد.") : tx("متن در فهرست ذخیره نشد.")); }
-        openReading(rec);
-      }
-      catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: aiErrorText(e) })); }
-    };
-    box.append(el("div", { class: "row" }, btn), msg);
+    const busy = readingBusy.has(di.key);
+    autoMake("read:" + di.key, S.loaded.readings, !mine.length && !busy, () => makeReading(di));
+    if (busy) box.append(el("p", { class: "muted", text: tx("Claude در حال نوشتن متن…") }));
+    else if (readingErr[di.key]) box.append(el("p", { class: "note", text: readingErr[di.key] }));
     if (mine.length) {
       box.append(el("h3", { text: tx("متن‌های این روز ({0})", faNum(mine.length)) }), el("div", { class: "list rlist" }, ...mine.map(d => el("button", { class: "li", onclick: () => openReading(d) },
         el("div", null, sv(d.title || "Text", "b"), el("div", { class: "small muted", text: [fmtDate(d.date), d.reads ? tx("{0} بار خوانده شده", faNum(d.reads)) : tx("سؤال‌ها هنوز جواب داده نشده"), d.lastScore != null ? tx("آخرین امتیاز {0}٪", faNum(d.lastScore)) : ""].filter(Boolean).join(" · ") })),
         d.level ? el("span", { class: "chip", text: d.level }) : null))));
-    } else box.append(el("p", { class: "small muted", text: tx("برای این روز هنوز متنی ساخته نشده.") }));
-    return [head, box, pageDoneRow(di, ["reading", "test-read"])];
+    } else if (!busy) box.append(el("p", { class: "small muted", text: tx("برای این روز هنوز متنی ساخته نشده.") }));
+    const more = remakeButton(tx("متن تازه"), busy, "", () => makeReading(di));
+    return [head, aiMissingNote(), box, pageDoneRow(di, ["reading", "test-read"], [more])];
   }
   RA.load(r.id || r, r.text);
   const textEl = el("p", { class: "readtext", lang: TL() }, ...RA.sents.map((t, k) => /\p{L}/u.test(t) ? [sentPlayBtn(k), svText(t.replace(/\s+$/, ""), { class: "sent", "data-i": String(k) }), /\n/.test(t) ? t.match(/\s+$/)[0] : " "] : t));
@@ -4129,7 +4136,7 @@ function startCourseListeners() {
   const code = subCode;
   migrateDrill(code).catch(() => {});
   dropListCards(code).catch(() => {});
-  on(col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); rerenderIfQuiet(); }, () => {}));
+  on(col("readings").orderBy("date", "desc").limit(200).onSnapshot(q => { S.readings = q.docs.map(d => ({ ...d.data(), id: d.id })); S.loaded.readings = true; rerenderIfQuiet(); }, () => {}));
   on(col("scores").onSnapshot(q => { S.scores = q.docs.map(d => d.data()); rerenderIfQuiet(); }, () => {}));
   on(col("days").onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); rerenderIfQuiet(); }, () => {}));
   on(col("lessons").onSnapshot(q => { S.lessons = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); S.loaded.lessons = true; rerenderIfQuiet(); }, () => {}));
@@ -4243,7 +4250,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.15.0", APP_DATE = "2026-11-08";
+const APP_VERSION = "1.16.0", APP_DATE = "2026-11-09";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),

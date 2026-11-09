@@ -363,3 +363,25 @@ test("a written lesson becomes a deck: examples, one card per mistake and per se
   assert.ok(!tags.some(t => t.startsWith("پاسخ")), "no separate answers card when every question has one");
   app.close();
 });
+
+test("the reading page makes a text by itself for a day without one, once, and opens it", async () => {
+  const db = createFakeDb(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: ymd(d0.getTime() - 3 * 864e5) });
+  let made = 0;
+  const json = async p => { if (p.startsWith("Write a short")) { made++; return { title: "Min dag", text: "Jag vaknar tidigt. Jag dricker kaffe.", text_fa: "زود بیدار می‌شوم.", glossary: [], questions: [{ q: "سؤال؟", options: ["a", "b"], correct: 0, explain_fa: "" }] }; } return {}; };
+  const sample = async p => ({ text: JSON.stringify(await json(p)) }); sample.json = json;
+  const app = boot(db, sample);
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.location.hash = "#reading";
+  await until(() => app.text().includes("Jag vaknar tidigt."), "reading text made and opened");
+  assert.equal(made, 1);
+  await until(() => [...db._store.values()].some(v => v.title === "Min dag" && v.day === ymd(d0.getTime())), "saved for today");
+  await app.click("فهرست متن‌ها");
+  await until(() => app.text().includes("متن‌های این روز"), "list of the day's texts");
+  await new Promise(r => setTimeout(r, 200));
+  assert.equal(made, 1, "not made again when the day has a text");
+  assert.ok(app.button("متن تازه"), "another text from the task box");
+  app.close();
+});
