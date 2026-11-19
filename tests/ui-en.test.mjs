@@ -76,7 +76,7 @@ for (const course of ["sv", "en"]) {
     for (const tab of TABS) { await app.go("#" + tab); app.persian("#" + tab); }
     // Course days: today, the week test (day 7), a past day and a future day.
     await app.go("#plan");
-    for (const n of [7, 1, 20, 56]) { const chip = app.d.querySelector(`.dchip[data-n="${n}"]`); chip.click(); await sleep(80); app.persian("plan day " + n); }
+    for (const n of [7, 1, 20, 56]) { const chip = app.d.querySelector(`button[data-n="${n}"]`); chip.click(); await sleep(80); app.persian("plan day " + n); }
     await app.go("#lesson"); await app.click("Today's lesson"); app.persian("lesson");
     // Sub-views.
     await app.go("#cards"); await app.click("Review"); app.persian("card review");
@@ -88,7 +88,7 @@ for (const course of ["sv", "en"]) {
     await app.go("#reading"); app.persian("reading, no text today"); assert.equal(app.d.querySelector(".rlist"), null);
     // Practice pages have no day buttons: the day is chosen in the plan.
     assert.equal(app.button("← Previous day"), undefined);
-    await app.go("#plan"); app.d.querySelector(`.dchip[data-n="${app.w.todayN() - 1}"]`).click(); await sleep(80);
+    await app.go("#plan"); app.d.querySelector(`button[data-n="${app.w.todayN() - 1}"]`).click(); await sleep(80);
     await app.go("#reading"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
     app.d.querySelector(".opts button").click(); await sleep(120); app.persian("reading answered");
     await app.go("#verbs"); app.d.querySelector("#view .li.open").click(); await sleep(120); app.persian("verb table");

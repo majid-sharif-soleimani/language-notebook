@@ -45,10 +45,26 @@ test("every view opens without errors, and lesson, phrases and shadowing are dec
   w.location.hash = "#cards"; await sleep(150);
   assert.equal(d.querySelector("#view [data-card]"), null, "no word list on the words page");
   // The end-of-week test day (day 7, past) has no grammar task, but its grammar page still has the time field and «انجام شد».
-  w.location.hash = "#plan"; await sleep(80); d.querySelector('.dchip[data-n="7"]').click(); await sleep(80);
+  w.location.hash = "#plan"; await sleep(80); d.querySelector('button[data-n="7"]').click(); await sleep(80);
   w.location.hash = "#lesson"; await sleep(120);
   assert.ok(d.querySelector("#view .minf"), "time field on the test day's grammar page");
   assert.ok(!d.querySelector("#view .dayhead button"), "no day button in the page head");
-  for (const n of [7, 1, 20, 56]) { w.location.hash = "#plan"; await sleep(80); d.querySelector(`.dchip[data-n="${n}"]`).click(); await sleep(80); for (const tab of ["lesson", "drill", "phrases", "cards", "pron"]) { w.location.hash = "#" + tab; await sleep(80); } }
+  for (const n of [7, 1, 20, 56]) { w.location.hash = "#plan"; await sleep(80); d.querySelector(`button[data-n="${n}"]`).click(); await sleep(80); for (const tab of ["lesson", "drill", "phrases", "cards", "pron"]) { w.location.hash = "#" + tab; await sleep(80); } }
+  // Mode 1 (rope) is the default: a knot per day, no warning marks; a future knot opens that day.
+  w.location.hash = "#plan"; await sleep(80);
+  assert.ok(d.querySelector("#view .rope"), "rope by default");
+  assert.equal(d.querySelector("#view .calline"), null);
+  assert.equal(d.querySelectorAll("#view .rope .rk").length, 56);
+  assert.equal(d.querySelector("#view .mk.part, #view .mk.miss, #view .dayhead .pill.active"), null, "no orange or red marks");
+  d.querySelector('.rope button[data-n="20"]').click(); await sleep(80);
+  assert.ok(d.querySelector('.rope .rk.sel[data-n="20"]') && d.querySelector("#view .dayhead").textContent.includes("هنوز نرسیده"), "future day opens");
+  // Settings switch to mode 2 (coloured calendar), saved in the profile.
+  w.location.hash = "#setup"; await sleep(100);
+  const sel = d.querySelector("#setPlanView"); assert.equal(sel.value, "rope");
+  sel.value = "calendar"; sel.dispatchEvent(new w.Event("change")); await sleep(100);
+  assert.equal((await db.doc(`${ROOT}/profile`).get()).data().planView, "calendar");
+  w.location.hash = "#plan"; await sleep(100);
+  assert.ok(d.querySelector("#view .calline .dchip"), "calendar in mode 2");
+  assert.equal(d.querySelector("#view .rope"), null);
   assert.deepEqual(errors, []);
 });

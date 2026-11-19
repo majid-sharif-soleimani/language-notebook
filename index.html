@@ -11,6 +11,7 @@
   --bg:#EEF2EF; --surface:#FFFFFF; --sunk:#E3E9E5; --ink:#16211D; --muted:#5B6862; --line:#D3DBD6;
   --accent:#1E5A48; --accent-ink:#FFFFFF; --accent-soft:#D6E7E0;
   --lingon:#A3203A; --lingon-soft:#F6DDE2; --good:#2D7A4E; --good-soft:#DCEFE3; --warn:#9A6514; --warn-soft:#F6EAD3;
+  --rope-done:#4FA83A; --rope-raw:#D9C397;
   --f-ui:"Vazirmatn", Tahoma, "Segoe UI", sans-serif;
   --f-sv:"Literata", Georgia, "Times New Roman", serif;
   --r:10px;
@@ -19,11 +20,13 @@
   --bg:#0F1513; --surface:#17201C; --sunk:#111917; --ink:#E4EBE7; --muted:#97A59E; --line:#2A3631;
   --accent:#62B79C; --accent-ink:#0B1411; --accent-soft:#1D3530;
   --lingon:#E2738A; --lingon-soft:#3A1F26; --good:#63C48E; --good-soft:#18301F; --warn:#E2B158; --warn-soft:#352915;
+  --rope-done:#5DB548; --rope-raw:#A8936A;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1513; --surface:#17201C; --sunk:#111917; --ink:#E4EBE7; --muted:#97A59E; --line:#2A3631;
   --accent:#62B79C; --accent-ink:#0B1411; --accent-soft:#1D3530;
   --lingon:#E2738A; --lingon-soft:#3A1F26; --good:#63C48E; --good-soft:#18301F; --warn:#E2B158; --warn-soft:#352915;
+  --rope-done:#5DB548; --rope-raw:#A8936A;
   color-scheme:dark}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f-ui);font-size:15px;line-height:1.7;
@@ -94,6 +97,22 @@ nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:re
 .calline .wkmark{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;border-inline-start:1px solid var(--line);margin-inline-start:4px;white-space:nowrap}
 .calline .wkmark:first-child{border:0;margin:0}
 .calline .wkmark.cur{color:var(--accent)}
+/* Course days as a rope (mode 1, the default): one knot per day; the rope and knots of finished days are green, the rest plain rope colour. No warning colours. */
+.rope{display:flex;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;padding:22px 10px 8px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
+.rope .rk{--c:var(--rope-raw);position:relative;flex:none;width:38px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:auto;padding:3px 0 5px;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;scroll-snap-align:center;border-radius:10px}
+.rope .rk.done{--c:var(--rope-done)}
+.rope .rk .kn{display:block;width:28px;height:28px;margin-top:2px;border-radius:999px;background:repeating-linear-gradient(40deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 72%, #000) 3px 5px);box-shadow:inset 0 0 0 4px color-mix(in srgb, var(--c) 85%, #000), inset -3px -4px 6px color-mix(in srgb, var(--c) 55%, #000), 0 2px 3px rgba(0,0,0,.15)}
+.rope .rk.test .kn{border-radius:9px}
+.rope .rk.today .kn{outline:3px solid color-mix(in srgb, var(--accent) 45%, transparent);outline-offset:3px}
+.rope .rk.sel{background:var(--sunk);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.rope .rk .tag{position:absolute;top:-16px;font-size:10px;font-weight:700;color:var(--accent);white-space:nowrap}
+.rope .rk .wk{position:absolute;top:-16px;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rope .seg{--a:var(--rope-raw);--b:var(--rope-raw);flex:none;width:26px;height:9px;margin:14px -5px 0;border-radius:4px;background:repeating-linear-gradient(-50deg, transparent 0 3px, rgba(0,0,0,.22) 3px 5px), linear-gradient(to var(--rope-dir,left), var(--a), var(--b))}
+.rope .seg.d1{--a:var(--rope-done)}
+.rope .seg.d2{--b:var(--rope-done)}
+.ropepct{align-self:center;background:var(--rope-done);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;font-variant-numeric:tabular-nums}
+.legend .lk{display:inline-block;width:12px;height:12px;border-radius:999px;vertical-align:-2px;margin-inline-end:4px;background:var(--rope-raw)}
+.legend .lk.done{background:var(--rope-done)}
 .task{border-top:1px solid var(--line);padding:10px 0}
 .task:first-of-type{border-top:0;padding-top:0}
 .task>summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:600}
@@ -1260,8 +1279,8 @@ async function makeDayWords(review, di, more) {
         const list = (r.words || []).filter(x => x && x.sv && !have.has(cardKey(x.sv)) && have.add(cardKey(x.sv)));
         if (!list.length) throw { code: "invalid_json" };
         const extra = isToday ? {} : { day: key, ...(di && di.rel === "future" ? { due: di.t0 } : {}) };
-        const code = subCode;
-        for (const x of list) { if (S.maint || subCode !== code) break; await addCard(x.sv, x.fa || "", x.example_sv || "", "generated", x, extra); }
+        const code = subCode, gen = S.maintGen;
+        for (const x of list) { if (S.maint || subCode !== code || S.maintGen !== gen) break; await addCard(x.sv, x.fa || "", x.example_sv || "", "generated", x, extra); }
       } catch (e) { dayWordsBusy = null; toast(e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : aiErrorText(e)); render(); return; }
       dayWordsBusy = null;
     }
@@ -1318,10 +1337,10 @@ async function addPhrases(items, btn = "phraseBtn", di) {
   phraseBusy = { done: 0, total: list.length, btn }; render();
   let n = 0;
   try {
-    const code = subCode;
+    const code = subCode, gen = S.maintGen;
     for (const [f, fa, ex, en] of list) {
-      // Background adding stops when a backup restore or reset starts, or the course changes.
-      if (S.maint || subCode !== code) break;
+      // Background adding stops when a backup restore or reset starts (or has run meanwhile: maintGen), or the course changes.
+      if (S.maint || subCode !== code || S.maintGen !== gen) break;
       await addCard(f, isFa() ? fa : en, ex, "phrase", null, di && di.rel !== "today" ? { day: di.key, ...(di.rel === "future" ? { due: di.t0 } : {}) } : null); n++; phraseBusy.done = n;
       const b = document.getElementById(btn); if (b) b.textContent = tx("در حال افزودن… {0} از {1}", faNum(n), faNum(list.length));
     }
@@ -2176,7 +2195,7 @@ function logTimeBlock() {
 }
 // #endregion VIEWS
 
-// #region PLAN — Daily plan: day/calendar math, grammar lesson and shadowing (as decks: lessonDeck, pronDeck), buildSteps(), ChatGPT session prompt, plan/lesson/pron/scores/cards pages, card generation
+// #region PLAN — Daily plan: day/calendar math, days strip (rope or calendar), grammar lesson and shadowing (as decks: lessonDeck, pronDeck), buildSteps(), ChatGPT session prompt, plan/lesson/pron/scores/cards pages, card generation
 /* ---------- Daily plan (guided routine) and course calendar ---------- */
 /* Every course day (1 to weeks*7) can be opened: past days to look back and catch up, future days to read ahead.
    Manual ticks live in days/<YYYY-MM-DD>; grammar lessons are kept in lessons/w<week>-d<part> so they can be reread. */
@@ -2533,6 +2552,40 @@ function dayStatus(di) {
 }
 const REL_FA = { today: "امروز", past: "گذشته", future: "آینده" };
 
+/* How the course days are shown on the plan page: "rope" (mode 1, default: knots, no warning colours) or "calendar" (mode 2: coloured chips with marks for unfinished days). Saved in profile.planView. */
+const planView = () => (S.profile && S.profile.planView) === "calendar" ? "calendar" : "rope";
+async function setPlanView(v) {
+  S.profile = { ...(S.profile || {}), planView: v };
+  try { await S.db.doc(base() + "/profile").update({ planView: v }); return true; } catch { toast(tx("تنظیم ذخیره نشد.")); return false; }
+}
+function daysBlock(di, tn) { return planView() === "calendar" ? calendarBlock(di, tn) : ropeBlock(di, tn); }
+/* Mode 1: a horizontal rope with one knot per day. Finished days have a green knot and green rope up to the next knot (fading into
+   plain rope colour when the next day is still to do); unfinished days (past, today or future) are plain rope colour. Every knot opens its day. */
+function ropeBlock(di, tn) {
+  const items = [], total = totalDays();
+  const done = []; for (let n = 1; n <= total; n++) { const x = dayInfo(n); done[n] = x.rel !== "future" && dayStatus(x).complete; }
+  const nDone = done.filter(Boolean).length, pct = total ? Math.round(nDone / total * 100) : 0;
+  for (let n = 1; n <= total; n++) {
+    // Only the knot is shown (no dates or weekdays, progress is what counts); the date stays in the tooltip.
+    const x = dayInfo(n), st = x.rel === "future" ? null : dayStatus(x);
+    const desc = tx("{0}، {1}، {2}{3}", x.test ? tx("آزمون هفته ") + faNum(x.week) : tx("هفته ") + faNum(x.week) + tx(" روز ") + faNum(x.d), fmtLongDate(x.t0), tx(REL_FA[x.rel]), st ? (done[n] ? tx("، کامل شد") : tx("، {0} از {1} تکلیف", faNum(st.done), faNum(st.total))) : "");
+    items.push(el("button", { class: `rk ${x.rel}${x.test ? " test" : ""}${done[n] ? " done" : ""}${x.n === di.n ? " sel" : ""}`, "data-n": String(x.n), "aria-pressed": String(x.n === di.n), "aria-label": desc, title: desc, onclick: () => selectDay(x.n) },
+      x.rel === "today" ? el("span", { class: "tag", "aria-hidden": "true", text: tx("امروز") }) : x.d === 1 ? el("span", { class: "wk", "aria-hidden": "true", text: tx("هفته ") + faNum(x.week) }) : null,
+      el("span", { class: "kn", "aria-hidden": "true" })));
+    if (n < total) items.push(el("span", { class: "seg" + (done[n] ? " d1" : "") + (done[n] && done[n + 1] ? " d2" : ""), "aria-hidden": "true" }));
+  }
+  const strip = el("div", { class: "rope", role: "group", "aria-label": tx("روزهای دوره"), style: "--rope-dir:" + (uiDir() === "rtl" ? "left" : "right") }, ...items);
+  requestAnimationFrame(() => { const c = strip.querySelector(".rk.sel"); if (!c) return; const r = strip.getBoundingClientRect(), b = c.getBoundingClientRect(); strip.scrollLeft += (b.left + b.width / 2) - (r.left + r.width / 2); });
+  return el("section", { class: "block", style: "gap:8px" },
+    el("div", { class: "step-meta" }, el("h3", { text: tx("روزهای دوره") }),
+      el("span", { class: "small muted", text: tx("به چپ و راست بکش") })),
+    strip,
+    el("span", { class: "ropepct", title: tx("{0} از {1} روز کامل شد", faNum(nDone), faNum(total)), text: faNum(pct) + "٪" }),
+    el("div", { class: "legend" },
+      el("span", null, el("i", { class: "lk done" }), tx("سبز: درس روز تمام شد")),
+      el("span", null, el("i", { class: "lk" }), tx("کرم: درس روز مانده")),
+      el("span", { class: "small muted", text: tx("روی هر گره بزن تا درس آن روز را ببینی، حتی روزهای آینده.") })));
+}
 function selectDay(n) { n = Math.max(1, Math.min(n, totalDays())); transient.selDay = n === todayN() ? null : n; transient.planIdx = null; render(); if (current === "lesson" || current === "pron" || current === "phrases") window.scrollTo(0, 0); }
 function calendarBlock(di, tn) {
   const chips = [];
@@ -2560,7 +2613,8 @@ function calendarBlock(di, tn) {
       el("span", null, el("i", { style: "border-style:dashed" }), tx("آینده"))));
 }
 function dayHeader(di, tn, st) {
-  const status = st && st.complete ? ["resolved", tx("کامل شد ✓")] : di.rel === "today" ? ["improving", tx("امروز")] : di.rel === "future" ? ["", di.n === tn + 1 ? tx("فردا") : tx("آینده")] : ["active", st && st.done ? tx("گذشته، ناتمام") : tx("گذشته، انجام نشده")];
+  // In rope mode (mode 1) an unfinished past day gets a calm pill, not the red one.
+  const status = st && st.complete ? ["resolved", tx("کامل شد ✓")] : di.rel === "today" ? ["improving", tx("امروز")] : di.rel === "future" ? ["", di.n === tn + 1 ? tx("فردا") : tx("آینده")] : planView() === "rope" ? ["", tx("گره هنوز باز نشده")] : ["active", st && st.done ? tx("گذشته، ناتمام") : tx("گذشته، انجام نشده")];
   const title = di.test ? tx("آزمون هفته {0}", faNum(di.week)) : tx("هفته {0} · روز {1}", faNum(di.week), faNum(di.d));
   const topic = di.test ? "" : lessonTopic(di);
   const nav = el("div", { class: "nav" },
@@ -2632,7 +2686,7 @@ function renderPlan() {
     el("div", { class: "step-meta" }, el("h2", { text: tx("تکالیف روز") }), el("span", { class: "small muted", text: tx("{0} از {1} · {2} از {3} دقیقه", faNum(doneFlags.filter(Boolean).length), faNum(steps.length), faNum(doneMin), faNum(totalMin)) })),
     el("div", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${steps.length ? Math.round(doneFlags.filter(Boolean).length / steps.length * 100) : 0}%` })),
     el("div", { class: "plain", style: "gap:0" }, ...steps.map((x, k) => taskItem(x, doneFlags[k], di, steps))));
-  const out = [dayHeader(di, tn, st), calendarBlock(di, tn), tasks];
+  const out = [dayHeader(di, tn, st), daysBlock(di, tn), tasks];
   const rec = dayRecord(di); if (rec) out.push(rec);
   if (st && st.complete) out.push(el("p", { class: "note info", text: di.rel === "today" ? tx("همه تکالیف امروز انجام شد. فردا برنامه تازه‌ای این‌جا خواهی دید.") : tx("همه تکالیف این روز انجام شده بود.") }));
   return out;
@@ -3803,7 +3857,7 @@ function renderLeitner() {
 /* Short intervals: refresh the box counts while the page is open. */
 setInterval(() => { if (current === "leitner" && !transient.leitner) rerenderIfQuiet(); }, 30e3);
 // #endregion LEITNER
-// #region PROGRESS — Progress page, weekly score heatmap, settings block (UI language, voice source)
+// #region PROGRESS — Progress page, weekly score heatmap, settings block (UI language, voice source, plan view)
 function renderProgress() {
   const out = [];
   const all = [...S.errors.values()].sort((a, b) => errScore(b) - errScore(a));
@@ -3884,7 +3938,18 @@ function settingsBlock() {
     el("label", { for: "setVolume", style: "max-width:220px" }, tx("حجم تکلیف‌ها"), vr),
     el("p", { class: "small muted", text: tx("ضریب مقدار هر تکلیف: طول درس، تعداد تمرین‌های روز، طول متن خواندن و نوشتن، تعداد واژه‌های تازه، جمله‌های سایه‌خوانی و کارت‌های هر نوبت مرور. ۱ برابر حجم استاندارد است و ۲ برابر یعنی دو برابر آن. روی تکلیف‌هایی که از این به بعد ساخته می‌شوند اثر دارد.") }),
     voice.row,
+    planViewRow(),
     el("div", { class: "row", style: "margin-top:14px" }, btn));
+}
+/* How the course days are shown on the plan page (mode 1 rope, mode 2 coloured calendar). Saved as soon as it is chosen. */
+function planViewRow() {
+  const sel = el("select", { id: "setPlanView" },
+    el("option", { value: "rope", text: tx("حالت ۱: طناب و گره"), selected: planView() === "rope" }),
+    el("option", { value: "calendar", text: tx("حالت ۲: تقویم رنگی"), selected: planView() === "calendar" }));
+  sel.onchange = async () => { const v = sel.value; sel.disabled = true; const ok = await setPlanView(v); sel.disabled = false; if (ok) toast(tx("نمایش تکالیف ذخیره شد")); };
+  return el("div", { style: "margin-top:14px" },
+    el("label", { for: "setPlanView", style: "max-width:320px" }, tx("نمایش روزها در تکالیف"), sel),
+    el("p", { class: "small muted", text: tx("«طناب و گره»: هر روز یک گره است؛ وقتی درس روز تمام شود گره و طناب بعد از آن سبز می‌شود و درصد پیشرفت دوره زیر طناب دیده می‌شود. روزهای مانده رنگ هشدار ندارند. «تقویم رنگی»: روزهای ناتمام گذشته با نشان نارنجی یا قرمز دیده می‌شوند. با انتخاب، همان لحظه ذخیره می‌شود.") }));
 }
 /* Which voice plays first, and the reading speed. Both are saved as soon as they are chosen. */
 function voiceSourceRow() {
@@ -4256,7 +4321,8 @@ async function startOver() {
 async function runMaint(title, job, okMsg, failMsg) {
   TTS.stop(); try { Cloud.stopPrefetch(); } catch {}
   stopCourseListeners();
-  S.maint = { title, text: tx("آماده‌سازی…"), done: 0, total: 0 }; render();
+  // maintGen tells background loops that a whole-store job ran, even if it finished between two of their writes.
+  S.maintGen = (S.maintGen || 0) + 1; S.maint = { title, text: tx("آماده‌سازی…"), done: 0, total: 0 }; render();
   let failed = false;
   try { await job(); } catch (e) { failed = true; }
   S.maint = null;
@@ -4281,7 +4347,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.17.0", APP_DATE = "2026-11-09";
+const APP_VERSION = "1.18.0", APP_DATE = "2026-11-19";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
