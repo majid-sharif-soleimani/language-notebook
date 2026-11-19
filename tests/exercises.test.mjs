@@ -50,6 +50,7 @@ test("the old drill becomes exercises, today's set is made by itself, answers ar
     results: [{ ok: true, correct: "är", feedback_fa: "", cat: "v2" }, { ok: false, correct: "Vi är glada.", feedback_fa: "نه", cat: "v2" }] });
   const prompts = [], app = boot(db, fakeSample(prompts));
   await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.selectDay(app.w.todayN());
   // Migration: two legacy exercises on the drill's day, the drill marked as moved.
   await until(() => exs(db).filter(x => x.origin === "legacy").length === 2, "legacy exercises");
   assert.equal(db._store.get(`${ROOT}/course-sv/drills/current`).migrated, true);

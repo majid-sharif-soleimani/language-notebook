@@ -30,6 +30,10 @@ test("every view opens without errors, and lesson, phrases and shadowing are dec
   open.push({ close: () => { db._listeners.clear(); w.close(); } });
   await until(() => d.querySelector("#view").textContent.includes("تکالیف روز"), "Persian plan");
   assert.equal(d.querySelector(".wrap").dir, "rtl");
+  // With no day complete, the plan opens on the day after the last complete one: day 1. Today is only labelled.
+  assert.ok(d.querySelector('.rope .rk.sel[data-n="1"]'), "day 1 chosen by default");
+  assert.ok(d.querySelector(".rope .rk.today .tag"), "today labelled");
+  w.selectDay(w.todayN());
   for (const tab of TABS) { w.location.hash = "#" + tab; await sleep(120); }
   // Day 10 of the course (week 2, day 3) is today in the fixture.
   w.location.hash = "#lesson"; await sleep(150);

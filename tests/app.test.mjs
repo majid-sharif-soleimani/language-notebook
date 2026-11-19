@@ -318,6 +318,7 @@ test("the plan's words step opens the review itself, and a day without words get
   const sample = async p => ({ text: JSON.stringify(await json(p)) }); sample.json = json;
   const app = boot(db, sample);
   await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.selectDay(app.w.todayN()); // no day is complete, so the plan opens on day 1 by itself
   // Today has its words already, so the plan makes none.
   await sleep(200); assert.ok(!prompts.some(p => p.startsWith("Give ")), "no words made for today");
   // Yesterday: its one word is reviewed at once, without the words page in between.
@@ -377,6 +378,7 @@ test("the reading page makes a text by itself for a day without one, once, and o
   const sample = async p => ({ text: JSON.stringify(await json(p)) }); sample.json = json;
   const app = boot(db, sample);
   await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.selectDay(app.w.todayN());
   app.w.location.hash = "#reading";
   await until(() => app.text().includes("Jag vaknar tidigt."), "reading text made and opened");
   assert.equal(made, 1);
