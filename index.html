@@ -230,6 +230,11 @@ nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
 .grid-scores table{border-collapse:collapse;font-size:13px;min-width:100%}
 .grid-scores th,.grid-scores td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid-scores th:first-child,.grid-scores td:first-child{text-align:start}
+.verb-table td.wrap{white-space:normal;text-align:start;min-width:120px}
+.verb-table tr.pattern td{background:var(--sunk)}
+.verb-table tr.open{cursor:pointer}
+.verb-group{margin-top:10px}
+.verb-group>p{margin:8px 0}
 .heat{display:inline-block;min-width:34px;padding:2px 6px;border-radius:6px;font-weight:600}
 .bar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
@@ -314,14 +319,39 @@ const COURSES = {
     verbForms: [["infinitiv", "مصدر"], ["imperativ", "امر"], ["presens", "حال"], ["preteritum", "گذشته ساده"], ["supinum", "صفت مفعولی (supinum)"], ["perfekt", "ماضی نقلی (حال کامل)"], ["pluskvamperfekt", "ماضی بعید"], ["futurum", "آینده"]],
     verbRule: "infinitiv with att, perfekt with har, pluskvamperfekt with hade, futurum with ska and with kommer att",
     verbGroup: "verb group 1-4 or \"irregular\"",
-    /* The four verb groups, shown as a guide on the verbs page: g, Persian and English rules (one rule per line),
-       forms [imperative, infinitive, present, preterite, supine, perfect participle]. */
+    /* Verb conjugation guide (Swedish course only), shown on the verbs page: an intro, then per group a rule paragraph,
+       one pattern row (8 forms in the order of verbForms) and example verbs [meaning fa, meaning en, infinitive,
+       imperative, present, preterite, supine]; perfekt, pluskvamperfekt and futurum are built from them. */
+    verbIntro: {
+      fa: "هر فعل سوئدی پنج شکل اصلی دارد: مصدر، امر، حال، گذشته ساده و supinum. زمان‌های دیگر با یک فعل کمکی ساخته می‌شوند: ماضی نقلی با har و supinum (har talat)، ماضی بعید با hade و supinum (hade talat) و آینده با ska و مصدر (ska tala)، یا kommer att و مصدر. فعل برای همه شخص‌ها یک شکل دارد: jag talar، du talar، de talar. گروه هر فعل را از شکل امر و زمان حال می‌شود شناخت؛ در هر گروه، اول قاعده آمده، بعد یک سطر الگو با همه شکل‌ها و بعد چند فعل نمونه.",
+      en: "Every Swedish verb has five basic forms: infinitive, imperative, present, past and supine. The other tenses use a helper verb: perfect is ⟦har⟧ + supine (⟦har talat⟧), past perfect ⟦hade⟧ + supine (⟦hade talat⟧), future ⟦ska⟧ + infinitive (⟦ska tala⟧) or ⟦kommer att⟧ + infinitive. The verb has one form for every person: ⟦jag talar, du talar, de talar⟧. The group of a verb shows in its imperative and present; each group below gives the rule, one pattern row with all forms, and some example verbs."
+    },
     verbGroups: [
-      { g: "1", fa: ["امر به ‎-a ختم می‌شود: tala!", "حال با ‎-ar، گذشته با ‎-ade، supinum با ‎-at.", "حدود دوسوم فعل‌ها و تقریباً همه فعل‌های تازه در این گروه‌اند: prata، jobba، arbeta، fråga."], en: ["The imperative ends in ⟦-a⟧: ⟦tala!⟧", "Present ⟦-ar⟧, past ⟦-ade⟧, supine ⟦-at⟧.", "About two thirds of all verbs and nearly all new ones: ⟦prata⟧, ⟦jobba⟧, ⟦arbeta⟧, ⟦fråga⟧."], f: ["måla!", "måla", "målar", "målade", "målat", "målad"] },
-      { g: "2a", fa: ["امر به یک صامت واک‌دار ختم می‌شود: stäng!", "حال با ‎-er، گذشته با ‎-de، supinum با ‎-t.", "اگر ریشه به r ختم شود، حال همان ریشه است و ‎-er نمی‌گیرد: höra، hör، hörde، hört.", "مثال‌های دیگر: ringa، bygga، leva."], en: ["The imperative ends in a voiced consonant: ⟦stäng!⟧", "Present ⟦-er⟧, past ⟦-de⟧, supine ⟦-t⟧.", "If the stem ends in r, the present is just the stem, without ⟦-er⟧: ⟦höra, hör, hörde, hört⟧.", "More: ⟦ringa⟧, ⟦bygga⟧, ⟦leva⟧."], f: ["stäng!", "stänga", "stänger", "stängde", "stängt", "stängd"] },
-      { g: "2b", fa: ["امر به صامت بی‌واک k، p، s، t یا x ختم می‌شود: köp!", "حال با ‎-er، گذشته با ‎-te، supinum با ‎-t.", "مثال‌های دیگر: läsa، resa، tänka، hjälpa."], en: ["The imperative ends in a voiceless ⟦k⟧, ⟦p⟧, ⟦s⟧, ⟦t⟧ or ⟦x⟧: ⟦köp!⟧", "Present ⟦-er⟧, past ⟦-te⟧, supine ⟦-t⟧.", "More: ⟦läsa⟧, ⟦resa⟧, ⟦tänka⟧, ⟦hjälpa⟧."], f: ["köp!", "köpa", "köper", "köpte", "köpt", "köpt"] },
-      { g: "3", fa: ["فعل‌های کوتاهی که به واکه‌ای غیر از a ختم می‌شوند: bo!", "حال با ‎-r، گذشته با ‎-dde، supinum با ‎-tt.", "مثال‌های دیگر: tro، må، sy.", "صفت مفعولی در این گروه کم به کار می‌رود."], en: ["Short verbs ending in a vowel other than a: ⟦bo!⟧", "Present ⟦-r⟧, past ⟦-dde⟧, supine ⟦-tt⟧.", "More: ⟦tro⟧, ⟦må⟧, ⟦sy⟧.", "The participle is rare in this group."], f: ["bo!", "bo", "bor", "bodde", "bott", "–"] },
-      { g: "4", fa: ["فعل‌های قوی و بی‌قاعده: گذشته پسوند ندارد و واکه‌اش عوض می‌شود.", "پسوند supinum در این گروه ‎-it است.", "الگوی i ← e ← i: skriva، skrev، skrivit؛ bli، blev، blivit.", "الگوی i ← a ← u: dricka، drack، druckit؛ springa، sprang، sprungit.", "دو بی‌قاعده پرکاربرد را جدا حفظ کن: vara، var، varit و ha، hade، haft."], en: ["Strong and irregular verbs: the past has no ending and changes its vowel.", "The supine ends in ⟦-it⟧.", "Pattern i – e – i: ⟦skriva, skrev, skrivit⟧; ⟦bli, blev, blivit⟧.", "Pattern i – a – u: ⟦dricka, drack, druckit⟧; ⟦springa, sprang, sprungit⟧.", "Learn two common irregulars on their own: ⟦vara, var, varit⟧ and ⟦ha, hade, haft⟧."], f: ["skriv!", "skriva", "skriver", "skrev", "skrivit", "skriven"] }
+      { g: "1", t: ["حال با ‎-ar، گذشته با ‎-ade", "present -ar, past -ade"],
+        fa: "مصدر به ‎-a ختم می‌شود و امر همان مصدر است (tala!). زمان حال با ‎-ar، گذشته ساده با ‎-ade و supinum با ‎-at ساخته می‌شود. حدود دوسوم فعل‌های سوئدی و تقریباً همه فعل‌های تازه در این گروه‌اند، پس وقتی شک داری، اول این الگو را امتحان کن.",
+        en: "The infinitive ends in ⟦-a⟧ and the imperative is the same (⟦tala!⟧). Present ⟦-ar⟧, past ⟦-ade⟧, supine ⟦-at⟧. About two thirds of all verbs and nearly all new ones belong here, so try this pattern first when unsure.",
+        p: ["-a", "-a!", "-ar", "-ade", "-at", "har -at", "hade -at", "ska -a"],
+        ex: [["صحبت کردن", "speak", "tala", "tala!", "talar", "talade", "talat"], ["حرف زدن", "talk", "prata", "prata!", "pratar", "pratade", "pratat"], ["کار کردن", "work", "jobba", "jobba!", "jobbar", "jobbade", "jobbat"], ["پرسیدن", "ask", "fråga", "fråga!", "frågar", "frågade", "frågat"], ["نگاه کردن", "look", "titta", "titta!", "tittar", "tittade", "tittat"], ["باز کردن", "open", "öppna", "öppna!", "öppnar", "öppnade", "öppnat"]] },
+      { g: "2a", t: ["حال با ‎-er، گذشته با ‎-de", "present -er, past -de"],
+        fa: "امر همان ریشه فعل است (مصدر بدون ‎-a) و به یک صامت واک‌دار ختم می‌شود، مثل g، v، m، n، l یا r (stäng!). زمان حال با ‎-er، گذشته ساده با ‎-de و supinum با ‎-t ساخته می‌شود. اگر ریشه به r ختم شود، زمان حال همان ریشه است و ‎-er نمی‌گیرد: hör، kör، lär.",
+        en: "The imperative is the stem (the infinitive without ⟦-a⟧) and ends in a voiced consonant such as ⟦g, v, m, n, l⟧ or ⟦r⟧ (⟦stäng!⟧). Present ⟦-er⟧, past ⟦-de⟧, supine ⟦-t⟧. If the stem ends in ⟦r⟧, the present is just the stem: ⟦hör, kör, lär⟧.",
+        p: ["-a", "ریشه!", "-er", "-de", "-t", "har -t", "hade -t", "ska -a"],
+        ex: [["بستن", "close", "stänga", "stäng!", "stänger", "stängde", "stängt"], ["زنگ زدن", "call", "ringa", "ring!", "ringer", "ringde", "ringt"], ["ساختن", "build", "bygga", "bygg!", "bygger", "byggde", "byggt"], ["زندگی کردن", "live", "leva", "lev!", "lever", "levde", "levt"], ["فراموش کردن", "forget", "glömma", "glöm!", "glömmer", "glömde", "glömt"], ["شنیدن", "hear", "höra", "hör!", "hör", "hörde", "hört"]] },
+      { g: "2b", t: ["حال با ‎-er، گذشته با ‎-te", "present -er, past -te"],
+        fa: "امر همان ریشه فعل است و به یکی از صامت‌های بی‌واک k، p، s، t یا x ختم می‌شود (köp!). زمان حال مثل گروه 2a با ‎-er است، ولی گذشته ساده با ‎-te ساخته می‌شود، چون بعد از صامت بی‌واک صدای t راحت‌تر از d گفته می‌شود. supinum با ‎-t است.",
+        en: "The imperative is the stem and ends in a voiceless ⟦k, p, s, t⟧ or ⟦x⟧ (⟦köp!⟧). Present ⟦-er⟧ as in 2a, but past ⟦-te⟧, because t is easier than d after a voiceless consonant. Supine ⟦-t⟧.",
+        p: ["-a", "ریشه!", "-er", "-te", "-t", "har -t", "hade -t", "ska -a"],
+        ex: [["خریدن", "buy", "köpa", "köp!", "köper", "köpte", "köpt"], ["خواندن", "read", "läsa", "läs!", "läser", "läste", "läst"], ["سفر کردن", "travel", "resa", "res!", "reser", "reste", "rest"], ["فکر کردن", "think", "tänka", "tänk!", "tänker", "tänkte", "tänkt"], ["کمک کردن", "help", "hjälpa", "hjälp!", "hjälper", "hjälpte", "hjälpt"], ["رفتن (با وسیله)", "go (by vehicle)", "åka", "åk!", "åker", "åkte", "åkt"]] },
+      { g: "3", t: ["حال با ‎-r، گذشته با ‎-dde", "present -r, past -dde"],
+        fa: "فعل‌های کوتاه یک‌هجایی که به واکه‌ای غیر از a ختم می‌شوند (bo، tro، sy). امر همان مصدر است. زمان حال با ‎-r، گذشته ساده با ‎-dde و supinum با ‎-tt ساخته می‌شود. تعداد فعل‌های این گروه کم است.",
+        en: "Short one-syllable verbs ending in a vowel other than a (⟦bo, tro, sy⟧). The imperative is the infinitive. Present ⟦-r⟧, past ⟦-dde⟧, supine ⟦-tt⟧. This group is small.",
+        p: ["(واکه)", "(واکه)!", "-r", "-dde", "-tt", "har -tt", "hade -tt", "ska + مصدر"],
+        ex: [["ساکن بودن", "live (reside)", "bo", "bo!", "bor", "bodde", "bott"], ["باور داشتن", "believe", "tro", "tro!", "tror", "trodde", "trott"], ["دوختن", "sew", "sy", "sy!", "syr", "sydde", "sytt"], ["رسیدن", "reach", "nå", "nå!", "når", "nådde", "nått"]] },
+      { g: "4", t: ["قوی و بی‌قاعده", "strong and irregular"],
+        fa: "در فعل‌های قوی، گذشته ساده پسوند ندارد و به‌جایش واکه ریشه عوض می‌شود؛ supinum معمولاً به ‎-it ختم می‌شود و زمان حال مثل گروه ۲ با ‎-er است. دو الگوی پرتکرار: i ← e ← i (skriva، skrev، skrivit) و i ← a ← u (dricka، drack، druckit). چند فعل خیلی پرکاربرد مثل vara، ha، gå و göra هیچ الگویی ندارند و باید جدا حفظ شوند.",
+        en: "In strong verbs the past has no ending; the stem vowel changes instead. The supine usually ends in ⟦-it⟧ and the present is ⟦-er⟧ as in group 2. Two common patterns: i – e – i (⟦skriva, skrev, skrivit⟧) and i – a – u (⟦dricka, drack, druckit⟧). Some very common verbs such as ⟦vara, ha, gå⟧ and ⟦göra⟧ follow no pattern and are learnt on their own.",
+        p: ["-a", "ریشه!", "-er", "تغییر واکه", "-it", "har -it", "hade -it", "ska -a"],
+        ex: [["نوشتن", "write", "skriva", "skriv!", "skriver", "skrev", "skrivit"], ["شدن", "become", "bli", "bli!", "blir", "blev", "blivit"], ["نوشیدن", "drink", "dricka", "drick!", "dricker", "drack", "druckit"], ["دویدن", "run", "springa", "spring!", "springer", "sprang", "sprungit"], ["نشستن", "sit", "sitta", "sitt!", "sitter", "satt", "suttit"], ["آمدن", "come", "komma", "kom!", "kommer", "kom", "kommit"], ["بودن", "be", "vara", "var!", "är", "var", "varit"], ["داشتن", "have", "ha", "ha!", "har", "hade", "haft"], ["رفتن (پیاده)", "go, walk", "gå", "gå!", "går", "gick", "gått"], ["انجام دادن", "do", "göra", "gör!", "gör", "gjorde", "gjort"]] }
     ],
     categories: [
       ["v2", "ترتیب کلمات (V2)", "word order: verb-second, inverted subject after adverbials, question order"],
@@ -2955,7 +2985,7 @@ function addCardBlock() {
 }
 // #endregion PLAN
 
-// #region VERBS — Verb conjugation tables: scan, build with Claude, verbs page, verb groups guide, practicePage()
+// #region VERBS — Verb conjugation: scan, build with Claude, verbs page (rules guide, my verbs table, verb page with forms row and examples table), practicePage()
 /* ---------- Verb conjugation ----------
    Every card is checked once (verbs/<cardId>: {verb:false} or {verb:true, inf, fa}); a verb's table is written by Claude
    the first time it is opened and kept in the same document. New verb cards appear here by themselves. */
@@ -3006,8 +3036,18 @@ function verbList() {
   for (const [id, v] of Object.entries(S.verbs)) if (v && v.verb && v.inf && S.cards.some(c => c.id === id)) { const k = norm(v.inf); const cur = seen.get(k); if (!cur || (v.table && !cur[1].table)) seen.set(k, [id, v]); }
   return [...seen.values()].sort((a, b) => a[1].inf.localeCompare(b[1].inf, C().code));
 }
+/* The forms of a built table in verbForms order (missing ones as "—"). */
+const verbFormOf = (t, key) => { const f = t && (t.forms || []).find(x => x.key === key); return f ? f.form : ""; };
+const verbTd = (text, extra) => el("td", { lang: TL(), dir: "ltr", class: "sv", ...extra }, text || "—");
+let verbAllBusy = false;
+async function buildAllVerbTables(ids) {
+  if (verbAllBusy) return; verbAllBusy = true; render();
+  try { for (const id of ids) { if (S.verbs[id] && S.verbs[id].table) continue; await buildVerbTable(id); if (!(S.verbs[id] && S.verbs[id].table)) break; } }
+  finally { verbAllBusy = false; if (current === "verbs") render(); }
+}
+function openVerb(id) { transient.verbOpen = id; render(); window.scrollTo(0, 0); }
 function renderVerbs() {
-  const out = [], list = verbList(), open = transient.verbOpen && S.verbs[transient.verbOpen] ? transient.verbOpen : null;
+  const out = [], list = verbList(), open = transient.verbOpen && S.verbs[transient.verbOpen] ? transient.verbOpen : null, F = verbForms();
   if (open) {
     const v = S.verbs[open], t = v.table;
     const box = el("section", { class: "block" },
@@ -3015,21 +3055,29 @@ function renderVerbs() {
     if (!t) {
       if (!verbBusy.has(open)) setTimeout(() => buildVerbTable(open), 0);
       box.append(el("p", { class: "muted", text: S.sample ? tx("Claude در حال ساختن جدول صرف این فعل…") : tx("دسترسی به Claude در این نما فعال نیست.") }));
-    } else {
-      box.append(el("p", { class: "small muted", text: [t.group ? (C().code === "sv" ? tx("گروه ") + t.group : t.group === "irregular" ? tx("بی‌قاعده") : t.group === "regular" ? tx("باقاعده") : t.group) : "", t.note_fa].filter(Boolean).join(" · ") }));
-      const gg = C().code === "sv" && t.group ? verbGroupsGuide(t.group) : null;
-      if (gg) box.append(el("details", null, el("summary", { text: tx("قاعده این گروه") }), gg));
-      const rows = el("div", { class: "list" });
-      verbForms().forEach(([key, label0]) => { const label = tx(label0);
-        const f = t.forms.find(x => x.key === key); if (!f) return;
-        rows.append(el("div", { class: "q" },
-          el("div", { class: "row", style: "justify-content:space-between" }, el("b", { text: label }), el("span", { class: "row", style: "gap:6px;direction:ltr" }, sayBtn(f.form.split(" / ")[0], { small: true }), svText(f.form, { class: "sv" }, "b"))),
-          f.example ? el("div", { class: "row", style: "gap:6px;direction:ltr;flex-wrap:nowrap" }, sayBtn(f.example, { small: true }), svText(f.example, { class: "sv" })) : null,
-          f.example_fa ? el("div", { class: "small muted", text: f.example_fa }) : null));
-      });
-      box.append(rows, el("div", { class: "row" }, el("button", { class: "ghost", text: tx("ساختن دوباره جدول"), disabled: verbBusy.has(open) || !S.sample, onclick: () => { if (confirm(tx("جدول این فعل دوباره ساخته شود؟"))) { S.verbs[open] = { ...v, table: null }; buildVerbTable(open); } } })));
+      out.push(box); return out;
     }
+    // 1. The rule: the group, Claude's note on this verb, and the group's own rule and table.
+    box.append(el("p", { class: "small muted", text: [t.group ? (C().code === "sv" ? tx("گروه ") + t.group : t.group === "irregular" ? tx("بی‌قاعده") : t.group === "regular" ? tx("باقاعده") : t.group) : "", t.note_fa].filter(Boolean).join(" · ") }));
+    const gg = C().code === "sv" && t.group ? verbGroupsGuide(t.group) : null;
+    if (gg) box.append(el("details", null, el("summary", { text: tx("قاعده و جدول این گروه") }), gg));
     out.push(box);
+    // 2. All forms of this verb in one row.
+    const shown = F.filter(([key]) => verbFormOf(t, key));
+    out.push(el("section", { class: "block" }, el("h3", { text: tx("همه شکل‌های این فعل") }),
+      el("div", { class: "grid-scores verb-table" }, el("table", null,
+        el("thead", null, el("tr", null, ...shown.map(([, l]) => el("th", { text: tx(l) })))),
+        el("tbody", null, el("tr", null, ...shown.map(([key]) => { const form = verbFormOf(t, key);
+          return el("td", { lang: TL(), dir: "ltr", class: "sv" }, el("div", { class: "row", style: "gap:4px;justify-content:center;flex-wrap:nowrap" }, sayBtn(form.split(" / ")[0], { small: true }), svText(form, { class: "sv" }, "b"))); })))))));
+    // 3. One example per form, one per row.
+    const exs = F.map(([key, l]) => [l, (t.forms || []).find(x => x.key === key)]).filter(([, f]) => f && f.example);
+    if (exs.length) out.push(el("section", { class: "block" }, el("h3", { text: tx("مثال‌ها") }),
+      el("div", { class: "grid-scores verb-table" }, el("table", null,
+        el("thead", null, el("tr", null, el("th", { text: tx("زمان") }), el("th", { text: tx("مثال") }), el("th", { text: tx("ترجمه") }))),
+        el("tbody", null, ...exs.map(([l, f]) => el("tr", null, el("td", { text: tx(l) }),
+          el("td", { class: "wrap", dir: "ltr" }, el("div", { class: "row", style: "gap:6px;flex-wrap:nowrap" }, sayBtn(f.example, { small: true }), svText(f.example, { class: "sv" }))),
+          el("td", { class: "wrap muted", text: f.example_fa || "" }))))))));
+    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: tx("ساختن دوباره جدول"), disabled: verbBusy.has(open) || !S.sample, onclick: () => { if (confirm(tx("جدول این فعل دوباره ساخته شود؟"))) { S.verbs[open] = { ...v, table: null }; buildVerbTable(open); } } })));
     return out;
   }
   const head = el("section", { class: "block" }, el("h2", { text: tx("صرف فعل") }),
@@ -3037,29 +3085,46 @@ function renderVerbs() {
   const pending = S.cards.filter(c => !S.verbs[c.id]).length;
   if (pending && S.sample) head.append(el("p", { class: "small muted", text: tx("در حال بررسی {0} کارت برای پیدا کردن فعل‌ها…", faNum(pending)) }));
   if (!S.sample && !list.length) head.append(aiMissingNote());
-  const vg = verbGroupsGuide();
-  if (vg) head.append(el("details", null, el("summary", { text: tx("گروه‌های فعل و قاعده هر کدام") }), vg));
   out.push(head);
+  // 1. The rules of conjugation, each group with its pattern row and example verbs.
+  const vg = verbGroupsGuide();
+  if (vg) out.push(el("section", { class: "block" }, el("h2", { text: tx("قاعده‌های صرف فعل") }), vg));
+  // 2. The learner's own verbs, one row each.
   if (!list.length) { out.push(el("div", { class: "empty", text: pending ? tx("چند لحظه صبر کن…") : tx("هنوز فعلی در کارت‌هایت نیست.") })); return out; }
-  out.push(el("section", { class: "block" }, el("div", { class: "list" }, ...list.map(([id, v]) => el("div", { class: "li open", role: "button", tabindex: "0", onclick: () => { transient.verbOpen = id; render(); window.scrollTo(0, 0); }, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); transient.verbOpen = id; render(); } } },
-    el("div", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, sayBtn(v.inf, { small: true }), el("div", null, sv(v.inf, "b"), el("div", { class: "small muted", text: v.fa || "" }))),
-    el("span", { class: "small muted", style: "flex:none", text: v.table ? tx("جدول آماده") : "" }))))));
+  const rest = F.slice(1), missing = list.filter(([id, v]) => !v.table).map(([id]) => id);
+  const mine = el("section", { class: "block" }, el("h2", { text: tx("فعل‌های من") }),
+    el("p", { class: "small muted", text: tx("روی هر سطر بزن تا جدول کامل و مثال‌های آن فعل را ببینی.") }),
+    el("div", { class: "grid-scores verb-table" }, el("table", null,
+      el("thead", null, el("tr", null, el("th", { text: tx(F[0][1]) }), el("th", { text: tx("معنی") }), ...rest.map(([, l]) => el("th", { text: tx(l) })))),
+      el("tbody", null, ...list.map(([id, v]) => el("tr", { class: "open", role: "button", tabindex: "0", onclick: e => { if (!e.target.closest("button")) openVerb(id); }, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVerb(id); } } },
+        el("td", { lang: TL(), dir: "ltr", class: "sv" }, el("div", { class: "row", style: "gap:4px;flex-wrap:nowrap" }, sayBtn(v.inf, { small: true }), el("b", { text: v.inf }))),
+        el("td", { class: "wrap", text: v.fa || "" }),
+        ...rest.map(([key]) => verbTd(v.table ? verbFormOf(v.table, key) : (verbBusy.has(id) ? "…" : "")))))))));
+  if (missing.length && S.sample) mine.append(el("div", { class: "row" }, el("button", { class: "ghost", text: verbAllBusy ? tx("در حال ساختن جدول‌ها…") : tx("ساختن جدول {0} فعل باقی‌مانده", faNum(missing.length)), disabled: verbAllBusy, onclick: () => buildAllVerbTables(missing) })));
+  out.push(mine);
   return out;
 }
 
-/* Guide to the verb groups (Swedish course only): one table of model verbs, then the rule of each group.
-   With only, just that group is shown (on a verb's own page). */
+/* Guide to conjugation (Swedish course only): an intro, then for each group its rule as a paragraph and one table:
+   a pattern row with all forms, then one row per example verb. On the list page each group folds; with only,
+   just that group is shown, open (on a verb's own page). */
 function verbGroupsGuide(only) {
   const g = String(only || "").toLowerCase().replace("irregular", "4");
   const G = (C().verbGroups || []).filter(x => !only || x.g === g || (g === "2" && x.g[0] === "2"));
   if (!G.length) return null;
-  const heads = ["گروه", "امر", "مصدر", "حال", "گذشته ساده", "supinum", "صفت مفعولی"];
-  const table = el("div", { class: "grid-scores" }, el("table", null,
-    el("thead", null, el("tr", null, ...heads.map(h => el("th", { text: tx(h) })))),
-    el("tbody", null, ...G.map(x => el("tr", null, el("td", { text: x.g }), ...x.f.map(f => el("td", { lang: TL(), dir: "ltr", class: "sv" }, f)))))));
-  const rules = el("div", { class: "list" }, ...G.map(x => el("div", { class: "li", style: "display:block" }, el("b", { text: tx("گروه") + " " + x.g }),
-    el("ul", { style: "margin:4px 0 0;padding-inline-start:20px" }, ...(isFa() ? x.fa : x.en).map(r => el("li", null, ...mixedText(r)))))));
-  return el("div", null, table, rules);
+  const F = verbForms(), fa = isFa();
+  const full = x => [x[0], x[1], x[2], x[3], x[4], "har " + x[4], "hade " + x[4], "ska " + x[0]];
+  const table = x => el("div", { class: "grid-scores verb-table" }, el("table", null,
+    el("thead", null, el("tr", null, el("th", { text: tx("معنی") }), ...F.map(([, l]) => el("th", { text: tx(l) })))),
+    el("tbody", null,
+      el("tr", { class: "pattern" }, el("td", null, el("b", { text: tx("الگو") })), ...x.p.map(c => el("td", { dir: "auto" }, el("b", null, ...mixedText(c))))),
+      ...x.ex.map(e => el("tr", null, el("td", { text: fa ? e[0] : e[1] }), ...full(e.slice(2)).map(f => verbTd(f)))))));
+  const body = x => [el("p", null, ...mixedText(fa ? x.fa : x.en)), table(x)];
+  const title = x => tx("گروه") + " " + x.g + " · " + (fa ? x.t[0] : x.t[1]);
+  if (only) return el("div", null, ...G.map(x => el("div", null, el("h3", { text: title(x) }), ...body(x))));
+  const intro = C().verbIntro;
+  return el("div", null, intro ? el("p", null, ...mixedText(fa ? intro.fa : intro.en)) : null,
+    ...G.map(x => el("details", { class: "verb-group" }, el("summary", null, el("b", { text: title(x) })), ...body(x))));
 }
 /* Practice */
 function seg(options, value, onPick) {
@@ -4368,7 +4433,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.20.0", APP_DATE = "2026-11-19";
+const APP_VERSION = "1.21.0", APP_DATE = "2026-11-19";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),

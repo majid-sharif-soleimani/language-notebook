@@ -91,7 +91,7 @@ for (const course of ["sv", "en"]) {
     await app.go("#plan"); app.d.querySelector(`button[data-n="${app.w.todayN() - 1}"]`).click(); await sleep(80);
     await app.go("#reading"); app.d.querySelector(".rlist button").click(); await sleep(120); app.persian("reading text");
     app.d.querySelector(".opts button").click(); await sleep(120); app.persian("reading answered");
-    await app.go("#verbs"); app.d.querySelector("#view .li.open").click(); await sleep(120); app.persian("verb table");
+    await app.go("#verbs"); app.d.querySelector("#view tr.open").click(); await sleep(120); app.persian("verb table");
     await app.go("#talk"); app.persian("conversation list");
     await app.click("Free conversation"); await app.click("By voice in ChatGPT"); app.persian("free conversation in ChatGPT");
     await app.click("Back to the list"); app.d.querySelectorAll(".opts button")[1].click(); await sleep(120);
