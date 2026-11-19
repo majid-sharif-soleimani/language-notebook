@@ -3014,6 +3014,10 @@ ${part.map((c, k) => `${k}: ${c.front} = ${c.back}`).join("\n")}`, { modelTier: 
   } finally { verbScanBusy = false; }
 }
 const verbForms = () => C().verbForms;
+/* Display order of the forms in the tables: infinitive and imperative go last (Majid's choice). Gives indexes into verbForms(). */
+const VERB_LAST = ["infinitiv", "imperativ", "base"];
+const verbOrder = () => { const F = verbForms(), i = F.map((f, k) => k); return [...i.filter(k => !VERB_LAST.includes(F[k][0])), ...VERB_LAST.map(key => F.findIndex(f => f[0] === key)).filter(k => k >= 0)]; };
+const verbShown = () => verbOrder().map(k => verbForms()[k]);
 function verbTablePrompt(inf) {
   return `Conjugate the ${C().english} verb "${inf}" for ${aNL()}-speaking learner at CEFR ${level()}.
 Reply with only JSON: {"group": ${C().verbGroup}, "note_fa": one short ${NL()} note on how this verb forms its tenses, "forms": [${verbForms().map(f => `{"key": "${f[0]}", "form": the form (${C().verbRule}; several forms separated by " / "), "example": a short simple example sentence using this form, "example_fa": ${NL()} translation}`).join(", ")}]}`;
@@ -3063,7 +3067,7 @@ function renderVerbs() {
     if (gg) box.append(el("details", null, el("summary", { text: tx("قاعده و جدول این گروه") }), gg));
     out.push(box);
     // 2. All forms of this verb in one row.
-    const shown = F.filter(([key]) => verbFormOf(t, key));
+    const shown = verbShown().filter(([key]) => verbFormOf(t, key));
     out.push(el("section", { class: "block" }, el("h3", { text: tx("همه شکل‌های این فعل") }),
       el("div", { class: "grid-scores verb-table" }, el("table", null,
         el("thead", null, el("tr", null, ...shown.map(([, l]) => el("th", { text: tx(l) })))),
@@ -3091,15 +3095,15 @@ function renderVerbs() {
   if (vg) out.push(el("section", { class: "block" }, el("h2", { text: tx("قاعده‌های صرف فعل") }), vg));
   // 2. The learner's own verbs, one row each.
   if (!list.length) { out.push(el("div", { class: "empty", text: pending ? tx("چند لحظه صبر کن…") : tx("هنوز فعلی در کارت‌هایت نیست.") })); return out; }
-  const rest = F.slice(1), missing = list.filter(([id, v]) => !v.table).map(([id]) => id);
+  const rest = verbShown().filter(([key]) => key !== F[0][0]), missing = list.filter(([id, v]) => !v.table).map(([id]) => id);
   const mine = el("section", { class: "block" }, el("h2", { text: tx("فعل‌های من") }),
     el("p", { class: "small muted", text: tx("روی هر سطر بزن تا جدول کامل و مثال‌های آن فعل را ببینی.") }),
     el("div", { class: "grid-scores verb-table" }, el("table", null,
-      el("thead", null, el("tr", null, el("th", { text: tx(F[0][1]) }), el("th", { text: tx("معنی") }), ...rest.map(([, l]) => el("th", { text: tx(l) })))),
+      el("thead", null, el("tr", null, el("th", { text: tx("معنی") }), ...rest.map(([, l]) => el("th", { text: tx(l) })), el("th", { text: tx(F[0][1]) }))),
       el("tbody", null, ...list.map(([id, v]) => el("tr", { class: "open", role: "button", tabindex: "0", onclick: e => { if (!e.target.closest("button")) openVerb(id); }, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVerb(id); } } },
-        el("td", { lang: TL(), dir: "ltr", class: "sv" }, el("div", { class: "row", style: "gap:4px;flex-wrap:nowrap" }, sayBtn(v.inf, { small: true }), el("b", { text: v.inf }))),
         el("td", { class: "wrap", text: v.fa || "" }),
-        ...rest.map(([key]) => verbTd(v.table ? verbFormOf(v.table, key) : (verbBusy.has(id) ? "…" : "")))))))));
+        ...rest.map(([key]) => verbTd(v.table ? verbFormOf(v.table, key) : (verbBusy.has(id) ? "…" : ""))),
+        el("td", { lang: TL(), dir: "ltr", class: "sv" }, el("div", { class: "row", style: "gap:4px;flex-wrap:nowrap" }, sayBtn(v.inf, { small: true }), el("b", { text: v.inf })))))))));
   if (missing.length && S.sample) mine.append(el("div", { class: "row" }, el("button", { class: "ghost", text: verbAllBusy ? tx("در حال ساختن جدول‌ها…") : tx("ساختن جدول {0} فعل باقی‌مانده", faNum(missing.length)), disabled: verbAllBusy, onclick: () => buildAllVerbTables(missing) })));
   out.push(mine);
   return out;
@@ -3112,13 +3116,13 @@ function verbGroupsGuide(only) {
   const g = String(only || "").toLowerCase().replace("irregular", "4");
   const G = (C().verbGroups || []).filter(x => !only || x.g === g || (g === "2" && x.g[0] === "2"));
   if (!G.length) return null;
-  const F = verbForms(), fa = isFa();
+  const F = verbForms(), O = verbOrder(), fa = isFa();
   const full = x => [x[0], x[1], x[2], x[3], x[4], "har " + x[4], "hade " + x[4], "ska " + x[0]];
   const table = x => el("div", { class: "grid-scores verb-table" }, el("table", null,
-    el("thead", null, el("tr", null, el("th", { text: tx("معنی") }), ...F.map(([, l]) => el("th", { text: tx(l) })))),
+    el("thead", null, el("tr", null, el("th", { text: tx("معنی") }), ...O.map(k => el("th", { text: tx(F[k][1]) })))),
     el("tbody", null,
-      el("tr", { class: "pattern" }, el("td", null, el("b", { text: tx("الگو") })), ...x.p.map(c => el("td", { dir: "auto" }, el("b", null, ...mixedText(c))))),
-      ...x.ex.map(e => el("tr", null, el("td", { text: fa ? e[0] : e[1] }), ...full(e.slice(2)).map(f => verbTd(f)))))));
+      el("tr", { class: "pattern" }, el("td", null, el("b", { text: tx("الگو") })), ...O.map(k => x.p[k]).map(c => el("td", { dir: "auto" }, el("b", null, ...mixedText(c))))),
+      ...x.ex.map(e => el("tr", null, el("td", { text: fa ? e[0] : e[1] }), ...O.map(k => full(e.slice(2))[k]).map(f => verbTd(f)))))));
   const body = x => [el("p", null, ...mixedText(fa ? x.fa : x.en)), table(x)];
   const title = x => tx("گروه") + " " + x.g + " · " + (fa ? x.t[0] : x.t[1]);
   if (only) return el("div", null, ...G.map(x => el("div", null, el("h3", { text: title(x) }), ...body(x))));
@@ -4433,7 +4437,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.21.0", APP_DATE = "2026-11-19";
+const APP_VERSION = "1.21.1", APP_DATE = "2026-11-19";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
