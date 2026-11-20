@@ -380,7 +380,7 @@ const COURSES = {
     weekPlan: [
       { t: "پایه‌ها و معرفی خود", g: "ضمایر، vara و ha، زمان حال، en و ett، حالت معرفه، ترتیب V2 در جمله ساده", s: "معرفی خود، خانواده و محل زندگی", p: "واکه‌های کوتاه و بلند، å ä ö، صداهای sj و tj، g و k نرم، ترکیب‌های dj/hj/lj، rs/rt/rn و ng/gn" },
       { t: "زندگی روزمره", g: "V2 بعد از قید زمان، ساخت سؤال، جای inte، اعداد و ساعت", s: "خرید، کافه، پرسیدن مسیر", p: "تکیه آهنگین کلمه (anden)" },
-      { t: "خانه، خانواده و کار", g: "صفت‌ها، ملکی‌ها (min/mitt/mina)، جمع اسم، حروف اضافه مکان", s: "خانه، شغل، تحصیلات، محیط کار IT", p: "صداهای rs، rt و rn" },
+      { t: "خانه، خانواده و کار", g: "صفت‌ها و قید حالت با t (långsam → långsamt)، ملکی‌ها (min/mitt/mina)، جمع اسم، حروف اضافه مکان", s: "خانه، شغل، تحصیلات، محیط کار IT", p: "صداهای rs، rt و rn" },
       { t: "گذشته و تجربه‌ها", g: "preteritum، perfekt (har + supinum)، تفاوت har bott و bodde", s: "دیروز، آخر هفته، تجربه‌های گذشته", p: "ریتم جمله و تکیه" },
       { t: "موقعیت‌های واقعی در سوئد", g: "افعال کمکی ska، kan، måste، vill و بیان آینده", s: "پزشک، اداره، تماس تلفنی", p: "سایه‌خوانی مکالمه‌های واقعی" },
       { t: "بیان نظر", g: "جمله وابسته با att، eftersom، när، om و جای inte در آن", s: "موافقت و مخالفت، نظر درباره کار و زندگی", p: "سایه‌خوانی خبر ساده" },
@@ -4446,7 +4446,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.21.2", APP_DATE = "2026-11-19";
+const APP_VERSION = "1.21.3", APP_DATE = "2026-11-20";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4560,7 +4560,7 @@ const UI_EN = {
 "خرید، کافه، پرسیدن مسیر": "Shopping, the café, asking the way",
 "تکیه آهنگین کلمه (anden)": "Word tone (anden)",
 "خانه، خانواده و کار": "Home, family and work",
-"صفت‌ها، ملکی‌ها (min/mitt/mina)، جمع اسم، حروف اضافه مکان": "Adjectives, possessives (min/mitt/mina), noun plurals, prepositions of place",
+"صفت‌ها و قید حالت با t (långsam → långsamt)، ملکی‌ها (min/mitt/mina)، جمع اسم، حروف اضافه مکان": "Adjectives and adverbs of manner with -t (långsam → långsamt), possessives (min/mitt/mina), noun plurals, prepositions of place",
 "خانه، شغل، تحصیلات، محیط کار IT": "Home, job, education, the IT workplace",
 "صداهای rs، rt و rn": "The rs, rt and rn sounds",
 "گذشته و تجربه‌ها": "The past and experiences",
