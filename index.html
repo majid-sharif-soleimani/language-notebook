@@ -3786,7 +3786,7 @@ async function rpReply() {
 }
 
 // #endregion READING_TALK
-// #region LEITNER — Leitner box: config, boxes, due queue, grading, settings, Leitner page
+// #region LEITNER — Leitner box: config, boxes, due queue, grading, settings, card editing (word, meaning, examples), Leitner page
 /* Progress */
 /* ---------- Leitner box ----------
    Boxes and their review intervals are the learner's own settings, saved on the course (course.leitner) so they follow every device.
@@ -3893,6 +3893,55 @@ function lbSettingsBlock() {
       el("p", { class: "small muted", text: tx("فاصله‌های روزی از اول همان روز حساب می‌شوند؛ فاصله‌های دقیقه‌ای و ساعتی از لحظه جواب. اگر تعداد جعبه‌ها را کم کنی، کارت‌های جعبه‌های حذف‌شده در آخرین جعبه می‌مانند. هر تمرین در جعبه، در بخش «واژه‌ها» هم ثبت می‌شود: «بلد بودم» برای کارتی که آنجا سررسید است مثل «خوب» حساب می‌شود و «دوباره» آن را برای مرور دوباره در «واژه‌ها» هم آماده می‌کند.") }),
       el("div", { class: "row" }, save, reset))));
 }
+/* Editing a card during Leitner practice: the word, its meaning and all its examples (the main example first, then the extra ones).
+   The draft lives in the session (sess.edit), so a re-render while typing keeps it. On save the first example becomes card.example /
+   exampleFa and the rest card.examples; no new fields. A changed word clears ipa/pronFa so they are made again. */
+function lbEditStart(sess, card) {
+  const exs = [card.example ? { sv: card.example, fa: card.exampleFa || "" } : null,
+    ...(Array.isArray(card.examples) ? card.examples.filter(x => x && x.sv).map(x => ({ sv: x.sv, fa: x.fa || "", created: x.created })) : [])].filter(Boolean);
+  sess.edit = { id: card.id, front: card.front || "", back: card.back || "", exs };
+  sess.shown = true; render();
+}
+async function saveCardEdit(card, d) {
+  const front = d.front.trim(), back = d.back.trim();
+  const exs = d.exs.map(x => ({ sv: (x.sv || "").trim(), fa: (x.fa || "").trim(), created: x.created })).filter(x => x.sv);
+  const [main, ...rest] = exs;
+  const upd = { front, back, example: main ? main.sv : "", exampleFa: main ? main.fa : "",
+    examples: rest.map(x => clean({ sv: x.sv, fa: x.fa || undefined, created: x.created || Date.now() })) };
+  if (front !== card.front) { upd.ipa = ""; upd.pronFa = ""; }
+  await col("cards").doc(card.id).update(upd);
+  for (const c of new Set([card, S.cards.find(x => x.id === card.id)].filter(Boolean))) Object.assign(c, upd);
+}
+function lbEditBlock(sess, card) {
+  const d = sess.edit;
+  const f = el("input", { id: "leFront", lang: TL(), dir: "ltr", value: d.front, oninput: e => { d.front = e.target.value; } });
+  const b = el("input", { id: "leBack", value: d.back, oninput: e => { d.back = e.target.value; } });
+  const rows = d.exs.map((x, k) => el("div", { class: "plain leex", style: "gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px" },
+    el("div", { class: "row", style: "justify-content:space-between" },
+      el("span", { class: "small muted", text: k ? tx("مثال {0}", faNum(k + 1)) : tx("مثال اصلی") }),
+      el("button", { type: "button", class: "ghost", text: tx("حذف مثال"), onclick: () => { d.exs.splice(k, 1); render(); } })),
+    el("input", { id: "leSv" + k, lang: TL(), dir: "ltr", placeholder: C().ph.ex, value: x.sv, "aria-label": tx("جمله نمونه"), oninput: e => { x.sv = e.target.value; } }),
+    el("input", { id: "leFa" + k, placeholder: tx("ترجمه فارسی (اختیاری)"), value: x.fa, "aria-label": tx("ترجمه فارسی"), oninput: e => { x.fa = e.target.value; } })));
+  const add = el("button", { type: "button", text: tx("افزودن مثال"), disabled: d.exs.length > EX_MAX,
+    onclick: () => { d.exs.push({ sv: "", fa: "" }); render(); requestAnimationFrame(() => { const n = document.querySelector("#leSv" + (d.exs.length - 1)); if (n) n.focus(); }); } });
+  const save = el("button", { class: "primary", text: tx("ذخیره تغییرها") });
+  save.onclick = async () => {
+    if (!d.front.trim() || !d.back.trim()) return toast(tx("واژه و معنی را بنویس."));
+    const done = busyButton(save, "…");
+    try { await saveCardEdit(card, d); sess.edit = null; toast(tx("کارت ذخیره شد")); done(); render(); }
+    catch { done(); toast(tx("ذخیره نشد.")); }
+  };
+  const cancel = el("button", { class: "ghost", type: "button", text: tx("لغو"), onclick: () => { sess.edit = null; render(); } });
+  return el("section", { class: "block" }, el("h2", { text: tx("ویرایش کارت") }),
+    el("div", { class: "plain" },
+      el("label", { for: "leFront" }, tx("واژه یا عبارت"), f),
+      el("label", { for: "leBack" }, tx("معنی فارسی"), b),
+      el("span", { class: "small muted", text: tx("مثال‌ها") }),
+      ...(rows.length ? rows : [el("p", { class: "small muted", text: tx("این کارت مثالی ندارد.") })]),
+      el("div", { class: "row" }, add),
+      el("p", { class: "small muted", text: tx("اگر ترجمه یک مثال را خالی بگذاری، برای مثال اصلی خودش ساخته می‌شود. اگر واژه را عوض کنی، آوانویسی و تلفظ تقریبی دوباره ساخته می‌شوند.") }),
+      el("div", { class: "row" }, save, cancel)));
+}
 function renderLeitner() {
   const out = [];
   const sess = transient.leitner;
@@ -3911,6 +3960,8 @@ function renderLeitner() {
         el("div", { class: "row", style: "gap:10px" }, el("h2", { text: tx("جعبه لایتنر") }), el("span", { class: "chip", text: !cb ? tx("واژه تازه") : cb > n ? tx("آموخته") : lbName(cb) })),
         el("span", { class: "small muted", text: tx("{0} از {1}", faNum(sess.i + 1), faNum(sess.queue.length)) })),
       stage, voiceNote));
+    if (sess.edit && sess.edit.id !== card.id) sess.edit = null;
+    if (sess.edit) { out.push(lbEditBlock(sess, card)); return out; }
     if (sess.shown) {
       const next = b + 1;
       const go = async knew => {
@@ -3926,7 +3977,9 @@ function renderLeitner() {
     } else {
       out.push(el("div", { class: "row" }, el("button", { class: "primary", text: tx("نمایش معنی"), onclick: () => { sess.shown = true; render(); } })));
     }
-    out.push(el("div", { class: "row" }, el("button", { class: "ghost", text: tx("پایان تمرین"), onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
+    out.push(el("div", { class: "row" },
+      el("button", { class: "ghost", text: tx("ویرایش کارت"), onclick: () => { TTS.stop(); lbEditStart(sess, card); } }),
+      el("button", { class: "ghost", text: tx("پایان تمرین"), onclick: () => { TTS.stop(); sess.i = sess.queue.length; render(); } })));
     return out;
   }
   const counts = Array(n + 1).fill(0), dueBy = Array(n).fill(0), now = Date.now();
@@ -4446,7 +4499,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.21.3", APP_DATE = "2026-11-20";
+const APP_VERSION = "1.22.0", APP_DATE = "2026-11-20";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),

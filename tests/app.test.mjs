@@ -70,6 +70,45 @@ test("setup rejects a course length outside 1-52 weeks", async () => {
   app.close();
 });
 
+test("a card can be edited in the Leitner box: word, meaning, and examples added, changed and removed", async () => {
+  const db = createFakeDb();
+  await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
+  await db.doc(ROOT + "/course-sv").set({ lang: "sv", level: "A1", startDate: "2026-11-03" });
+  const key = "course-sv/cards/c1";
+  await db.doc(ROOT + "/" + key).set({ front: "langsam", back: "آهسته", example: "Han är langsam.", exampleFa: "او کند است.", ipa: "x", pronFa: "ل",
+    examples: [{ sv: "En langsam bil.", fa: "یک ماشین کند.", created: 5 }, { sv: "Ta bort mig.", created: 6 }], due: 0, interval: 0, ease: 2.5, reps: 0, lapses: 0, created: 1, lbox: 1, ldue: 0 });
+  const app = boot(db), d = app.doc;
+  await until(() => app.text().includes("تکالیف روز"), "plan");
+  app.w.location.hash = "#leitner"; await sleep(100);
+  app.w.eval(`startLeitner(S.cards.filter(c => c.id === "c1"), "test")`);
+  await app.click("ویرایش کارت");
+  await until(() => d.querySelector("#leFront"), "edit form");
+  const set = (id, v) => { const n = d.querySelector(id); n.value = v; n.dispatchEvent(new app.w.Event("input")); };
+  assert.equal(d.querySelector("#leSv0").value, "Han är langsam.");
+  assert.equal(d.querySelector("#leSv2").value, "Ta bort mig.");
+  set("#leFront", "långsam"); set("#leSv0", "Han är långsam."); set("#leSv1", "En långsam bil.");
+  [...d.querySelectorAll("#view .leex")][2].querySelector("button").click(); await sleep(50);
+  await app.click("افزودن مثال"); await sleep(50);
+  set("#leSv2", "Läraren pratar långsamt."); set("#leFa2", "معلم آهسته صحبت می‌کند.");
+  await app.click("ذخیره تغییرها");
+  await until(() => !d.querySelector("#leFront"), "form closed");
+  const c = userData(db)[key];
+  assert.equal(c.front, "långsam"); assert.equal(c.back, "آهسته");
+  assert.equal(c.example, "Han är långsam."); assert.equal(c.exampleFa, "او کند است.");
+  assert.deepEqual(c.examples.map(x => x.sv), ["En långsam bil.", "Läraren pratar långsamt."]);
+  assert.equal(c.examples[0].created, 5); assert.equal(c.examples[1].fa, "معلم آهسته صحبت می‌کند.");
+  assert.equal(c.ipa, ""); assert.equal(c.lbox, 1, "box unchanged");
+  assert.ok(app.text().includes("långsam"), "card shows the new word");
+  // Removing the main example makes the next one the main example.
+  await app.click("ویرایش کارت"); await until(() => d.querySelector("#leFront"), "edit form again");
+  [...d.querySelectorAll("#view .leex")][0].querySelector("button").click(); await sleep(50);
+  await app.click("ذخیره تغییرها"); await until(() => !d.querySelector("#leFront"), "closed again");
+  const c2 = userData(db)[key];
+  assert.equal(c2.example, "En långsam bil."); assert.deepEqual(c2.examples.map(x => x.sv), ["Läraren pratar långsamt."]);
+  await sleep(100);
+  app.close();
+});
+
 test("an existing learner skips the setup page", async () => {
   const db = createFakeDb();
   await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
