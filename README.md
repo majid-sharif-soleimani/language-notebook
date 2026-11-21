@@ -273,7 +273,7 @@ Each day the app also builds a **session start message** to send first in a new 
 
 ## Using the app
 
-1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit shows the setup page (interface language, course language, level, dates).
+1. Open the artifact in claude.ai (browser or the Claude mobile app). The first visit shows the step-by-step setup wizard (course, level, schedule, display and voice, review).
 2. **Vocabulary:** add the starter deck, then review daily.
 3. **Conversation:** copy the standing instruction into a ChatGPT project. After each conversation, paste the report and save the analysis.
 4. **Practice:** do the day practice; open exercises wait in «همه تمرین‌ها» for another try; add reading and writing during the week.
@@ -306,7 +306,7 @@ Keys are paths relative to `data/users/<id>`. Collections covered: `errors`, `ca
 
 ## Setup page
 
-An empty store (first visit, or after **Start over**) shows a setup page instead of the tabs. It asks for the native and interface language (Persian or English; the page switches as soon as one is chosen), the language to learn (Swedish or English), current level, target level, course length in weeks (1-52) and start date. It writes `course-<lang>` first and `profile` last. Course length, level and target level can be changed later in Settings. When the course is longer than the built-in plan, the extra weeks have no new plan and are used for review.
+An empty store (first visit, or after **Start over**) shows a setup page instead of the tabs. Since 1.23.0 it is a step-by-step wizard (`setupView()`, steps in `SETUP_STEPS`), one question group per step with «بعدی» and «قبلی», a progress bar and the title «قدم n از ۵: …»: 1. **دوره**: course name (the language to learn, Swedish or English; the native/interface language too while English is on), plus restore from a backup file; 2. **سطح**: current and target level; 3. **زمان‌بندی**: course length in weeks (1-52), start date and task volume (`volume`); 4. **نمایش و صدا**: plan view (rope or calendar), voice order and reading speed; 5. **مرور و شروع**: a summary with «تغییر» for each group and «شروع یادگیری». Each step is checked before moving on (`setupCheck()`), and nothing is saved until the last step: `setupSave()` writes `course-<lang>` first (`lang`, `level`, `targetLevel`, `weeks`, `startDate`, `volume`) and `profile` last (`activeCourse`, `nativeLang`, `uiLang`, `planView`, `tts`). Everything can be changed later in Settings. When the course is longer than the built-in plan, the extra weeks have no new plan and are used for review.
 
 ## Limitations
 

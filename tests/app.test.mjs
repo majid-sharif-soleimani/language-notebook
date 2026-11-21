@@ -38,9 +38,15 @@ function boot(db, sample) {
   open.push(app);
   return app;
 }
+// Clicks «بعدی» until the setup wizard reaches step n (1-based), or its last step when n is left out.
+async function toStep(app, n = 5) {
+  for (let k = 1; k < n; k++) { await until(() => app.text().includes(`قدم ${"۱۲۳۴۵"[k - 1]} از`), "setup step " + k); await app.click("بعدی"); }
+  await until(() => app.text().includes(`قدم ${"۱۲۳۴۵"[n - 1]} از`), "setup step " + n);
+}
+async function finishSetup(app) { await toStep(app); await app.click("شروع یادگیری"); }
 async function setUp(app) {
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
-  await app.click("شروع یادگیری");
+  await finishSetup(app);
   await until(() => app.text().includes("تکالیف روز"), "plan after setup");
 }
 
@@ -48,14 +54,31 @@ test("an empty store shows the setup page, and setup creates profile and course"
   const db = createFakeDb(), app = boot(db);
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
   assert.ok(app.doc.body.classList.contains("gated"), "tab bar hidden on setup page");
+  assert.match(app.text(), /قدم ۱ از ۵: دوره/);
+  assert.equal(app.button("شروع یادگیری"), undefined, "no start button before the last step");
+  await toStep(app, 2);
   const sel = app.doc.querySelector("#suTarget"); sel.value = "B1"; sel.dispatchEvent(new app.w.Event("change"));
+  await app.click("بعدی");
+  await until(() => app.doc.querySelector("#suWeeks"), "schedule step");
   const wk = app.doc.querySelector("#suWeeks"); wk.value = "10"; wk.dispatchEvent(new app.w.Event("input"));
+  const vr = app.doc.querySelector("#suVolume"); vr.value = "1.5"; vr.dispatchEvent(new app.w.Event("change"));
+  await app.click("بعدی");
+  await until(() => app.doc.querySelector("#suPlanView"), "display step");
+  const pv = app.doc.querySelector("#suPlanView"); pv.value = "calendar"; pv.dispatchEvent(new app.w.Event("change"));
+  await app.click("بعدی");
+  await until(() => app.text().includes("قدم ۵ از ۵"), "review step");
+  assert.match(app.text(), /سوئدی/); assert.match(app.text(), /A1 ← B1/);
+  // «قبلی» goes back with the answers kept.
+  await app.click("قبلی");
+  assert.equal(app.doc.querySelector("#suPlanView").value, "calendar");
+  await app.click("بعدی");
   await app.click("شروع یادگیری");
   await until(() => app.text().includes("تکالیف روز"), "plan after setup");
   assert.equal(app.doc.body.classList.contains("gated"), false);
   const p = db._store.get(ROOT + "/profile"), c = db._store.get(ROOT + "/course-sv");
   assert.equal(p.activeCourse, "sv"); assert.equal(p.nativeLang, "fa");
-  assert.equal(c.level, "A1"); assert.equal(c.targetLevel, "B1"); assert.equal(c.weeks, 10);
+  assert.equal(c.level, "A1"); assert.equal(c.targetLevel, "B1"); assert.equal(c.weeks, 10); assert.equal(c.volume, 1.5);
+  assert.equal(p.planView, "calendar"); assert.deepEqual(p.tts, { source: "cloud", rate: 1 });
   assert.match(app.doc.querySelector("#hdrWeek").textContent, /۱۰/);
   app.close();
 });
@@ -63,9 +86,11 @@ test("an empty store shows the setup page, and setup creates profile and course"
 test("setup rejects a course length outside 1-52 weeks", async () => {
   const db = createFakeDb(), app = boot(db);
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  await toStep(app, 3);
   const wk = app.doc.querySelector("#suWeeks"); wk.value = "0"; wk.dispatchEvent(new app.w.Event("input"));
-  await app.click("شروع یادگیری");
+  await app.click("بعدی");
   await until(() => app.text().includes("بین ۱ تا ۵۲"), "validation note");
+  assert.match(app.text(), /قدم ۳ از ۵/, "stays on the schedule step");
   assert.equal(db._store.has(ROOT + "/profile"), false);
   app.close();
 });
@@ -201,7 +226,7 @@ test("start over needs the typed confirmation, empties the store and shows setup
   assert.deepEqual(userPaths(db), []);
   assert.ok(db._store.has("shared/keep"));
   // And the app can be set up again from there.
-  await app.click("شروع یادگیری");
+  await finishSetup(app);
   await until(() => app.text().includes("تکالیف روز"), "plan after second setup");
   assert.ok(db._store.has(ROOT + "/profile"));
   app.close();
@@ -229,7 +254,7 @@ test("setup can start an English course, with its own plan and words", async () 
   const db = createFakeDb(), app = boot(db);
   await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
   const lang = app.doc.querySelector("#suLang"); lang.value = "en"; lang.dispatchEvent(new app.w.Event("change"));
-  await app.click("شروع یادگیری");
+  await finishSetup(app);
   await until(() => app.text().includes("تکالیف روز"), "plan after setup");
   assert.equal(db._store.get(ROOT + "/profile").activeCourse, "en");
   assert.equal(db._store.get(ROOT + "/course-en").lang, "en");

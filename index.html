@@ -275,6 +275,7 @@ button.danger{background:var(--lingon);border-color:var(--lingon);color:#fff}
 .dangerzone{border-color:color-mix(in srgb, var(--lingon) 45%, var(--line))}
 .sugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:520px){.sugrid{grid-template-columns:1fr}}
+.sudots{display:flex;gap:6px;margin:4px 0 2px}.sudots span{flex:1;height:5px;border-radius:3px;background:var(--line)}.sudots span.on,.sudots span.done{background:var(--accent)}.sudots span.done{opacity:.55}
 body.gated nav.tabs{display:none}
 .tiny{font-size:11.5px;line-height:1.5}
 .exfa{text-align:center}
@@ -4499,7 +4500,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.22.0", APP_DATE = "2026-11-20";
+const APP_VERSION = "1.23.0", APP_DATE = "2026-11-21";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4512,53 +4513,107 @@ function dangerBlock() {
 }
 // #endregion MAINT_UI
 
-// #region SETUP — Setup page for an empty store: levels, UI languages, setupView()
-/* ---------- Setup page (empty store) ---------- */
+// #region SETUP — First-run setup wizard for an empty store, step by step: course, level, schedule, display and voice, review (setupView)
+/* ---------- Setup wizard (empty store): one step at a time, nothing is saved until the last step ---------- */
 const LEVELS = ["A1", "A1+", "A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
 const LEVEL_FA = { A1: "مبتدی", "A1+": "", A2: "پایه", "A2+": "", B1: "متوسط", "B1+": "", B2: "بالاتر از متوسط", "B2+": "", C1: "پیشرفته" };
 const levelOpt = (v, sel) => el("option", { value: v, text: v + (LEVEL_FA[v] ? " · " + tx(LEVEL_FA[v]) : ""), selected: v === sel });
 const UI_LANGS = [["fa", "فارسی", true], ["en", "English", true], ["sv", "Svenska (به‌زودی)", false]];
-function setupView() {
-  const f = transient.setup || (transient.setup = { ui: "fa", lang: TL(), level: "A1", target: "A2", weeks: 8, start: dayKey() });
-  const ui = el("select", { id: "suUi", onchange: e => { f.ui = e.target.value; render(); } }, ...UI_LANGS.map(([v, lb, on]) => el("option", { value: v, text: v === "sv" ? tx(lb) : lb, disabled: !on, selected: v === f.ui })));
-  const lang = el("select", { id: "suLang", onchange: e => { f.lang = e.target.value; f.weeks = COURSES[f.lang].weeks; render(); } }, ...Object.values(COURSES).map(c => el("option", { value: c.code, text: tx(c.name), selected: c.code === f.lang })));
-  const lv = el("select", { id: "suLevel", onchange: e => { f.level = e.target.value; if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) f.target = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(f.level) + 2)]; render(); } }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, f.level)));
-  const tg = el("select", { id: "suTarget", onchange: e => { f.target = e.target.value; } }, ...LEVELS.filter(v => LEVELS.indexOf(v) > LEVELS.indexOf(f.level)).map(v => levelOpt(v, f.target)));
-  const wk = el("input", { id: "suWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(f.weeks), oninput: e => { f.weeks = e.target.value; } });
-  const sd = el("input", { id: "suStart", type: "date", value: f.start, oninput: e => { f.start = e.target.value; } });
-  const go = el("button", { class: "primary", text: tx("شروع یادگیری") });
-  const msg = el("div");
-  go.onclick = async () => {
+const SETUP_STEPS = ["دوره", "سطح", "زمان‌بندی", "نمایش و صدا", "مرور و شروع"];
+/* Checks the answers of one step; returns the Persian note to show, or "" when the step is fine. */
+function setupCheck(f, step) {
+  if (step === 1 && LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) return "سطح هدف باید بالاتر از سطح فعلی باشد.";
+  if (step === 2) {
     const weeks = Math.round(Number(f.weeks));
-    if (!(weeks >= 1 && weeks <= 52)) { msg.replaceChildren(el("p", { class: "note", text: tx("طول دوره باید بین ۱ تا ۵۲ هفته باشد.") })); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)) { msg.replaceChildren(el("p", { class: "note", text: tx("تاریخ شروع را انتخاب کن.") })); return; }
-    if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) { msg.replaceChildren(el("p", { class: "note", text: tx("سطح هدف باید بالاتر از سطح فعلی باشد.") })); return; }
-    const done = busyButton(go, tx("در حال آماده‌سازی…"));
-    try {
-      const now = Date.now();
-      // The course first, the profile last: the profile is what moves the app off this page.
-      await S.db.doc(base() + "/course-" + f.lang).set({ lang: f.lang, level: f.level, targetLevel: f.target, weeks, startDate: f.start, created: now });
-      await S.db.doc(base() + "/profile").set({ activeCourse: f.lang, nativeLang: f.ui, uiLang: f.ui, created: now });
-      transient.setup = null; location.hash = "#plan";
-    } catch (e) { done(); msg.replaceChildren(el("p", { class: "note", text: e && e.code === "quota_exceeded" ? tx("فضای دیتابیس پر است.") : tx("ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن.") })); }
-  };
-  const fileIn = el("input", { id: "suRestore", type: "file", accept: ".json,application/json", hidden: true, onchange: e => { const fl = e.target.files && e.target.files[0]; e.target.value = ""; restoreFromFile(fl); } });
+    if (!(weeks >= 1 && weeks <= 52)) return "طول دوره باید بین ۱ تا ۵۲ هفته باشد.";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)) return "تاریخ شروع را انتخاب کن.";
+  }
+  return "";
+}
+async function setupSave(f) {
+  const now = Date.now(), weeks = Math.round(Number(f.weeks));
+  // The course first, the profile last: the profile is what moves the app off this page.
+  await S.db.doc(base() + "/course-" + f.lang).set({ lang: f.lang, level: f.level, targetLevel: f.target, weeks, startDate: f.start, volume: Number(f.volume) || 1, created: now });
+  await S.db.doc(base() + "/profile").set({ activeCourse: f.lang, nativeLang: f.ui, uiLang: f.ui, planView: f.planView, tts: { source: f.voice, rate: Number(f.rate) || 1 }, created: now });
+}
+function setupView() {
+  const f = transient.setup || (transient.setup = { step: 0, ui: "fa", lang: TL(), level: "A1", target: "A2", weeks: COURSES[TL()] ? COURSES[TL()].weeks : 8, start: dayKey(), volume: 1, planView: "rope", voice: "cloud", rate: 1 });
+  const step = f.step || 0, last = SETUP_STEPS.length - 1;
+  const msg = el("div");
+  const note = t => msg.replaceChildren(el("p", { class: "note", text: tx(t) }));
   const c = { ...COURSES[f.lang], name: tx(COURSES[f.lang].name) };
-  return [el("section", { class: "block setup" },
+  const body = [];
+  if (step === 0) {
+    const ui = el("select", { id: "suUi", onchange: e => { f.ui = e.target.value; render(); } }, ...UI_LANGS.map(([v, lb, on]) => el("option", { value: v, text: v === "sv" ? tx(lb) : lb, disabled: !on, selected: v === f.ui })));
+    const lang = el("select", { id: "suLang", onchange: e => { f.lang = e.target.value; f.weeks = COURSES[f.lang].weeks; render(); } }, ...Object.values(COURSES).map(x => el("option", { value: x.code, text: tx(x.name), selected: x.code === f.lang })));
+    body.push(el("p", { class: "muted", text: tx("کدام زبان را می‌خواهی یاد بگیری؟ هر زبان دوره و داده‌های جدای خودش را دارد و بعداً از «تنظیمات» می‌توانی دوره زبان دیگری هم شروع کنی.") }),
+      el("div", { class: "sugrid" },
+        el("label", { for: "suLang" }, tx("نام دوره"), lang),
+        FA_ONLY ? null : el("label", { for: "suUi" }, tx("زبان مادری و زبان برنامه"), ui)),
+      el("p", { class: "small muted", text: tx("برنامه آماده {0} {1} هفته است.", c.name, faNum(c.weeks)) }));
+  } else if (step === 1) {
+    const lv = el("select", { id: "suLevel", onchange: e => { f.level = e.target.value; if (LEVELS.indexOf(f.target) <= LEVELS.indexOf(f.level)) f.target = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(f.level) + 2)]; render(); } }, ...LEVELS.slice(0, -1).map(v => levelOpt(v, f.level)));
+    const tg = el("select", { id: "suTarget", onchange: e => { f.target = e.target.value; } }, ...LEVELS.filter(v => LEVELS.indexOf(v) > LEVELS.indexOf(f.level)).map(v => levelOpt(v, f.target)));
+    body.push(el("p", { class: "muted", text: tx("الان در چه سطحی هستی و می‌خواهی تا آخر دوره به کجا برسی؟ سطح روی دشواری متن‌ها، تمرین‌ها و نقش‌آفرینی اثر می‌گذارد.") }),
+      el("div", { class: "sugrid" }, el("label", { for: "suLevel" }, tx("سطح فعلی"), lv), el("label", { for: "suTarget" }, tx("سطح هدف"), tg)));
+  } else if (step === 2) {
+    const wk = el("input", { id: "suWeeks", type: "number", min: "1", max: "52", dir: "ltr", value: String(f.weeks), oninput: e => { f.weeks = e.target.value; } });
+    const sd = el("input", { id: "suStart", type: "date", value: f.start, oninput: e => { f.start = e.target.value; } });
+    const vr = el("select", { id: "suVolume", onchange: e => { f.volume = Number(e.target.value); } }, ...VOL_RATES.map(r => el("option", { value: String(r), text: tx("{0} برابر", r.toLocaleString(LOC())), selected: r === Number(f.volume) })));
+    body.push(el("p", { class: "muted", text: tx("دوره چند هفته است، از کی شروع می‌شود و هر روز چقدر تکلیف می‌خواهی؟") }),
+      el("div", { class: "sugrid" },
+        el("label", { for: "suWeeks" }, tx("طول دوره (هفته)"), wk),
+        el("label", { for: "suStart" }, tx("تاریخ شروع"), sd),
+        el("label", { for: "suVolume" }, tx("حجم تکلیف‌ها"), vr)),
+      el("p", { class: "small muted", text: tx("اگر دوره را از {0} هفته بلندتر کنی، هفته‌های بعد از آن به مرور و تمرین آزاد می‌گذرند. حجم ۱ برابر، مقدار استاندارد هر تکلیف است.", faNum(c.weeks)) }));
+  } else if (step === 3) {
+    const pv = el("select", { id: "suPlanView", onchange: e => { f.planView = e.target.value; } },
+      el("option", { value: "rope", text: tx("حالت ۱: طناب و گره"), selected: f.planView === "rope" }),
+      el("option", { value: "calendar", text: tx("حالت ۲: تقویم رنگی"), selected: f.planView === "calendar" }));
+    const vs = el("select", { id: "suVoice", onchange: e => { f.voice = e.target.value; } },
+      el("option", { value: "cloud", text: tx("اول صدای ابری (Speko)"), selected: f.voice !== "device" }),
+      el("option", { value: "device", text: tx("اول صدای دستگاه"), selected: f.voice === "device" }));
+    const rt = el("select", { id: "suRate", onchange: e => { f.rate = Number(e.target.value); } }, ...TTS_RATES.map(([r, t]) => el("option", { value: String(r), text: tx(t), selected: r === Number(f.rate) })));
+    body.push(el("p", { class: "muted", text: tx("روزهای دوره چطور نشان داده شوند و تلفظ‌ها با کدام صدا و چه سرعتی خوانده شوند؟") }),
+      el("div", { class: "sugrid" },
+        el("label", { for: "suPlanView" }, tx("نمایش روزها در تکالیف"), pv),
+        el("label", { for: "suVoice" }, tx("ترتیب صدای تلفظ"), vs),
+        el("label", { for: "suRate" }, tx("سرعت خواندن"), rt)));
+  } else {
+    const pvName = f.planView === "calendar" ? "حالت ۲: تقویم رنگی" : "حالت ۱: طناب و گره";
+    const vName = f.voice === "device" ? "اول صدای دستگاه" : "اول صدای ابری (Speko)";
+    const rName = (TTS_RATES.find(([r]) => r === Number(f.rate)) || [1, "عادی"])[1];
+    const row = (k, v, to) => el("div", { class: "li" }, el("div", null, el("b", { text: tx(k) }), el("div", { class: "small muted", text: v })),
+      el("button", { class: "ghost", text: tx("تغییر"), onclick: () => { f.step = to; render(); } }));
+    body.push(el("p", { class: "muted", text: tx("همه چیز آماده است. اگر چیزی را می‌خواهی عوض کنی «تغییر» را بزن؛ بعداً هم از «تنظیمات» می‌توانی همه این‌ها را عوض کنی.") }),
+      el("div", { class: "list" },
+        row("نام دوره", c.name, 0),
+        row("سطح", tx("{0} ← {1}", f.level, f.target), 1),
+        row("زمان‌بندی", tx("{0} هفته از {1} · حجم {2} برابر", faNum(Math.round(Number(f.weeks))), f.start, Number(f.volume).toLocaleString(LOC())), 2),
+        row("نمایش و صدا", tx(pvName) + " · " + tx(vName) + " · " + tx(rName), 3)));
+  }
+  const back = step > 0 ? el("button", { class: "ghost", text: tx("قبلی"), onclick: () => { f.step = step - 1; render(); } }) : null;
+  const next = el("button", { class: "primary", text: step === last ? tx("شروع یادگیری") : tx("بعدی") });
+  next.onclick = async () => {
+    if (step < last) { const bad = setupCheck(f, step); if (bad) return note(bad); f.step = step + 1; return render(); }
+    for (let k = 0; k < last; k++) { const bad = setupCheck(f, k); if (bad) { f.step = k; render(); return; } }
+    const done = busyButton(next, tx("در حال آماده‌سازی…"));
+    try { await setupSave(f); transient.setup = null; location.hash = "#plan"; }
+    catch (e) { done(); note(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن."); }
+  };
+  const dots = el("div", { class: "sudots", "aria-hidden": "true" }, ...SETUP_STEPS.map((_, k) => el("span", { class: k < step ? "done" : k === step ? "on" : "" })));
+  const out = [el("section", { class: "block setup" },
     el("h2", { text: tx("راه‌اندازی دفتر زبان") }),
-    el("p", { class: "muted", text: tx("چند سؤال کوتاه تا برنامه برای تو آماده شود. بعداً هم از تب «تنظیمات» می‌توانی سطح و تاریخ را عوض کنی.") }),
-    el("div", { class: "sugrid" },
-      FA_ONLY ? null : el("label", { for: "suUi" }, tx("زبان مادری و زبان برنامه"), ui),
-      el("label", { for: "suLang" }, tx("زبانی که می‌خواهی یاد بگیری"), lang),
-      el("label", { for: "suLevel" }, tx("سطح فعلی"), lv),
-      el("label", { for: "suTarget" }, tx("سطح هدف"), tg),
-      el("label", { for: "suWeeks" }, tx("طول دوره (هفته)"), wk),
-      el("label", { for: "suStart" }, tx("تاریخ شروع"), sd)),
-    el("p", { class: "small muted", text: tx("برنامه آماده {0} {1} هفته است. اگر دوره را بلندتر کنی، هفته‌های بعد از آن به مرور و تمرین آزاد می‌گذرند.", c.name, faNum(c.weeks)) }),
-    msg,
-    el("div", { class: "row" }, go)),
-    el("section", { class: "block" }, el("h3", { text: tx("پشتیبان داری؟") }), el("p", { class: "small muted", text: tx("اگر قبلاً «ذخیره تنظیمات در فایل» را زده‌ای، همه چیز را از همان فایل برگردان.") }),
-      el("div", { class: "row" }, el("button", { text: tx("بازیابی تنظیمات از فایل"), onclick: () => fileIn.click() }), fileIn))];
+    dots,
+    el("h3", { text: tx("قدم {0} از {1}: {2}", faNum(step + 1), faNum(SETUP_STEPS.length), tx(SETUP_STEPS[step])) }),
+    ...body, msg,
+    el("div", { class: "row", style: "margin-top:14px" }, next, back))];
+  if (step === 0) {
+    const fileIn = el("input", { id: "suRestore", type: "file", accept: ".json,application/json", hidden: true, onchange: e => { const fl = e.target.files && e.target.files[0]; e.target.value = ""; restoreFromFile(fl); } });
+    out.push(el("section", { class: "block" }, el("h3", { text: tx("پشتیبان داری؟") }), el("p", { class: "small muted", text: tx("اگر قبلاً «ذخیره تنظیمات در فایل» را زده‌ای، همه چیز را از همان فایل برگردان.") }),
+      el("div", { class: "row" }, el("button", { text: tx("بازیابی تنظیمات از فایل"), onclick: () => fileIn.click() }), fileIn)));
+  }
+  return out;
 }
 
 // #endregion SETUP
