@@ -4500,7 +4500,7 @@ function backupBlock() {
 }
 /* App version: raised with every published change (major.minor.patch: minor for a new feature or behaviour, patch for a fix
    or small adjustment). APP_DATE is the day of that release. */
-const APP_VERSION = "1.23.0", APP_DATE = "2026-11-21";
+const APP_VERSION = "1.23.1", APP_DATE = "2026-11-21";
 function aboutBlock() {
   return el("section", { class: "block" }, el("h2", { text: tx("درباره برنامه") }),
     el("p", { class: "small" }, el("b", { text: tx("دفتر زبان") }), " · ", tx("نسخه "), el("span", { dir: "ltr", text: APP_VERSION })),
@@ -4599,7 +4599,7 @@ function setupView() {
     for (let k = 0; k < last; k++) { const bad = setupCheck(f, k); if (bad) { f.step = k; render(); return; } }
     const done = busyButton(next, tx("در حال آماده‌سازی…"));
     try { await setupSave(f); transient.setup = null; location.hash = "#plan"; }
-    catch (e) { done(); note(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : "ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن."); }
+    catch (e) { done(); note(e && e.code === "quota_exceeded" ? "فضای دیتابیس پر است." : e && e.code === "invalid_argument" ? "این حساب اجازه ذخیره در این برنامه را ندارد (فقط می‌تواند ببیند). با حساب صاحب برنامه وارد شو، یا صاحب برنامه این حساب را در اشتراک‌گذاری «ویرایشگر» کند." : "ذخیره نشد. اتصال را بررسی کن و دوباره امتحان کن."); }
   };
   const dots = el("div", { class: "sudots", "aria-hidden": "true" }, ...SETUP_STEPS.map((_, k) => el("span", { class: k < step ? "done" : k === step ? "on" : "" })));
   const out = [el("section", { class: "block setup" },

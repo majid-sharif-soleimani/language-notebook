@@ -134,6 +134,16 @@ test("a card can be edited in the Leitner box: word, meaning, and examples added
   app.close();
 });
 
+test("setup says so when this account may not write", async () => {
+  const db = createFakeDb(), app = boot(db);
+  await until(() => app.text().includes("راه‌اندازی دفتر زبان"), "setup page");
+  const realDoc = db.doc.bind(db);
+  db.doc = path => { const r = realDoc(path); return { ...r, set: async () => { throw { code: "invalid_argument", message: "denied" }; } }; };
+  await finishSetup(app);
+  await until(() => app.text().includes("اجازه ذخیره"), "no-write note");
+  app.close();
+});
+
 test("an existing learner skips the setup page", async () => {
   const db = createFakeDb();
   await db.doc(ROOT + "/profile").set({ activeCourse: "sv", nativeLang: "fa" });
